@@ -187,6 +187,73 @@ class FluentEmojiCatalogTest {
     }
 
     @Test
+    fun allPickerSearchKeepsMatchingRecentItemsFirstWithoutDuplicates() {
+        val items =
+            fluentEmojiPickerItems(
+                items = catalogItems,
+                category = null,
+                recentEmojis = listOf("🚀", "🎯"),
+                query = "target",
+            )
+
+        assertEquals("🎯", items.first().unicode)
+        assertTrue(items.none { it.unicode == "🚀" })
+        assertEquals(items.size, items.map { it.unicode }.distinct().size)
+        assertEquals(filterFluentEmojiItems(catalogItems, "target", null).size, items.size)
+    }
+
+    @Test
+    fun pickerSearchMatchesKoreanAliasAndPastedGlyph() {
+        assertTrue(
+            fluentEmojiPickerItems(
+                items = catalogItems,
+                category = null,
+                recentEmojis = emptyList(),
+                query = "목표",
+            ).any { it.unicode == "🎯" },
+        )
+        assertEquals(
+            listOf("🎯"),
+            fluentEmojiPickerItems(
+                items = catalogItems,
+                category = null,
+                recentEmojis = emptyList(),
+                query = "🎯",
+            ).map { it.unicode },
+        )
+    }
+
+    @Test
+    fun pickerSearchStaysWithinTheSelectedCategoryAndCanBeEmpty() {
+        val activities =
+            fluentEmojiPickerItems(
+                items = catalogItems,
+                category = FluentEmojiCategory.ACTIVITIES,
+                recentEmojis = emptyList(),
+                query = "target",
+            )
+        assertTrue(activities.any { it.unicode == "🎯" })
+        assertTrue(activities.all { it.category == FluentEmojiCategory.ACTIVITIES })
+
+        assertTrue(
+            fluentEmojiPickerItems(
+                items = catalogItems,
+                category = FluentEmojiCategory.FLAGS,
+                recentEmojis = emptyList(),
+                query = "target",
+            ).isEmpty(),
+        )
+        assertTrue(
+            fluentEmojiPickerItems(
+                items = catalogItems,
+                category = FluentEmojiCategory.RECENT,
+                recentEmojis = listOf("🚀"),
+                query = "target",
+            ).isEmpty(),
+        )
+    }
+
+    @Test
     fun pickerCategoryViewContainsOnlyTheSelectedMetadataGroup() {
         FluentEmojiCategory.entries
             .filterNot { it == FluentEmojiCategory.RECENT }
