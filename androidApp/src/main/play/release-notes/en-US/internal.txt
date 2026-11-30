@@ -1,3 +1,2 @@
-• Color themes grew from 6 to 18, with new pastel and muted tones.
-• Use Custom to create your own color by adjusting hue and lightness. Colors stay within a range that keeps text readable.
-• In dark mode, Home tooltips now appear gray instead of pinkish.
+• Search emojis when choosing an icon, using Korean, English, or Japanese names.
+• Choose from over 1,400 emojis, up from 300.
