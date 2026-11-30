@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -41,11 +42,19 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,11 +67,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import bandalart.core.designsystem.generated.resources.Res
+import bandalart.core.designsystem.generated.resources.clear_description
 import bandalart.core.designsystem.generated.resources.emoji_category_nav_activities
 import bandalart.core.designsystem.generated.resources.emoji_category_nav_all
 import bandalart.core.designsystem.generated.resources.emoji_category_nav_flags
@@ -85,6 +98,9 @@ import bandalart.core.designsystem.generated.resources.emoji_picker_category_rec
 import bandalart.core.designsystem.generated.resources.emoji_picker_category_smileys
 import bandalart.core.designsystem.generated.resources.emoji_picker_category_symbols
 import bandalart.core.designsystem.generated.resources.emoji_picker_category_travel
+import bandalart.core.designsystem.generated.resources.emoji_picker_empty
+import bandalart.core.designsystem.generated.resources.emoji_picker_reset
+import bandalart.core.designsystem.generated.resources.emoji_picker_search_placeholder
 import com.nexters.bandalart.core.common.getLocale
 import com.nexters.bandalart.core.ui.component.bandalartSheetBackgroundColor
 import kotlinx.coroutines.flow.first
@@ -158,15 +174,16 @@ internal fun fluentEmojiPickerItems(
     items: List<FluentEmojiItem>,
     category: FluentEmojiCategory?,
     recentEmojis: List<String>,
+    query: String = "",
 ): List<FluentEmojiItem> {
     if (category != null && category != FluentEmojiCategory.RECENT) {
-        return filterFluentEmojiItems(items = items, query = "", category = category)
+        return filterFluentEmojiItems(items = items, query = query, category = category)
     }
 
     val recentItems =
         filterFluentEmojiItems(
             items = items,
-            query = "",
+            query = query,
             category = FluentEmojiCategory.RECENT,
             recentEmojis = recentEmojis,
         )
@@ -175,7 +192,9 @@ internal fun fluentEmojiPickerItems(
     }
 
     val recentUnicode = recentItems.mapTo(mutableSetOf(), FluentEmojiItem::unicode)
-    return recentItems + items.filterNot { it.unicode in recentUnicode }
+    return recentItems +
+        filterFluentEmojiItems(items = items, query = query, category = null)
+            .filterNot { it.unicode in recentUnicode }
 }
 
 @Composable
@@ -188,6 +207,7 @@ fun FluentEmojiPicker(
 ) {
     var selectedCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedEmoji by rememberSaveable(currentEmoji) { mutableStateOf(currentEmoji) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     // Null while the catalog JSON is being read, so loading stays distinct from an empty result.
     // The grid stays empty at its fixed height meanwhile. An already read catalog is used at once.
     val catalogItems by produceState(FluentEmojiCatalog.loadedOrNull()) {
@@ -207,11 +227,12 @@ fun FluentEmojiPicker(
                 FluentEmojiCategory.entries.firstOrNull { it.name == savedName }
             }?.takeUnless { it == FluentEmojiCategory.RECENT && !hasRecentEmojis }
     val pickerItems =
-        remember(catalogItems, selectedCategory, recentEmojis) {
+        remember(catalogItems, selectedCategory, recentEmojis, searchQuery) {
             fluentEmojiPickerItems(
                 items = catalogItems.orEmpty(),
                 category = selectedCategory,
                 recentEmojis = recentEmojis,
+                query = searchQuery,
             )
         }
     val gridState = rememberLazyGridState()
@@ -247,50 +268,62 @@ fun FluentEmojiPicker(
                 PICKER_CELL_SPACING * (PICKER_VISIBLE_ROW_COUNT - 1)
 
         Column(modifier = Modifier.fillMaxWidth()) {
+            FluentEmojiSearchField(
+                query = searchQuery,
+                onQueryChange = { query ->
+                    if (searchQuery != query) {
+                        gridState.requestScrollToItem(0)
+                        searchQuery = query
+                    }
+                },
+                modifier =
+                    Modifier.padding(
+                        start = horizontalPadding,
+                        top = topPadding,
+                        end = horizontalPadding,
+                    ),
+            )
             Text(
                 text = categoryLabel(selectedCategory),
                 modifier =
                     Modifier.padding(
                         start = horizontalPadding,
-                        top = topPadding,
+                        top = 8.dp,
                         end = horizontalPadding,
                         bottom = 8.dp,
                     ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelLarge,
             )
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(PICKER_COLUMN_COUNT),
-                state = gridState,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(gridHeight),
-                contentPadding =
-                    PaddingValues(
-                        start = horizontalPadding,
-                        top = 0.dp,
-                        end = horizontalPadding,
-                        bottom = 0.dp,
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(PICKER_CELL_SPACING),
-                verticalArrangement = Arrangement.spacedBy(PICKER_CELL_SPACING),
-            ) {
-                items(
+            if (catalogItems != null && pickerItems.isEmpty()) {
+                FluentEmojiSearchEmpty(
+                    onResetClick = {
+                        searchQuery = ""
+                        selectedCategoryName = null
+                    },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(gridHeight)
+                            .padding(horizontal = horizontalPadding),
+                )
+            } else {
+                FluentEmojiGrid(
                     items = pickerItems,
-                    key = FluentEmojiItem::unicode,
-                ) { item ->
-                    FluentEmojiPickerCell(
-                        item = item,
-                        selected = selectedEmoji == item.unicode,
-                        onClick = {
-                            if (selectedEmoji != item.unicode) {
-                                selectedEmoji = item.unicode
-                                onEmojiSelect(item.unicode)
-                            }
-                        },
-                    )
-                }
+                    selectedEmoji = selectedEmoji,
+                    gridState = gridState,
+                    horizontalPadding = horizontalPadding,
+                    onEmojiClick = { unicode ->
+                        if (selectedEmoji != unicode) {
+                            selectedEmoji = unicode
+                            onEmojiSelect(unicode)
+                        }
+                    },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(gridHeight),
+                )
             }
             EmojiCategoryRow(
                 selectedCategory = selectedCategory,
@@ -303,6 +336,104 @@ fun FluentEmojiPicker(
                 },
                 modifier = Modifier.padding(bottom = bottomPadding),
             )
+        }
+    }
+}
+
+@Composable
+private fun FluentEmojiGrid(
+    items: List<FluentEmojiItem>,
+    selectedEmoji: String?,
+    gridState: LazyGridState,
+    horizontalPadding: Dp,
+    onEmojiClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(PICKER_COLUMN_COUNT),
+        state = gridState,
+        modifier = modifier,
+        contentPadding =
+            PaddingValues(
+                start = horizontalPadding,
+                top = 0.dp,
+                end = horizontalPadding,
+                bottom = 0.dp,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(PICKER_CELL_SPACING),
+        verticalArrangement = Arrangement.spacedBy(PICKER_CELL_SPACING),
+    ) {
+        items(
+            items = items,
+            key = FluentEmojiItem::unicode,
+        ) { item ->
+            FluentEmojiPickerCell(
+                item = item,
+                selected = selectedEmoji == item.unicode,
+                onClick = { onEmojiClick(item.unicode) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun FluentEmojiSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = modifier.fillMaxWidth(),
+        placeholder = {
+            Text(text = stringResource(Res.string.emoji_picker_search_placeholder))
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = null,
+            )
+        },
+        trailingIcon =
+            if (query.isNotEmpty()) {
+                {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = stringResource(Res.string.clear_description),
+                        )
+                    }
+                }
+            } else {
+                null
+            },
+        singleLine = true,
+        shape = RoundedCornerShape(12.dp),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+    )
+}
+
+@Composable
+private fun FluentEmojiSearchEmpty(
+    onResetClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(Res.string.emoji_picker_empty),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        TextButton(onClick = onResetClick) {
+            Text(text = stringResource(Res.string.emoji_picker_reset))
         }
     }
 }
