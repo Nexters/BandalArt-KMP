@@ -1,1 +1,1 @@
-Synthetic Android 14 emulator captures of PR #540. Light/dark sets are from 5c2f136e; original set from 713792dd. No account or user data.
+Before (5a3be2d1) vs After (4b72a0f2; tree-identical to verified build 5c2f136e): Korean app, Android 14 emulator, light/dark; 720x1612, 320dpi, synthetic clean onboarding. Only screenshots; no account or user data.
