@@ -13,6 +13,14 @@
     <!-- Onboarding.kt -->
     <string name="onboarding_first_title">複雑で手に負えない\nマンダラートにさようなら！</string>
     <string name="onboarding_second_title">今からバンダラートと一緒に\n気軽に計画を立ててみましょう</string>
+    <string name="onboarding_page_position">全%2$dステップ中%1$d番目</string>
+    <string name="onboarding_templates_title">テンプレートから始めよう</string>
+    <string name="onboarding_templates_message">「%1$s」で好きなテンプレートを選んで、自分の目標に合わせて変えてみましょう。</string>
+    <string name="onboarding_template_job">就職準備</string>
+    <string name="onboarding_template_workout">運動習慣</string>
+    <string name="onboarding_template_study">学習計画</string>
+    <string name="onboarding_template_money">お金の習慣</string>
+    <string name="onboarding_template_travel">旅行の準備</string>
     <string name="onboarding_start">始める</string>
     <string name="onboarding_record_title">小さな実践が積み重なるのを\n確認しましょう</string>
     <string name="onboarding_record_message">完了した日とタスクが記録に残ります。\n自分の継続をひと目で振り返りましょう。</string>
