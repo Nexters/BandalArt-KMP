@@ -1,0 +1,1 @@
+Synthetic local Android emulator evidence. Backup uses a debug-only render fixture (123 boards, fixed date, backup/restore actions disabled; fixture not in code diff). Template and editor use generated sample boards. No account or cloud data.
