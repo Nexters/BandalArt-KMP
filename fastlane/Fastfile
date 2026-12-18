@@ -13,6 +13,7 @@ require_relative "lib/plist_file"
 require_relative "lib/provisioning_profile"
 
 default_platform(:android)
+skip_docs
 
 REPO_ROOT = File.expand_path("..", __dir__)
 ANDROID_PACKAGE = "com.nexters.bandalart"
@@ -193,7 +194,28 @@ def append_github_summary(lines)
   end
 end
 
+def store_listing(platform, options, apply: false)
+  args = [*(apply ? ["uv", "run", "--locked"] : ["python3"]), "scripts/store_listing.py", platform]
+  if apply
+    UI.user_error!("Pass confirm:stage for a reviewed listing patch") unless options[:confirm] == "stage"
+    args += ["--apply", "--app", options[:app].to_s, "--version", options[:version].to_s]
+  end
+  stdout, _stderr, status = Open3.capture3(*args, chdir: REPO_ROOT)
+  UI.user_error!("Listing validation or store staging failed. Check the local plan and store console before retrying.") unless status.success?
+  UI.message(stdout.strip)
+end
+
 platform :android do
+  desc "Validate the listing text patch locally without accessing the store"
+  lane :validate_listing do |options|
+    store_listing("android", options)
+  end
+
+  desc "Stage the reviewed listing text only (never upload a binary or submit for review)"
+  lane :upload_listing do |options|
+    store_listing("android", options, apply: true)
+  end
+
   desc "Build, validate, and upload a production-ad release AAB to Play Internal Testing"
   lane :internal do
     verify_ci_source!
@@ -274,6 +296,16 @@ platform :android do
 end
 
 platform :ios do
+  desc "Validate the listing text patch locally without accessing the store"
+  lane :validate_listing do |options|
+    store_listing("ios", options)
+  end
+
+  desc "Stage the reviewed listing text only (never upload a binary or submit for review)"
+  lane :upload_listing do |options|
+    store_listing("ios", options, apply: true)
+  end
+
   desc "Verify the Individual App Store Connect key and report the next TestFlight build"
   lane :preflight do
     key_id = required_env!("APP_STORE_CONNECT_KEY_ID")

@@ -1,0 +1,17 @@
+{
+  "en-US": {
+    "fullDescription": "- Server stability issues from previous versions have been resolved, ensuring operation without network or server errors.\n- Easy to use without login required.\n- Create up to 5 Mandalarts.\n- Supports multiple languages (Korean, Japanese), with more languages to be added in the future.\n\n● Say goodbye to complex 9x9 Mandalart, welcome to 5x5 Bandalart\n· Visualize even your biggest, most abstract goals at a glance with the Mandalart planner.\n· Track your goal achievement progress in real-time.\n· Easily record your thoughts and plans for tasks with memos.\n\n● Customize your Mandalart planner\n· Create your own unique Mandalart planner with various theme colors and representative emojis.\n\n● Share your Mandalart planner\n· Easily share your Mandalart planner as an image.\n· Share the joy of achieving goals with family and friends.",
+    "shortDescription": "Make your goals clearer with Bandalart, a stress-free Mandalart planner",
+    "title": "Bandalart: Simple Goal Planner"
+  },
+  "ja-JP": {
+    "fullDescription": "- 以前のバージョンで発生したサーバーの不安定な問題を解決し、ネットワークエラー、サーバーエラーなく安定的に運営されています。\n- ログインなしで簡単に使用できます。\n- 最大5つまでマンダラートを作成できます。\n- 多言語に対応しており（韓国語、英語）、今後もさまざまな言語を追加予定です。\n\n● 複雑な9x9マンダラートにさようなら、5x5バンダラート\n· 大きく漠然とした目標もマンダラート計画表で一目で確認できます。\n· 目標に向けた達成率をリアルタイムで確認できます。\n· タスクに対する考えや計画をメモで手軽に記録できます。\n\n● マンダラート計画表のカスタマイズ\n· 様々なテーマカラーと代表絵文字で自分だけのマンダラート計画表を作成できます。\n\n● マンダラート計画表の共有\n· 作成したマンダラート計画表を画像で手軽に共有できます。\n· 家族や友達と一緒に目標達成の喜びを分かち合いましょう。",
+    "shortDescription": "あなたの目標をより鮮明に、気軽なマンダラート計画表、バンダラート",
+    "title": "バンダラート - 気軽なマンダラート計画表"
+  },
+  "ko-KR": {
+    "fullDescription": "- 이전 버전에서 발생하였던 서버 불안정 문제를 해결하여, 네트워크 에러, 서버 에러 없이 안정적으로 운영돼요.\n- 로그인 없이 간단하게 사용 가능해요.\n- 최대 5개까지 만다라트를 생성할 수 있어요.\n- 한국어, 영어, 일본어를 지원해요\n\n● 복잡한 9x9 만다라트는 이제 안녕, 5x5 반다라트\n· 크고 막연한 목표도 만다라트 계획표에서 한 눈에 확인할 수 있어요.\n· 목표를 향한 달성률을 실시간으로 확인할 수 있어요.\n· 태스크에 대한 생각과 계획을 메모로 간편하게 기록할 수 있어요.\n\n● 만다라트 계획표 꾸미기\n· 다양한 테마 색상과 대표 이모지로 나만의 만다라트 계획표를 만들 수 있어요.\n\n● 만다라트 계획표 공유하기\n· 내가 만든 만다라트 계획표를 이미지로 간편하게 공유할 수 있어요.\n· 가족, 친구들과 함께 목표를 달성하는 즐거움을 나눠보세요.",
+    "shortDescription": "부담 없는 만다라트 계획표로 당신의 목표를 더욱 선명하게, 반다라트",
+    "title": "반다라트 - 부담 없는 만다라트 계획표"
+  }
+}
