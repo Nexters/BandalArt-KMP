@@ -33,13 +33,17 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.delete_description
@@ -54,6 +58,7 @@ import com.nexters.bandalart.core.common.extension.aspectRatioBasedOnOrientation
 import com.nexters.bandalart.core.common.getLocale
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.Gray50
+import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.ui.component.BandalartButton
 import com.nexters.bandalart.core.ui.component.LottieImage
 import com.nexters.bandalart.core.ui.component.PagerIndicator
@@ -110,9 +115,15 @@ internal fun Onboarding(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Spacer(modifier = Modifier.height(50.dp))
-                            OnboardingHeading(
+                            Text(
                                 text = stringResource(Res.string.onboarding_first_title),
                                 modifier = modifier,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                fontFamily = pretendardFontFamily(),
+                                fontWeight = FontWeight.W700,
+                                fontSize = 22.sp,
+                                lineHeight = 30.8.sp,
+                                textAlign = TextAlign.Center,
                             )
                             Spacer(modifier = Modifier.height(50.dp))
                             Card(
@@ -163,9 +174,15 @@ internal fun Onboarding(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Spacer(modifier = Modifier.height(50.dp))
-                            OnboardingHeading(
+                            Text(
                                 text = stringResource(Res.string.onboarding_second_title),
                                 modifier = modifier,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                fontFamily = pretendardFontFamily(),
+                                fontWeight = FontWeight.W700,
+                                fontSize = 22.sp,
+                                lineHeight = 30.8.sp,
+                                textAlign = TextAlign.Center,
                             )
                             Spacer(modifier = Modifier.height(50.dp))
                             Box(
