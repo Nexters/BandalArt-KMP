@@ -1,2 +1,3 @@
-• Search emojis when choosing an icon, using Korean, English, or Japanese names.
-• Choose from over 1,400 emojis, up from 300.
+• Discover ready-to-use templates for job prep, exercise, studying, and more when you get started.
+• See your current step and input hints more clearly in dark mode.
+• See the full date of your last backup, even on small screens.
