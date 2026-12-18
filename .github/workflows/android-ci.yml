@@ -191,6 +191,7 @@ jobs:
         env:
             DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
             IOS_DERIVED_DATA_PATH: ${{ github.workspace }}/build/ios-derived-data
+            GRADLE_OPTS: "-Dorg.gradle.daemon=true"
 
         steps:
             -   uses: actions/checkout@v7
@@ -252,9 +253,33 @@ jobs:
                         ${{ env.IOS_DERIVED_DATA_PATH }}/Build/Products/Debug-iphonesimulator/IosWidgetShared.framework
                     key: ios-kmp-frameworks-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode-version.outputs.hash }}-${{ hashFiles('iosWidgetShared/**', 'composeApp/**', 'core/**', 'feature/**', 'build-logic/**', '*.gradle.kts', 'gradle/**', 'gradle.properties') }}
 
-            -   name: Reuse cached Kotlin frameworks
-                if: steps.kmp-framework-cache.outputs.cache-hit == 'true'
-                run: ruby fastlane/scripts/prepare_cached_kmp_frameworks.rb iosApp/iosApp.xcodeproj/project.pbxproj
+            -   name: Report iOS cache restore results
+                env:
+                    DEPENDENCY_CACHE_HIT: ${{ steps.ios-dependency-cache.outputs.cache-hit }}
+                    DEPENDENCY_CACHE_KEY: ${{ steps.ios-dependency-cache.outputs.cache-matched-key }}
+                    BUILD_CACHE_HIT: ${{ steps.ios-build-cache.outputs.cache-hit }}
+                    BUILD_CACHE_KEY: ${{ steps.ios-build-cache.outputs.cache-matched-key }}
+                    KMP_CACHE_HIT: ${{ steps.kmp-framework-cache.outputs.cache-hit }}
+                    KMP_CACHE_KEY: ${{ steps.kmp-framework-cache.outputs.cache-matched-key }}
+                run: |
+                    report_cache() {
+                        if test "$2" = "true"; then
+                            printf -- '- %s: exact hit\n' "$1"
+                        elif test -n "$3"; then
+                            printf -- '- %s: fallback hit\n' "$1"
+                        else
+                            printf -- '- %s: miss\n' "$1"
+                        fi
+                    }
+                    {
+                        printf '## iOS cache restore results\n'
+                        report_cache 'Dependencies' "$DEPENDENCY_CACHE_HIT" "$DEPENDENCY_CACHE_KEY"
+                        report_cache 'Xcode intermediates' "$BUILD_CACHE_HIT" "$BUILD_CACHE_KEY"
+                        report_cache 'Kotlin frameworks' "$KMP_CACHE_HIT" "$KMP_CACHE_KEY"
+                    } | tee -a "$GITHUB_STEP_SUMMARY"
+
+            -   name: Reuse cached Kotlin frameworks or time their build
+                run: ruby fastlane/scripts/prepare_cached_kmp_frameworks.rb iosApp/iosApp.xcodeproj/project.pbxproj --timing
 
             -   name: Generate build properties
                 env:
@@ -268,18 +293,6 @@ jobs:
                     printf 'KEY_ALIAS=%s\n' "$KEY_ALIAS" >> keystore.properties
                     printf 'KEY_PASSWORD=%s\n' "$KEY_PASSWORD" >> keystore.properties
 
-            # Wait for boot completion right before launch so the simulator boots while the app builds.
-            -   name: Start iOS simulator boot
-                run: |
-                    SIMULATOR_UDID="$(
-                        xcrun simctl list devices available -j |
-                            jq -r '[.devices[][] | select(.isAvailable == true and (.name | startswith("iPhone")))] | first | .udid'
-                    )"
-                    test -n "$SIMULATOR_UDID"
-                    test "$SIMULATOR_UDID" != "null"
-                    xcrun simctl boot "$SIMULATOR_UDID" 2>/dev/null || true
-                    printf 'SIMULATOR_UDID=%s\n' "$SIMULATOR_UDID" >> "$GITHUB_ENV"
-
             -   name: Build iOS host app
                 run: |
                     printf 'IOS_BUILD_STARTED=%s\n' "$(date +%s)" >> "$GITHUB_ENV"
@@ -289,13 +302,21 @@ jobs:
                         -scheme iosApp \
                         -configuration Debug \
                         -sdk iphonesimulator \
-                        -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+                        -destination "generic/platform=iOS Simulator" \
                         -derivedDataPath "$IOS_DERIVED_DATA_PATH" \
                         -showBuildTimingSummary \
                         ARCHS=arm64 \
+                        ONLY_ACTIVE_ARCH=YES \
                         CODE_SIGNING_ALLOWED=NO \
                         OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED="${{ steps.kmp-framework-cache.outputs.cache-hit == 'true' && 'YES' || 'NO' }}" \
                         build 2>&1 | tee "$RUNNER_TEMP/ios-xcodebuild.log"
+
+            -   name: Stop Gradle daemon
+                if: always()
+                run: |
+                    if pgrep -f 'org\.gradle\.launcher\.daemon\.bootstrap\.GradleDaemon' >/dev/null 2>&1; then
+                        ./gradlew --stop || true
+                    fi
 
             -   name: Report iOS build performance
                 if: always()
@@ -330,7 +351,8 @@ jobs:
                         printf -- '- KMP frameworks: `%s`\n' "$(cache_state "$KMP_CACHE_HIT" "$KMP_CACHE_KEY")"
                         if test -f "$RUNNER_TEMP/ios-xcodebuild.log"; then
                             printf '\n```text\n'
-                            sed -n '/Build Timing Summary/,$p' "$RUNNER_TEMP/ios-xcodebuild.log" | head -40
+                            awk '/^KMP_TIMING module=(composeApp|iosWidgetShared) event=(start|end)( |$)/' "$RUNNER_TEMP/ios-xcodebuild.log"
+                            awk '/Build Timing Summary/{found=1} found && ++lines <= 40' "$RUNNER_TEMP/ios-xcodebuild.log"
                             printf '```\n'
                         fi
                     } >> "$GITHUB_STEP_SUMMARY"
@@ -343,8 +365,17 @@ jobs:
                         test -f "$APP_BUNDLE/$locale.lproj/Localizable.strings"
                     done
 
-            -   name: Wait for iOS simulator boot
-                run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+            -   name: Boot iOS simulator
+                run: |
+                    SIMULATOR_UDID="$(
+                        xcrun simctl list devices available -j |
+                            jq -r '[.devices[][] | select(.isAvailable == true and (.name | startswith("iPhone")))] | first | .udid'
+                    )"
+                    test -n "$SIMULATOR_UDID"
+                    test "$SIMULATOR_UDID" != "null"
+                    printf 'SIMULATOR_UDID=%s\n' "$SIMULATOR_UDID" >> "$GITHUB_ENV"
+                    xcrun simctl boot "$SIMULATOR_UDID" 2>/dev/null || true
+                    xcrun simctl bootstatus "$SIMULATOR_UDID" -b
 
             -   name: Launch iOS app
                 run: |
@@ -357,6 +388,10 @@ jobs:
                         sleep 1
                     done
                     xcrun simctl terminate "$SIMULATOR_UDID" com.nexters.bandalart.iosApp
+
+            -   name: Shutdown iOS simulator
+                if: ${{ always() && env.SIMULATOR_UDID != '' }}
+                run: xcrun simctl shutdown "$SIMULATOR_UDID" 2>/dev/null || true
 
             -   name: Save iOS dependency cache
                 if: ${{ success() && steps.ios-dependency-cache.outputs.cache-hit != 'true' }}
