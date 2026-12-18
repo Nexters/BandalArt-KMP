@@ -88,3 +88,30 @@ Kotlin/Native Release 최적화·링크에서만 생기는 실패는 PR에서 �
 
 - 첫 Debug 실행은 캐시가 비어 있어 대표값이 아니다. 두 번째 실행 또는 다음 PR의 `Build iOS host app` 시간을 41분 기준과 비교해 기록한다.
 - 머지 후 seed workflow가 Debug 산출물을 저장하는지 확인한다.
+
+## 8. xcode-27 시뮬레이터 병렬 부팅 제거·캐시 유지·Gradle 데몬 재사용 (2026-12-18)
+
+### 측정
+
+11월 16일~12월 18일 `Android CI`와 `iOS Cache Seed` 로그를 대조한 결과, 동일한 `xcode-27`(Xcode 27.1) 러너에서도 시뮬레이터 부팅 여부에 따라 큰 시간 차이가 발생했다.
+
+- `macos-latest`(Xcode 26.6, Nov 16 `43792000798`): KMP miss 포함 `Build iOS host app` **3m 49s**
+- `xcode-27` PR CI(빌드 전 `xcrun simctl boot` 병렬 실행):
+  - KMP exact hit에서도 `PhaseScriptExecution`이 **1.1s**인데 `Build iOS host app` 전체가 **14m 04s**(Nov 18 `44248280924`) — `xcodebuild`가 `DVTiPhoneSimulator.m:661` 경고와 함께 `Command line invocation:` 전에 **6분 14초** 지연, `SwiftCompile` **118s**, `CompileAssetCatalogVariant` **91s**
+  - warm cache KMP miss: **25m 29s**(Nov 30 `46341829479`, `Command line invocation:` 전 **7분 12초** 지연 + `PhaseScriptExecution` 770s)
+  - 11월 30일~12월 18일(18일간) `main` push 부재로 GitHub Actions 7일 캐시 만료 후 cold run(Dec 18 PR #540·#541·#542·#544·#545): **60분 timeout 취소**(#545는 SwiftPM `grpc.zip` 타임아웃 38m 46s 후 시뮬레이터 잔류로 post-job cleanup에 추가 12분 소요)
+- `xcode-27` `iOS Cache Seed`(시뮬레이터 부팅 없음, `-destination "generic/platform=iOS Simulator"`, `ONLY_ACTIVE_ARCH=YES`):
+  - 100% cold run(`50240973196`): `Build iOS cache seed` **20m 36s**(job 전체 **23m 18s**)
+  - warm run(`50246932703`, `50252343452`): `Build iOS cache seed` **6m 08s** / **4m 09s**(job 전체 **9m 40s** / **~8m**)
+
+### 결정
+
+1. **빌드 전 시뮬레이터 부팅 제거 및 빌드 옵션 통일(`android-ci.yml`)**: `Start iOS simulator boot`를 제거하고 `Build iOS host app`은 `ios-cache-seed.yml`과 동일하게 `-destination "generic/platform=iOS Simulator"` + `ONLY_ACTIVE_ARCH=YES`로 빌드한다. 시뮬레이터 부팅(`Boot iOS simulator`)은 `Verify notification localizations` 이후 실행하고, `Launch iOS app` 직후 `Shutdown iOS simulator`(`if: always()`)로 종료해 캐시 저장 및 job cleanup 지연을 없앤다.
+2. **주 2회 캐시 시드 스케줄 추가(`ios-cache-seed.yml`)**: `schedule`(`cron: "0 18 * * 1,4"`, KST 화·금 새벽 3시)을 추가해 장기간 `main` push가 없어도 7일 캐시 만료로 cold build가 발생하지 않게 한다.
+3. **iOS 빌드 중 Gradle 데몬 재사용(`android-ci.yml` `ios` job, `ios-cache-seed.yml`)**: `GRADLE_OPTS: "-Dorg.gradle.daemon=true"`로 설정해 `:iosWidgetShared`와 `:composeApp` 두 Gradle 호출이 같은 데몬을 재사용하고, 빌드 직후 `Stop Gradle daemon`(`if: always()`)으로 정리한다. (Note: `gradle.properties`의 `-Xmx4096m`이 데몬 메모리를 지정한다.)
+4. **캐시 복원·모듈별 KMP 빌드 시간 계측**: `prepare_cached_kmp_frameworks.rb --timing`과 `Report iOS cache restore results`를 통해 `xcodebuild` 시작 전 캐시 hit 상태와 타임아웃·실패 시 모듈별(`iosWidgetShared`, `composeApp`) `KMP_TIMING`을 step summary에 남긴다.
+
+### 확인
+
+- `actionlint`, `fastlane/test/*.rb`, `scripts.tests.*`, `fastlane lanes`, `iosApp.xcscheme` XML 검증 통과
+- PR 머지·실행 시 warm PR iOS job ~10–12분, KMP exact hit ~5–6분, cold build ~25분 이내 완료 여부를 기록한다.

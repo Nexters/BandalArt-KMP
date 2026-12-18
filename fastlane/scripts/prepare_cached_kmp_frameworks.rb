@@ -1,4 +1,5 @@
 project_path = ARGV.fetch(0)
+timing = ARGV[1] == "--timing"
 project = File.read(project_path)
 
 frameworks = {
@@ -19,7 +20,19 @@ frameworks.each do |module_name, framework_name|
       "exit 0",
       "fi",
     ].join('\\n') + '\\n'
-  project.sub!(command, guard + command)
+  phase =
+    if timing
+      [
+        "kmp_start=$(date +%s)",
+        "echo KMP_TIMING module=#{module_name} event=start",
+        "if #{command}; then kmp_status=0; else kmp_status=$?; fi",
+        "echo KMP_TIMING module=#{module_name} event=end seconds=$(($(date +%s) - kmp_start)) status=$kmp_status",
+        "exit $kmp_status",
+      ].join('\\n')
+    else
+      command
+    end
+  project.sub!(command) { guard + phase }
 end
 
 File.write(project_path, project)

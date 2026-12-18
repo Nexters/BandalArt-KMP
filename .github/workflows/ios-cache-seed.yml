@@ -1,7 +1,7 @@
 name: iOS Cache Seed
 
 env:
-    GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false"
+    GRADLE_OPTS: "-Dorg.gradle.daemon=true"
     GRADLE_BUILD_ACTION_CACHE_DEBUG_ENABLED: true
 
 on:
@@ -22,6 +22,9 @@ on:
             - "*.gradle.kts"
             - "gradle.properties"
             - "settings.gradle.kts"
+    schedule:
+        # GitHub Actions 캐시는 7일 미사용 시 만료되므로 주 2회 main 캐시를 유지한다.
+        - cron: "0 18 * * 1,4"
     workflow_dispatch:
 
 concurrency:
@@ -100,9 +103,33 @@ jobs:
                         ${{ env.IOS_DERIVED_DATA_PATH }}/Build/Products/Debug-iphonesimulator/IosWidgetShared.framework
                     key: ios-kmp-frameworks-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode-version.outputs.hash }}-${{ hashFiles('iosWidgetShared/**', 'composeApp/**', 'core/**', 'feature/**', 'build-logic/**', '*.gradle.kts', 'gradle/**', 'gradle.properties') }}
 
-            -   name: Reuse cached Kotlin frameworks
-                if: steps.kmp-framework-cache.outputs.cache-hit == 'true'
-                run: ruby fastlane/scripts/prepare_cached_kmp_frameworks.rb iosApp/iosApp.xcodeproj/project.pbxproj
+            -   name: Report iOS cache restore results
+                env:
+                    DEPENDENCY_CACHE_HIT: ${{ steps.ios-dependency-cache.outputs.cache-hit }}
+                    DEPENDENCY_CACHE_KEY: ${{ steps.ios-dependency-cache.outputs.cache-matched-key }}
+                    BUILD_CACHE_HIT: ${{ steps.ios-build-cache.outputs.cache-hit }}
+                    BUILD_CACHE_KEY: ${{ steps.ios-build-cache.outputs.cache-matched-key }}
+                    KMP_CACHE_HIT: ${{ steps.kmp-framework-cache.outputs.cache-hit }}
+                    KMP_CACHE_KEY: ${{ steps.kmp-framework-cache.outputs.cache-matched-key }}
+                run: |
+                    report_cache() {
+                        if test "$2" = "true"; then
+                            printf -- '- %s: exact hit\n' "$1"
+                        elif test -n "$3"; then
+                            printf -- '- %s: fallback hit\n' "$1"
+                        else
+                            printf -- '- %s: miss\n' "$1"
+                        fi
+                    }
+                    {
+                        printf '## iOS cache restore results\n'
+                        report_cache 'Dependencies' "$DEPENDENCY_CACHE_HIT" "$DEPENDENCY_CACHE_KEY"
+                        report_cache 'Xcode intermediates' "$BUILD_CACHE_HIT" "$BUILD_CACHE_KEY"
+                        report_cache 'Kotlin frameworks' "$KMP_CACHE_HIT" "$KMP_CACHE_KEY"
+                    } | tee -a "$GITHUB_STEP_SUMMARY"
+
+            -   name: Reuse cached Kotlin frameworks or time their build
+                run: ruby fastlane/scripts/prepare_cached_kmp_frameworks.rb iosApp/iosApp.xcodeproj/project.pbxproj --timing
 
             -   name: Generate build properties
                 env:
@@ -133,6 +160,13 @@ jobs:
                         CODE_SIGNING_ALLOWED=NO \
                         OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED="${{ steps.kmp-framework-cache.outputs.cache-hit == 'true' && 'YES' || 'NO' }}" \
                         build 2>&1 | tee "$RUNNER_TEMP/ios-cache-seed.log"
+
+            -   name: Stop Gradle daemon
+                if: always()
+                run: |
+                    if pgrep -f 'org\.gradle\.launcher\.daemon\.bootstrap\.GradleDaemon' >/dev/null 2>&1; then
+                        ./gradlew --stop || true
+                    fi
 
             -   name: Verify cache seed products
                 run: |
@@ -173,7 +207,8 @@ jobs:
                         printf -- '- KMP frameworks: `%s`\n' "$(cache_state "$KMP_CACHE_HIT" "$KMP_CACHE_KEY")"
                         if test -f "$RUNNER_TEMP/ios-cache-seed.log"; then
                             printf '\n```text\n'
-                            sed -n '/Build Timing Summary/,$p' "$RUNNER_TEMP/ios-cache-seed.log" | head -40
+                            awk '/^KMP_TIMING module=(composeApp|iosWidgetShared) event=(start|end)( |$)/' "$RUNNER_TEMP/ios-cache-seed.log"
+                            awk '/Build Timing Summary/{found=1} found && ++lines <= 40' "$RUNNER_TEMP/ios-cache-seed.log"
                             printf '```\n'
                         fi
                     } >> "$GITHUB_STEP_SUMMARY"
