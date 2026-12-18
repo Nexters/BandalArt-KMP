@@ -13,6 +13,14 @@
     <!-- Onboarding.kt -->
     <string name="onboarding_first_title">Say goodbye to complex and\noverwhelming Mandalart!</string>
     <string name="onboarding_second_title">Now, plan effortlessly\nwith Bandalart!</string>
+    <string name="onboarding_page_position">Step %1$d of %2$d</string>
+    <string name="onboarding_templates_title">Start with a template</string>
+    <string name="onboarding_templates_message">In “%1$s”, pick a template and make it your own.</string>
+    <string name="onboarding_template_job">Job preparation</string>
+    <string name="onboarding_template_workout">Exercise habits</string>
+    <string name="onboarding_template_study">Study plan</string>
+    <string name="onboarding_template_money">Money habits</string>
+    <string name="onboarding_template_travel">Travel planning</string>
     <string name="onboarding_start">Get Started</string>
     <string name="onboarding_record_title">See your small steps\nadd up</string>
     <string name="onboarding_record_message">Days and tasks you complete are recorded.\nLook back on your consistency at a glance.</string>

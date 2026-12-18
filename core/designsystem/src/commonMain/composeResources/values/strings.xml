@@ -13,6 +13,14 @@
     <!-- Onboarding.kt -->
     <string name="onboarding_first_title">복잡하고 막막한\n만다라트 계획표는 이제 안녕!</string>
     <string name="onboarding_second_title">이제 반다라트와 함께\n부담 없이 계획을 세워봐요</string>
+    <string name="onboarding_page_position">전체 %2$d단계 중 %1$d단계</string>
+    <string name="onboarding_templates_title">템플릿으로 가볍게 시작해요</string>
+    <string name="onboarding_templates_message">‘%1$s’에서 원하는 템플릿을 고르고 내 목표에 맞게 바꿔 보세요.</string>
+    <string name="onboarding_template_job">취업 준비</string>
+    <string name="onboarding_template_workout">운동 습관</string>
+    <string name="onboarding_template_study">공부 계획</string>
+    <string name="onboarding_template_money">재테크 습관</string>
+    <string name="onboarding_template_travel">여행 준비</string>
     <string name="onboarding_start">시작하기</string>
     <string name="onboarding_record_title">작은 실천이 쌓이는 걸\n확인해요</string>
     <string name="onboarding_record_message">완료한 날과 할 일이 기록으로 남아요.\n나의 꾸준함을 한눈에 돌아보세요.</string>
