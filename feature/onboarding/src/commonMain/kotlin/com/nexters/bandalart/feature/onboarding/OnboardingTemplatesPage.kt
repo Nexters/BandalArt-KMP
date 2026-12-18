@@ -32,12 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.bandalart_create_title
@@ -49,7 +44,6 @@ import bandalart.core.designsystem.generated.resources.onboarding_template_worko
 import bandalart.core.designsystem.generated.resources.onboarding_templates_message
 import bandalart.core.designsystem.generated.resources.onboarding_templates_title
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
-import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.domain.template.BandalartTemplateCatalog
 import com.nexters.bandalart.core.domain.template.BandalartTemplateId
 import org.jetbrains.compose.resources.stringResource
@@ -65,25 +59,13 @@ internal fun OnboardingTemplatesPage(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = stringResource(Res.string.onboarding_templates_title),
-            modifier = Modifier.semantics { heading() },
-            color = MaterialTheme.colorScheme.onBackground,
-            fontFamily = pretendardFontFamily(),
-            fontWeight = FontWeight.W700,
-            fontSize = 22.sp,
-            lineHeight = 30.8.sp,
-            textAlign = TextAlign.Center,
-        )
-        Text(
+        OnboardingHeading(text = stringResource(Res.string.onboarding_templates_title))
+        OnboardingDescription(
             text =
                 stringResource(
                     Res.string.onboarding_templates_message,
                     stringResource(Res.string.bandalart_create_title),
                 ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
         )
 
         Surface(
@@ -107,7 +89,7 @@ internal fun OnboardingTemplatesPage(modifier: Modifier = Modifier) {
                         )
                         Text(
                             text = stringResource(template.id.onboardingTitle()),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.titleSmall,
                         )
                     }
