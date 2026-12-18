@@ -385,6 +385,7 @@ private fun CreationOptionRow(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.W700,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

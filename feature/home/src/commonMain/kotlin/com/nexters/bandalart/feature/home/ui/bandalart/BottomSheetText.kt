@@ -100,7 +100,7 @@ fun BottomSheetContentPlaceholder(
 ) {
     Text(
         text = text,
-        color = MaterialTheme.colorScheme.outline,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 16.sp,
         fontWeight = FontWeight.W400,
         modifier = modifier,

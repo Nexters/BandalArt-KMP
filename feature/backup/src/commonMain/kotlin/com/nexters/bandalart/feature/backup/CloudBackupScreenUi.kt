@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ButtonDefaults
@@ -44,9 +43,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.backup_back
 import bandalart.core.designsystem.generated.resources.backup_created
@@ -190,14 +187,7 @@ internal fun CloudBackup(
                         style = MaterialTheme.typography.titleMedium,
                         fontFamily = pretendardFontFamily(),
                         fontWeight = FontWeight.SemiBold,
-                        autoSize =
-                            TextAutoSize.StepBased(
-                                minFontSize = 12.sp,
-                                maxFontSize = 16.sp,
-                                stepSize = 0.5.sp,
-                            ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     if (state.isLoading) {
                         Row(
@@ -208,14 +198,15 @@ internal fun CloudBackup(
                             AdaptiveCircularProgressIndicator()
                             Text(
                                 text = stringResource(Res.string.backup_loading),
-                                fontFamily = pretendardFontFamily(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                     state.result?.let { result ->
                         Text(
                             text = stringResource(result.messageResource()),
-                            fontFamily = pretendardFontFamily(),
+                            style = MaterialTheme.typography.bodyMedium,
                             color =
                                 if (result == CloudBackupUiState.Result.ERROR) {
                                     MaterialTheme.colorScheme.error
