@@ -75,6 +75,10 @@
 
 - KMP 테스트 source set 선택, Circuit Presenter 테스트, 로컬·CI 실행 범위는 `docs/architecture/kmp/KMP_TESTING_GUIDE.md`를 따른다.
 
+## 신규 화면 스타일
+
+- 새 화면·바텀시트 또는 화면 레이아웃을 크게 바꾸기 전에 [new-screen-style](plugins/bandalart/skills/new-screen-style/SKILL.md)을 읽고, 기존 타이포그래피·텍스트 색 역할·간격을 작업 계획에 반영한다.
+
 ## 상태 관리
 
 - Compose와 Circuit 상태의 소유권·수명, `remember*` API와 영속 저장 선택은 `docs/architecture/state/COMPOSE_STATE_LIFETIME_GUIDE.md`를 따른다.
