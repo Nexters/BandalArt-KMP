@@ -85,6 +85,20 @@ class AndroidRewardedAdPolicyTest {
     }
 
     @Test
+    fun preparationTimeoutStopsWaitingButDoesNotInterruptAPlayingAd() {
+        val waiting = RewardedAdRequestLifecycle()
+        assertTrue(waiting.tryMarkPendingActivity())
+        assertTrue(waiting.acceptsPresentationCallbacks)
+        assertEquals(RewardedAdFinishAction.COMPLETE, waiting.finish())
+        assertFalse(waiting.tryMarkShowing())
+
+        val playing = RewardedAdRequestLifecycle()
+        assertTrue(playing.tryMarkShowing())
+        assertFalse(playing.acceptsPresentationCallbacks)
+        assertEquals(RewardedAdFinishAction.COMPLETE, playing.finish())
+    }
+
+    @Test
     fun abandoningAnAlreadyShowingRequestCompletesAndRemovesIt() {
         val lifecycle = RewardedAdRequestLifecycle()
         assertTrue(lifecycle.tryMarkShowing())

@@ -56,7 +56,14 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
     private var isAdsUnavailable = false
     private var privacyOptionsRequirementListener: ((KotlinBoolean) -> Void)?
     private var loadingRewardedAdUnitIDs = Set<String>()
-    private var rewardedAds: [String: RewardedAd] = [:]
+    private struct CachedRewardedAd {
+        let ad: RewardedAd
+        let loadedAt: TimeInterval
+    }
+
+    private var rewardedAds: [String: CachedRewardedAd] = [:]
+    private static let rewardedCacheLifetime: TimeInterval = 55 * 60
+    private static let rewardedPreparationTimeout: TimeInterval = 20
     private var activeRewardedAd: RewardedAd?
     private var activeRewardedAdUnitID: String?
     private var pendingRequestID: Int64?
@@ -92,6 +99,7 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
     /// 앱이 active가 될 때마다 호출한다. 진행 중이거나 이미 확인을 마쳤으면 무시한다.
     /// 동의 양식은 표시할 view controller가 있어야 하므로 didFinishLaunching이 아니라 active 시점에 시작한다.
     func start() {
+        presentRewardedIfReady()
         // 이전 실행에서 받은 동의가 있으면 홈 진입이나 갱신 응답을 기다리지 않고 광고를 준비한다.
         if ConsentInformation.shared.canRequestAds {
             startMobileAdsIfNeeded()
@@ -220,6 +228,14 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
         pendingRewardedAdUnitID = AdUnitID.rewarded(for: purpose)
         pendingCompletion = completion
         presentRewardedIfReady()
+        // Bound consent/load/presenter waits, not the time the user spends watching.
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.rewardedPreparationTimeout) { [weak self] in
+            guard let self, self.pendingRequestID == requestId, self.activeRewardedAd == nil else {
+                return
+            }
+            NSLog("Rewarded ad preparation timed out")
+            self.finishRewarded(with: .failed)
+        }
     }
 
     func consumeRewarded(requestId: Int64) {
@@ -256,18 +272,26 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
     }
 
     private func presentRewardedIfReady() {
-        guard isInitialized else { return }
-        guard let pendingRewardedAdUnitID else { return }
-        guard let rewardedAd = rewardedAds.removeValue(forKey: pendingRewardedAdUnitID) else {
+        guard isInitialized, activeRewardedAd == nil, let pendingRewardedAdUnitID else { return }
+        discardExpiredRewardedAd(adUnitID: pendingRewardedAdUnitID)
+        guard let cached = rewardedAds[pendingRewardedAdUnitID] else {
             loadRewardedIfNeeded(adUnitID: pendingRewardedAdUnitID)
             return
         }
+        guard UIApplication.shared.applicationState == .active,
+              let presenter = Self.topViewController(),
+              presenter.viewIfLoaded?.window != nil,
+              !presenter.isBeingDismissed else {
+            return
+        }
 
+        rewardedAds.removeValue(forKey: pendingRewardedAdUnitID)
+        let rewardedAd = cached.ad
         activeRewardedAd = rewardedAd
         activeRewardedAdUnitID = pendingRewardedAdUnitID
         didEarnReward = false
         isRewardedDismissed = false
-        rewardedAd.present(from: nil) { [weak self] in
+        rewardedAd.present(from: presenter) { [weak self] in
             guard let self else { return }
             self.didEarnReward = true
             if self.isRewardedDismissed {
@@ -276,7 +300,15 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
         }
     }
 
+    private func discardExpiredRewardedAd(adUnitID: String) {
+        if let cached = rewardedAds[adUnitID],
+           ProcessInfo.processInfo.systemUptime - cached.loadedAt >= Self.rewardedCacheLifetime {
+            rewardedAds.removeValue(forKey: adUnitID)
+        }
+    }
+
     private func loadRewardedIfNeeded(adUnitID: String) {
+        discardExpiredRewardedAd(adUnitID: adUnitID)
         guard isInitialized,
               rewardedAds[adUnitID] == nil,
               activeRewardedAdUnitID != adUnitID,
@@ -293,7 +325,10 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
                     request: Request()
                 )
                 ad.fullScreenContentDelegate = self
-                self.rewardedAds[adUnitID] = ad
+                self.rewardedAds[adUnitID] = CachedRewardedAd(
+                    ad: ad,
+                    loadedAt: ProcessInfo.processInfo.systemUptime
+                )
                 self.loadingRewardedAdUnitIDs.remove(adUnitID)
                 if self.pendingRewardedAdUnitID == adUnitID {
                     self.presentRewardedIfReady()
