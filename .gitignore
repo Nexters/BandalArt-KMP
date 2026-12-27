@@ -78,3 +78,8 @@ __pycache__/
 
 # Node-based project tools
 /node_modules/
+
+# Apps in Toss
+/appsInTossApp/node_modules/
+/appsInTossApp/dist/
+*.ait

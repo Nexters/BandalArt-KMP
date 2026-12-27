@@ -1,0 +1,17 @@
+{
+  "name": "bandalart-apps-in-toss",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs && ait build"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "3.13.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

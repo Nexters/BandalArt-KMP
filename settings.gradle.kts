@@ -36,6 +36,7 @@ dependencyResolutionManagement {
 
 include(":composeApp")
 include(":androidApp")
+include(":appsInTossApp")
 include(":baselineprofile")
 include(":iosWidgetShared")
 

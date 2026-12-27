@@ -61,6 +61,7 @@
 - [KMP 통합 검증 전략](architecture/kmp/KMP_INTEGRATION_VALIDATION_STRATEGY.md)
 - [KMP 정적 분석 지원](architecture/kmp/KMP_STATIC_ANALYSIS_SUPPORT.md)
 - [KMP 테스트 가이드](architecture/kmp/KMP_TESTING_GUIDE.md)
+- [앱인토스 이식 전략](architecture/kmp/APPS_IN_TOSS_PORTING_STRATEGY.md)
 
 ### Metro
 
