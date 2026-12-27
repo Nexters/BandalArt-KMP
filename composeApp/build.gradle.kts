@@ -102,6 +102,9 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.napier)
         }
+        webMain.dependencies {
+            implementation(libs.androidx.navigationevent.compose)
+        }
         getByName("commonMain").kotlin.srcDir(generatedBackupConfigDirectory)
     }
 

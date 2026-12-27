@@ -129,7 +129,7 @@ fun BandalartListBottomSheet(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
                 ) {
-                    if (isCreationOptionsVisible && LocalPlatformFeatures.current.isBackButtonVisible) {
+                    if (isCreationOptionsVisible) {
                         AdaptiveIconButton(
                             modifier =
                                 Modifier

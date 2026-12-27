@@ -17,9 +17,20 @@
 package com.nexters.bandalart
 
 import androidx.compose.runtime.Composable
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.slack.circuit.backstack.BackStack
 import com.slack.circuit.foundation.rememberCircuitNavigator
 import com.slack.circuit.runtime.Navigator
 
 @Composable
-internal actual fun rememberBandalartNavigator(backStack: BackStack<out BackStack.Record>): Navigator = rememberCircuitNavigator(backStack) {}
+internal actual fun rememberBandalartNavigator(backStack: BackStack<out BackStack.Record>): Navigator {
+    val navigator = rememberCircuitNavigator(backStack) {}
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = backStack.size > 1,
+        onBackCompleted = { navigator.pop() },
+    )
+    return navigator
+}

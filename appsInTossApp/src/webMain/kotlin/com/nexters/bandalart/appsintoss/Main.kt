@@ -21,6 +21,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.nexters.bandalart.BandalartApp
 import com.nexters.bandalart.di.metro.createAppGraph
+import io.github.aakira.napier.Napier
 import io.github.l2hyunwoo.ait.HostEvent
 import io.github.l2hyunwoo.ait.RuntimeHost
 import io.github.l2hyunwoo.ait.SafeAreaInsets
@@ -45,7 +46,11 @@ fun main() {
         NavigationBackHandler(
             state = rememberNavigationEventState(NavigationEventInfo.None),
             onBackCompleted = {
-                if (client.host != RuntimeHost.BROWSER) scope.launch { client.screen.close() }
+                if (client.host != RuntimeHost.BROWSER) {
+                    scope.launch {
+                        runCatching { client.screen.close() }.onFailure { Napier.w("미니앱 종료 실패", it) }
+                    }
+                }
             },
         )
 
