@@ -35,7 +35,6 @@ import com.nexters.bandalart.core.domain.notification.NoOpDeadlineReminderSchedu
 import com.nexters.bandalart.core.domain.notification.NoOpWeeklyReviewReminderScheduler
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewNotificationAuthorization
 import com.nexters.bandalart.core.domain.widget.UnsupportedHomeWidgetSupport
-import com.nexters.bandalart.core.ui.showPlatformToast
 import com.nexters.bandalart.di.metro.PlatformBindings
 import io.github.aakira.napier.Napier
 import io.github.l2hyunwoo.ait.AppsInTossClient
@@ -105,7 +104,7 @@ internal class WebPlatformBindings(
                 )
             }.onFailure {
                 Napier.w("이미지 저장 실패", it)
-                showPlatformToast(getString(Res.string.save_bandalart_image_failed))
+                showWebToast(getString(Res.string.save_bandalart_image_failed))
             }
         }
     }

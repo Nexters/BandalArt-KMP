@@ -83,9 +83,6 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import zone.ien.hig.CupertinoLiquidButton
@@ -98,8 +95,6 @@ import zone.ien.hig.adaptive.AdaptiveTextButton
 import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import zone.ien.hig.utils.rememberDefaultBackdrop
-
-private const val SNACKBAR_DURATION_MILLIS = 1500L
 
 @CircuitInject(CloudBackupScreen::class, AppScope::class)
 @Inject
@@ -131,7 +126,7 @@ internal fun CloudBackup(
     LaunchedEffect(state.effect) {
         when (state.effect) {
             CloudBackupUiState.Effect.ShowAdUnavailableSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.rewarded_ad_unavailable), showSnackbar)
+                showSnackbar(getString(Res.string.rewarded_ad_unavailable))
                 state.eventSink(CloudBackupUiState.Event.ConsumeEffect)
             }
             null -> Unit
@@ -358,17 +353,6 @@ private fun CreateBackupConfirmationDialog(eventSink: (CloudBackupUiState.Event)
         onConfirmClick = { eventSink(CloudBackupUiState.Event.ConfirmCreateBackup) },
         onCancelClick = { eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation) },
     )
-}
-
-private suspend fun showSnackbarForDuration(
-    message: String,
-    showSnackbar: suspend (String) -> Boolean,
-) {
-    coroutineScope {
-        val snackbarJob = launch { showSnackbar(message) }
-        delay(SNACKBAR_DURATION_MILLIS)
-        snackbarJob.cancel()
-    }
 }
 
 private fun String.toDisplayDateTime(): String =

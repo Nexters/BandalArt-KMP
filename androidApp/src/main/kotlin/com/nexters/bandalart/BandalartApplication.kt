@@ -115,9 +115,6 @@ class BandalartApplication : Application() {
 
         Firebase.initialize(this)
 
-        multiplatform.network.cmptoast.AppContext
-            .apply { set(applicationContext) }
-
         observeBandalartChangesForWidgets()
         ProcessLifecycleOwner.get().lifecycle.addObserver(widgetProcessLifecycleObserver)
     }
