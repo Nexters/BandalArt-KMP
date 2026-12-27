@@ -44,6 +44,27 @@ class LocalizationResourcesParityTest {
         )
     }
 
+    // Compose Resources는 스크립트 없는 중국어 로케일(zh-TW 등)에서 Hans와 Hant가 모두 맞는다고 보고 예외를 던진다.
+    // 지역별 디렉터리가 있어야 하나로 정해지므로, 있는지와 원본과 같은지를 함께 확인한다.
+    @Test
+    fun `script-less Chinese locales use the same strings as their script directories`() {
+        val baseDir = File("../core/designsystem/src/commonMain/composeResources")
+        val copies =
+            mapOf(
+                "values-zh" to "values-b+zh+Hans",
+                "values-zh-rTW" to "values-b+zh+Hant",
+                "values-zh-rHK" to "values-b+zh+Hant",
+                "values-zh-rMO" to "values-b+zh+Hant",
+            )
+        copies.forEach { (copy, original) ->
+            assertEquals(
+                File(baseDir, "$original/strings.xml").readText(),
+                File(baseDir, "$copy/strings.xml").readText(),
+                "$copy must match $original",
+            )
+        }
+    }
+
     @Test
     fun `composeApp Android notification resources cover all eight languages with matching keys and format specifiers`() {
         val baseDir = File("../composeApp/src/androidMain/res")

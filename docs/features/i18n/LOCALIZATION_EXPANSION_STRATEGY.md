@@ -12,8 +12,8 @@
 | 기존 | 한국어 | `KOREAN` | `values` (`designsystem`, `androidApp`) / `values-ko` (`composeApp`) | `ko` |
 | 기존 | 영어 | `ENGLISH` | `values-en` (`designsystem`, `androidApp`) / `values` (`composeApp`) | `en` |
 | 기존 | 일본어 | `JAPANESE` | `values-ja` | `ja` |
-| 추가 | 중국어 번체 | `CHINESE_TRADITIONAL` | `values-b+zh+Hant` | `zh-Hant` |
-| 추가 | 중국어 간체 | `CHINESE_SIMPLIFIED` | `values-b+zh+Hans` | `zh-Hans` |
+| 추가 | 중국어 번체 | `CHINESE_TRADITIONAL` | `values-b+zh+Hant` (`designsystem`은 `values-zh-rTW`·`rHK`·`rMO` 추가) | `zh-Hant` |
+| 추가 | 중국어 간체 | `CHINESE_SIMPLIFIED` | `values-b+zh+Hans` (`designsystem`은 `values-zh` 추가) | `zh-Hans` |
 | 추가 | 스페인어 | `SPANISH` | `values-es` | `es` |
 | 추가 | 독일어 | `GERMAN` | `values-de` | `de` |
 | 추가 | 프랑스어 | `FRENCH` | `values-fr` | `fr` |
@@ -21,7 +21,8 @@
 ## 리소스 qualifier 및 로케일 매핑 규칙
 
 - Compose Multiplatform 1.13.0(`ScriptQualifier`, `expandBcpQualifier`)과 Android API 29+(BCP-47) 모두 `values-b+zh+Hant`, `values-b+zh+Hans`를 공식 지원한다.
-- `core:common`의 `Language.fromLocaleTag(languageTag)` / `Language.fromLocale(language, script, region)` 공통 매핑 함수를 통해 Android(`JavaLocale.getDefault()`)와 iOS(`NSLocale.preferredLanguages()`)가 지역 변형(`ko-US`, `ja-US`, `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant-TW`, `zh-CN`, `zh-SG`, `zh-Hans-CN`, `es-MX`, `es-419`, `de-AT`, `de-CH`, `fr-CA` 등)을 일관되게 해석한다.
+- 다만 Compose Resources는 스크립트가 없는 `zh`, `zh-CN`, `zh-TW` 등에서 `Hans`와 `Hant`가 모두 맞는다고 보고 예외를 던져 앱이 종료된다. 그래서 `designsystem`에는 간체를 `values-zh`에, 번체를 `values-zh-rTW`·`values-zh-rHK`·`values-zh-rMO`에도 똑같이 둔다. 문구를 고칠 때는 함께 고치며, `LocalizationResourcesParityTest`가 내용이 같은지 확인한다.
+- `core:common`의 `Language.fromLanguageTag(languageTag)` / `Language.fromLocale(language, script, region)` 공통 매핑 함수를 통해 Android(`JavaLocale.getDefault()`)와 iOS(`NSLocale.preferredLanguages()`)가 지역 변형(`ko-US`, `ja-US`, `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant-TW`, `zh-CN`, `zh-SG`, `zh-Hans-CN`, `es-MX`, `es-419`, `de-AT`, `de-CH`, `fr-CA` 등)을 일관되게 해석한다.
 - 미지원 언어(예: `it`, `no`, `nb`)는 `Language.ENGLISH`로 폴백한다.
 
 ## 코드 및 UI 로컬라이제이션 범위
