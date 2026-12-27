@@ -1,0 +1,7 @@
+"deadline_reminder_title" = "今天有到期的目标";
+"deadline_reminder_single_body" = "该完成“%@”了。";
+"deadline_reminder_multiple_body" = "今天有 %ld 个目标到期。";
+"deadline_reminder_test_title" = "截止日提醒测试";
+"deadline_reminder_test_body" = "如果看到这条通知，说明通知设置正常。";
+"weekly_review_reminder_title" = "每周复盘";
+"weekly_review_reminder_body" = "回顾本周的进度，为下周做好准备吧。";

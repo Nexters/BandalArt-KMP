@@ -261,6 +261,7 @@ internal fun Home(
         showRoutineSettingsTooltip = state.showRoutineSettingsTooltip,
         completionStreak = state.completionStreak,
         showTaskCompletionTooltip = state.showTaskCompletionTooltip,
+        templateRevealEnabled = state.templateRevealBandalartId == state.bandalartData?.id && state.imageRequest == null,
         isBannerCreativeVisible = state.isBannerCreativeVisible(),
         eventSink = state.eventSink,
         homeGraphicsLayer = homeGraphicsLayer,
@@ -412,6 +413,7 @@ internal fun HomeContent(
     showRoutineSettingsTooltip: Boolean,
     completionStreak: Int,
     showTaskCompletionTooltip: Boolean,
+    templateRevealEnabled: Boolean = false,
     isBannerCreativeVisible: Boolean,
     eventSink: (HomeScreen.Event) -> Unit,
     homeGraphicsLayer: GraphicsLayer,
@@ -440,6 +442,7 @@ internal fun HomeContent(
                     showRoutineSettingsTooltip = showRoutineSettingsTooltip,
                     completionStreak = completionStreak,
                     showTaskCompletionTooltip = showTaskCompletionTooltip,
+                    templateRevealEnabled = templateRevealEnabled,
                     isBannerCreativeVisible = isBannerCreativeVisible,
                     eventSink = eventSink,
                     homeGraphicsLayer = homeGraphicsLayer,
@@ -483,6 +486,7 @@ internal fun HomeContent(
                                     onTaskCompletionTooltipDismissed = {
                                         eventSink(HomeScreen.Event.DismissTaskCompletionTooltip)
                                     },
+                                    templateRevealEnabled = templateRevealEnabled,
                                     onHomeUiAction = eventSink,
                                     modifier =
                                         Modifier
@@ -654,6 +658,7 @@ private fun ShortWideHomeContent(
     showRoutineSettingsTooltip: Boolean,
     completionStreak: Int,
     showTaskCompletionTooltip: Boolean,
+    templateRevealEnabled: Boolean = false,
     isBannerCreativeVisible: Boolean,
     eventSink: (HomeScreen.Event) -> Unit,
     homeGraphicsLayer: GraphicsLayer,
@@ -708,6 +713,7 @@ private fun ShortWideHomeContent(
                         onTaskCompletionTooltipDismissed = {
                             eventSink(HomeScreen.Event.DismissTaskCompletionTooltip)
                         },
+                        templateRevealEnabled = templateRevealEnabled,
                         onHomeUiAction = eventSink,
                         modifier =
                             Modifier

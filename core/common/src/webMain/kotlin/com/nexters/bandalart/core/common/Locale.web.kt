@@ -20,12 +20,7 @@ import androidx.compose.ui.text.intl.Locale as ComposeLocale
 
 class WebLocale : Locale {
     override val language: Language
-        get() =
-            when (ComposeLocale.current.language) {
-                "ko" -> Language.KOREAN
-                "ja" -> Language.JAPANESE
-                else -> Language.ENGLISH
-            }
+        get() = Language.fromLanguageTag(ComposeLocale.current.toLanguageTag())
 }
 
 actual fun getLocale(): Locale = WebLocale()

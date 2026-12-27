@@ -22,17 +22,7 @@ import platform.Foundation.preferredLanguages
 // https://github.com/wisemuji/compose-would-you-rather-game/issues/2
 class IOSLocale : Locale {
     override val language: Language
-        get() =
-            NSLocale
-                .preferredLanguages()
-                .first()
-                .let {
-                    when (it) {
-                        "ko-KR" -> Language.KOREAN
-                        "ja-JP" -> Language.JAPANESE
-                        else -> Language.ENGLISH
-                    }
-                }
+        get() = Language.fromLanguageTag(NSLocale.preferredLanguages().firstOrNull() as? String)
 }
 
 actual fun getLocale(): Locale = IOSLocale()

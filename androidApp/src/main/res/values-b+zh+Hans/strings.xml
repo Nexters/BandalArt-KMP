@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BandalArt</string>
+    <string name="app_name_dev">BandalArt.dev</string>
+    <string name="bandalart_widget_name">BandalArt 目标</string>
+    <string name="bandalart_widget_description">在主屏幕查看所选的 BandalArt 目标和任务。</string>
+    <string name="bandalart_widget_loading">正在加载 BandalArt…</string>
+    <string name="bandalart_widget_preview_title">我的核心目标</string>
+    <string name="bandalart_widget_preview_ratio" formatted="false">42%</string>
+    <string name="bandalart_widget_unconfigured">请选择要显示的 BandalArt</string>
+    <string name="bandalart_widget_deleted">找不到所选的目标\n点击重新设置</string>
+    <string name="bandalart_widget_completion_ratio">达成率 %1$d%%</string>
+    <string name="bandalart_widget_remaining_tasks">剩余 %1$d 项任务</string>
+    <string name="bandalart_widget_streak">🔥 连续 %1$d 天</string>
+    <string name="bandalart_widget_no_subgoal">尚未选择子目标</string>
+    <string name="bandalart_widget_no_tasks">暂无任务</string>
+    <string name="bandalart_widget_unnamed_goal">未命名目标</string>
+    <string name="bandalart_widget_config_title">小组件设置</string>
+    <string name="bandalart_widget_config_section_title">BandalArt</string>
+    <string name="bandalart_widget_config_choose_goal">请选择要在小组件中显示的目标。</string>
+    <string name="bandalart_widget_config_create_first">请先在应用中创建 BandalArt。</string>
+    <string name="bandalart_widget_config_subgoal">子目标</string>
+    <string name="bandalart_widget_config_subgoal_description">将在中号和大号小组件中显示。</string>
+    <string name="bandalart_widget_config_none">不选择</string>
+    <string name="bandalart_widget_config_unnamed_subgoal">未命名子目标</string>
+    <string name="bandalart_widget_config_saving">正在保存…</string>
+    <string name="bandalart_widget_config_save">在小组件中显示</string>
+    <string name="exit_dialog_title">确定要退出应用吗？</string>
+    <string name="exit_dialog_confirm">退出</string>
+    <string name="exit_dialog_cancel">取消</string>
+    <string name="exit_dialog_ad_label">广告</string>
+</resources>

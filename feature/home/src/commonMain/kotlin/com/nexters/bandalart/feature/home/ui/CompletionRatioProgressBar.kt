@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.MainColor
 import androidx.compose.ui.tooling.preview.Preview
-import com.nexters.bandalart.feature.home.isReduceMotionEnabled
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 

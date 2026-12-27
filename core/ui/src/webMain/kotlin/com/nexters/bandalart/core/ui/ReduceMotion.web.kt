@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.nexters.bandalart.feature.home
+package com.nexters.bandalart.core.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -26,7 +26,7 @@ import kotlinx.browser.window
 import org.w3c.dom.events.Event
 
 @Composable
-internal actual fun isReduceMotionEnabled(): Boolean {
+actual fun isReduceMotionEnabled(): Boolean {
     val mediaQuery = remember { window.matchMedia("(prefers-reduced-motion: reduce)") }
     var reduceMotion by remember { mutableStateOf(mediaQuery.matches) }
 

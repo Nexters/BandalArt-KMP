@@ -47,6 +47,7 @@ import com.nexters.bandalart.core.common.ImageHandlerProvider
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.ui.LocalPlatformFeatures
+import com.nexters.bandalart.core.ui.PlatformTaskCompletionHaptic
 import com.nexters.bandalart.core.ui.component.BandalartButton
 import com.nexters.bandalart.core.ui.component.LottieImage
 import com.nexters.bandalart.feature.complete.ui.CompleteBandalart
@@ -57,6 +58,7 @@ import dev.zacsweers.metro.Inject
 import org.jetbrains.compose.resources.stringResource
 
 private const val FINISH_LOTTIE_FILE = "files/finish.json"
+private const val COMPLETE_ENTRANCE_HAPTIC_MILLIS = 50
 private val COMPLETE_CONTENT_MAX_WIDTH = 480.dp
 
 @CircuitInject(CompleteScreen::class, AppScope::class)
@@ -70,6 +72,11 @@ internal fun Complete(
     HandleCompleteEffects(
         state = state,
         imageHandlerProvider = imageHandlerProvider,
+    )
+
+    PlatformTaskCompletionHaptic(
+        key = state.id,
+        durationMillis = COMPLETE_ENTRANCE_HAPTIC_MILLIS,
     )
 
     CompleteContent(

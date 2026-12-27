@@ -1,0 +1,7 @@
+/*
+  InfoPlist.strings
+  iosApp
+*/
+"CFBundleDisplayName" = "Bandalart";
+"NSUserTrackingUsageDescription" = "Cela permet à Bandalart de vous afficher des publicités plus pertinentes et d'en mesurer l'efficacité. Toutes les fonctionnalités restent disponibles si vous refusez.";
+"NSPhotoLibraryAddUsageDescription" = "Bandalart a besoin d'accéder à votre photothèque pour enregistrer l'image de votre Bandalart dans votre album.";

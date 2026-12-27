@@ -1,0 +1,7 @@
+"deadline_reminder_title" = "Objectifs à échéance aujourd'hui";
+"deadline_reminder_single_body" = "Il est temps de terminer %@.";
+"deadline_reminder_multiple_body" = "%ld objectifs arrivent à échéance aujourd'hui.";
+"deadline_reminder_test_title" = "Test de rappel d'échéance";
+"deadline_reminder_test_body" = "Si vous voyez ceci, les notifications sont bien configurées.";
+"weekly_review_reminder_title" = "Bilan hebdomadaire";
+"weekly_review_reminder_body" = "Faites le point sur votre semaine et préparez la suivante.";

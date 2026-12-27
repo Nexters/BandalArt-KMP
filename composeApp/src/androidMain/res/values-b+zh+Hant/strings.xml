@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deadline_reminder_channel_name">截止日提醒</string>
+    <string name="deadline_reminder_channel_description">提醒你今天到期的目標</string>
+    <string name="deadline_reminder_title">今天有到期的目標</string>
+    <string name="deadline_reminder_single_body">該完成「%1$s」囉。</string>
+    <string name="deadline_reminder_multiple_body">今天有 %1$d 個目標到期。</string>
+    <string name="deadline_reminder_test_title">截止日提醒測試</string>
+    <string name="deadline_reminder_test_body">如果你看到這則通知，代表通知設定正常。</string>
+    <string name="weekly_review_reminder_channel_name">每週回顧</string>
+    <string name="weekly_review_reminder_channel_description">每週日晚上為你回顧本週進度</string>
+    <string name="weekly_review_reminder_title">每週回顧</string>
+    <string name="weekly_review_reminder_body">回顧本週的進度，為下週做好準備吧。</string>
+</resources>

@@ -45,6 +45,9 @@ fun BandalartCellGrid(
     onHomeUiAction: (HomeScreen.Event) -> Unit,
     modifier: Modifier = Modifier,
     completionMotionEnabled: Boolean = false,
+    revealElapsed: () -> Float = { TEMPLATE_REVEAL_MILLIS.toFloat() },
+    boardRowOffset: Int = 0,
+    boardColOffset: Int = 0,
 ) {
     val waveElapsed =
         rememberCompletionElapsed(
@@ -74,10 +77,15 @@ fun BandalartCellGrid(
                             subCell.subCellData.children[taskIndex++]
                         }
                     val distance = abs(rowIndex - subCell.subCellRowIndex) + abs(colIndex - subCell.subCellColIndex)
+                    val revealDistance = templateBoardDistance(boardRowOffset + rowIndex, boardColOffset + colIndex)
                     BandalartCell(
                         modifier =
                             Modifier.weight(1f).graphicsLayer {
-                                val scale = groupWaveScale(waveElapsed(), distance)
+                                val elapsed = revealElapsed()
+                                val scale =
+                                    groupWaveScale(waveElapsed(), distance) *
+                                        templateRevealScale(elapsed, revealDistance)
+                                alpha = templateRevealAlpha(elapsed, revealDistance)
                                 scaleX = scale
                                 scaleY = scale
                             },

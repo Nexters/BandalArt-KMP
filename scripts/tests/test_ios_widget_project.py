@@ -123,9 +123,10 @@ class IosWidgetProjectTest(unittest.TestCase):
             runtime_source.index("timelineReloader.reloadTimelines", runtime_source.index("selectionWriter.writeSelection")),
         )
 
-    def test_widget_resources_cover_Korean_English_and_Japanese(self):
+    def test_widget_resources_cover_all_eight_supported_languages(self):
+        expected_languages = ("ko", "en", "ja", "zh-Hant", "zh-Hans", "es", "de", "fr")
         translations = {}
-        for language in ("ko", "en", "ja"):
+        for language in expected_languages:
             path = WIDGET_LOCALIZATIONS / f"{language}.lproj/Localizable.strings"
             contents = path.read_text()
             translations[language] = {
@@ -137,6 +138,10 @@ class IosWidgetProjectTest(unittest.TestCase):
                 REQUIRED_WIDGET_STRINGS.issubset(translations[language]),
                 f"{language} is missing widget translations",
             )
+
+        with APP_INFO.open("rb") as file:
+            app_info = plistlib.load(file)
+        self.assertEqual(app_info["CFBundleLocalizations"], list(expected_languages))
 
 
 if __name__ == "__main__":

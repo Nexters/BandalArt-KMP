@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deadline_reminder_channel_name">Fälligkeits-Erinnerungen</string>
+    <string name="deadline_reminder_channel_description">Benachrichtigt dich über heute fällige Ziele</string>
+    <string name="deadline_reminder_title">Heute sind Ziele fällig</string>
+    <string name="deadline_reminder_single_body">Zeit, %1$s abzuschließen.</string>
+    <string name="deadline_reminder_multiple_body">%1$d Ziele sind heute fällig.</string>
+    <string name="deadline_reminder_test_title">Test der Fälligkeits-Erinnerung</string>
+    <string name="deadline_reminder_test_body">Wenn du das siehst, sind Benachrichtigungen richtig eingerichtet.</string>
+    <string name="weekly_review_reminder_channel_name">Wochenrückblick</string>
+    <string name="weekly_review_reminder_channel_description">Wöchentlicher Rückblick jeden Sonntagabend</string>
+    <string name="weekly_review_reminder_title">Wochenrückblick</string>
+    <string name="weekly_review_reminder_body">Schau auf deinen Fortschritt dieser Woche zurück und plane die nächste.</string>
+</resources>
