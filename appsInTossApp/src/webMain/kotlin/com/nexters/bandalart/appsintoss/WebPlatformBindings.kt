@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.w3c.dom.HTMLAnchorElement
 
-private const val WEB_APP_VERSION = "2.10.0"
+private const val WEB_APP_VERSION = "1.0.0"
 
 internal class WebPlatformBindings(
     private val client: AppsInTossClient,
