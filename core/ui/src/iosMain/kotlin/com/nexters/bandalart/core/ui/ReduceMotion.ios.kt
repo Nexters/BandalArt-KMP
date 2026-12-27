@@ -13,17 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.nexters.bandalart.feature.home
+package com.nexters.bandalart.core.ui
 
-import android.provider.Settings
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
+import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 
 @Composable
-internal actual fun isReduceMotionEnabled(): Boolean {
-    val contentResolver = LocalContext.current.contentResolver
-    return remember(contentResolver) {
-        Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
-}
+actual fun isReduceMotionEnabled(): Boolean = UIAccessibilityIsReduceMotionEnabled()

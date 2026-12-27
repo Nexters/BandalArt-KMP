@@ -53,9 +53,14 @@ import com.nexters.bandalart.feature.complete.ui.CompleteTopBar
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
+import io.github.compose.jindong.Jindong
+import io.github.compose.jindong.core.model.HapticIntensity
+import io.github.compose.jindong.dsl.Haptic
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val FINISH_LOTTIE_FILE = "files/finish.json"
+private const val COMPLETE_ENTRANCE_HAPTIC_MILLIS = 50
 private val COMPLETE_CONTENT_MAX_WIDTH = 480.dp
 
 @CircuitInject(CompleteScreen::class, AppScope::class)
@@ -70,6 +75,13 @@ internal fun Complete(
         state = state,
         imageHandlerProvider = imageHandlerProvider,
     )
+
+    Jindong(state.id) {
+        Haptic(
+            duration = COMPLETE_ENTRANCE_HAPTIC_MILLIS.milliseconds,
+            intensity = HapticIntensity.MEDIUM,
+        )
+    }
 
     CompleteContent(
         state = state,

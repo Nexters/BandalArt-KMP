@@ -27,6 +27,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
@@ -42,8 +43,8 @@ import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.CellType
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartChartData
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import com.nexters.bandalart.feature.home.HomeScreen
-import com.nexters.bandalart.feature.home.isReduceMotionEnabled
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -54,12 +55,19 @@ fun BandalartChart(
     bandalartCellData: BandalartCellEntity,
     showTaskCompletionTooltip: Boolean = false,
     onTaskCompletionTooltipDismissed: () -> Unit = {},
+    templateRevealEnabled: Boolean = false,
     onHomeUiAction: (HomeScreen.Event) -> Unit,
     modifier: Modifier = Modifier,
     maxBoardSize: Dp = Dp.Infinity,
 ) {
+    val reduceMotion = isReduceMotionEnabled()
     // 표를 모두 채우면 곧바로 완료 화면용 이미지를 찍으므로, 효과 도중 모습이 찍히지 않게 최종 상태로 그린다.
-    val completionMotionEnabled = !isReduceMotionEnabled() && !bandalartCellData.isCompleted
+    val completionMotionEnabled = !reduceMotion && !bandalartCellData.isCompleted
+    val revealElapsed =
+        rememberTemplateRevealElapsed(
+            bandalartId = bandalartData.id,
+            enabled = !reduceMotion && templateRevealEnabled && !bandalartCellData.isCompleted,
+        )
     BoxWithConstraints {
         val paddedMaxWidth = remember(maxWidth, maxBoardSize) { min(maxWidth - (15.dp * 2), maxBoardSize) }
         val cellTextScale = cellTextScaleFor(paddedMaxWidth)
@@ -79,6 +87,13 @@ fun BandalartChart(
                 SubCell(3, 2, 1, 1, bandalartCellData.children[2]),
                 SubCell(2, 3, 0, 1, bandalartCellData.children[3]),
             )
+        val subBoardOffsets =
+            persistentListOf(
+                0 to 0,
+                0 to 3,
+                2 to 0,
+                3 to 2,
+            )
 
         CompositionLocalProvider(LocalCellTextScale provides cellTextScale) {
             Layout(
@@ -88,6 +103,7 @@ fun BandalartChart(
                         .clip(RoundedCornerShape(8.dp)),
                 content = {
                     for (index in subCellList.indices) {
+                        val (boardRowOffset, boardColOffset) = subBoardOffsets[index]
                         Box(
                             modifier =
                                 Modifier
@@ -103,6 +119,9 @@ fun BandalartChart(
                                 tooltipTaskCellId = tooltipTaskCellId,
                                 onTaskCompletionTooltipDismissed = onTaskCompletionTooltipDismissed,
                                 completionMotionEnabled = completionMotionEnabled,
+                                revealElapsed = revealElapsed,
+                                boardRowOffset = boardRowOffset,
+                                boardColOffset = boardColOffset,
                                 onHomeUiAction = onHomeUiAction,
                             )
                         }
@@ -111,7 +130,13 @@ fun BandalartChart(
                         modifier =
                             Modifier
                                 .layoutId(stringResource(Res.string.home_main_id))
-                                .clip(RoundedCornerShape(10.dp))
+                                .graphicsLayer {
+                                    val elapsed = revealElapsed()
+                                    val revealScale = templateRevealScale(elapsed, distance = 0)
+                                    alpha = templateRevealAlpha(elapsed, distance = 0)
+                                    scaleX = revealScale
+                                    scaleY = revealScale
+                                }.clip(RoundedCornerShape(10.dp))
                                 .background(color = bandalartData.mainColor.toColor()),
                     ) {
                         BandalartCell(

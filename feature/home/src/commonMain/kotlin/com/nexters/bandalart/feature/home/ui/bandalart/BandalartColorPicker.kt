@@ -17,6 +17,9 @@
 package com.nexters.bandalart.feature.home.ui.bandalart
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOutBack
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,8 +48,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,6 +62,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -78,6 +84,7 @@ import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.ui.CustomThemeColor
 import com.nexters.bandalart.core.ui.ThemeColor
 import com.nexters.bandalart.core.ui.allColor
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -86,7 +93,9 @@ fun BandalartColorPicker(
     onColorSelect: (ThemeColor) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val reduceMotion = isReduceMotionEnabled()
     var initSelected by remember { mutableStateOf(initColor) }
+    var selectionGeneration by remember { mutableIntStateOf(0) }
     val isCustomSelected = allColor.none { CustomThemeColor.isSameColor(it.mainColor, initSelected.mainColor) }
     val initialHueTone = remember { CustomThemeColor.toHueTone(initColor.mainColor) ?: (DEFAULT_HUE to DEFAULT_TONE) }
     var hue by rememberSaveable { mutableFloatStateOf(initialHueTone.first) }
@@ -112,20 +121,36 @@ fun BandalartColorPicker(
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 rowColors.forEach {
+                    val isSelected = CustomThemeColor.isSameColor(it.mainColor, initSelected.mainColor)
+                    val swatchScale = remember { Animatable(1f) }
+                    LaunchedEffect(isSelected, selectionGeneration) {
+                        if (isSelected && selectionGeneration > 0 && !reduceMotion) {
+                            swatchScale.snapTo(1f)
+                            swatchScale.animateTo(SWATCH_PRESS_SCALE, tween(SWATCH_PRESS_MILLIS))
+                            swatchScale.animateTo(1f, tween(SWATCH_BOUNCE_MILLIS, easing = EaseOutBack))
+                        } else {
+                            swatchScale.snapTo(1f)
+                        }
+                    }
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.weight(1f),
                     ) {
-                        if (CustomThemeColor.isSameColor(it.mainColor, initSelected.mainColor)) {
-                            SelectedRing()
+                        if (isSelected) {
+                            SelectedRing(animate = selectionGeneration > 0 && !reduceMotion)
                         }
                         Card(
                             modifier =
                                 Modifier
                                     .height(36.dp)
                                     .aspectRatio(1f)
-                                    .noRippleClickable {
+                                    .graphicsLayer {
+                                        val s = if (reduceMotion) 1f else swatchScale.value
+                                        scaleX = s
+                                        scaleY = s
+                                    }.noRippleClickable {
                                         initSelected = it
+                                        selectionGeneration += 1
                                         CustomThemeColor.toHueTone(it.mainColor)?.let { (presetHue, presetTone) ->
                                             hue = presetHue
                                             tone = presetTone
@@ -156,7 +181,7 @@ fun BandalartColorPicker(
                         modifier = Modifier.width(cellWidth),
                     ) {
                         if (isCustomSelected) {
-                            SelectedRing()
+                            SelectedRing(animate = selectionGeneration > 0 && !reduceMotion)
                         }
                         Box(
                             modifier =
@@ -215,17 +240,36 @@ fun BandalartColorPicker(
 }
 
 @Composable
-private fun SelectedRing() {
+private fun SelectedRing(animate: Boolean) {
+    val ringProgress = remember { Animatable(if (animate) 0f else 1f) }
+    LaunchedEffect(ringProgress, animate) {
+        if (animate && ringProgress.value < 1f) {
+            ringProgress.animateTo(1f, tween(RING_POP_MILLIS, easing = EaseOutBack))
+        }
+    }
     Card(
         border = BorderStroke(width = 1.5.dp, color = MaterialTheme.colorScheme.onSurface),
         modifier =
             Modifier
                 .height(45.dp)
-                .aspectRatio(1f),
+                .aspectRatio(1f)
+                .graphicsLayer {
+                    val progress = ringProgress.value
+                    val ringScale = RING_START_SCALE + (1f - RING_START_SCALE) * progress
+                    scaleX = ringScale
+                    scaleY = ringScale
+                    alpha = progress.coerceIn(0f, 1f)
+                },
         shape = RoundedCornerShape(90.dp),
         colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surface),
     ) { }
 }
+
+private const val SWATCH_PRESS_SCALE = 0.88f
+private const val SWATCH_PRESS_MILLIS = 80
+private const val SWATCH_BOUNCE_MILLIS = 220
+private const val RING_START_SCALE = 0.78f
+private const val RING_POP_MILLIS = 240
 
 @Composable
 private fun ColorSlider(
