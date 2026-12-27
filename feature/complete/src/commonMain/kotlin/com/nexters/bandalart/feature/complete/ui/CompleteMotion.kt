@@ -39,9 +39,7 @@ private const val EMOJI_START_SCALE = 0.65f
 private const val EMOJI_MAX_ROTATION = 8f
 
 @Composable
-internal fun rememberCompleteEntranceElapsed(
-    enabled: Boolean,
-): () -> Float {
+internal fun rememberCompleteEntranceElapsed(enabled: Boolean,): () -> Float {
     val elapsed =
         remember(enabled) {
             Animatable(if (shouldPlayCompleteEntrance(enabled)) 0f else COMPLETE_ENTRANCE_MILLIS.toFloat())
@@ -61,8 +59,7 @@ internal fun rememberCompleteEntranceElapsed(
 
 internal fun shouldPlayCompleteEntrance(enabled: Boolean): Boolean = enabled
 
-internal fun completeCardAlpha(elapsedMillis: Float): Float =
-    EaseOutCubic.transform(phase(elapsedMillis, 0f, CARD_ALPHA_MILLIS))
+internal fun completeCardAlpha(elapsedMillis: Float): Float = EaseOutCubic.transform(phase(elapsedMillis, 0f, CARD_ALPHA_MILLIS))
 
 internal fun completeCardScale(elapsedMillis: Float): Float {
     val eased = EaseOutBack.transform(phase(elapsedMillis, 0f, CARD_POP_MILLIS))
