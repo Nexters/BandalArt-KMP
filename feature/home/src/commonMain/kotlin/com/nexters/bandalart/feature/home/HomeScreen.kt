@@ -60,6 +60,7 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         val deadlineReminderSchedulingHealth: DeadlineReminderSchedulingHealth = DeadlineReminderSchedulingHealth(),
         val deadlinePermissionRequestId: Long? = null,
         val weeklyReviewReminderEnabled: Boolean = false,
+        val liquidGlassEnabled: Boolean = true,
         val weeklyReviewNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus =
             DeadlineNotificationAuthorizationStatus.UNSUPPORTED,
         val showRoutineSettingsTooltip: Boolean = false,
@@ -297,8 +298,14 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
 
         data object OpenCloudBackup : Event
 
+        data object OpenOnboardingReplay : Event
+
         data class SelectThemeMode(
             val themeMode: ThemeMode,
+        ) : Event
+
+        data class SetLiquidGlassEnabled(
+            val enabled: Boolean,
         ) : Event
 
         data class SetDeadlineReminderEnabled(

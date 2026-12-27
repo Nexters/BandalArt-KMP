@@ -43,6 +43,7 @@ class SettingsRepositoryTest {
             every { dataStore.routineSettingsTooltipDismissed } returns flowOf(false)
             every { dataStore.widgetGuideShown } returns flowOf(false)
             every { dataStore.weeklyReviewReminderEnabled } returns flowOf(false)
+            every { dataStore.liquidGlassEnabled } returns flowOf(true)
 
             val repository = DefaultSettingsRepository(dataStore)
 
@@ -60,6 +61,7 @@ class SettingsRepositoryTest {
             every { dataStore.routineSettingsTooltipDismissed } returns flowOf(false)
             every { dataStore.widgetGuideShown } returns flowOf(false)
             every { dataStore.weeklyReviewReminderEnabled } returns flowOf(false)
+            every { dataStore.liquidGlassEnabled } returns flowOf(true)
             coEvery { dataStore.setThemeMode(any()) } returns Unit
             val repository = DefaultSettingsRepository(dataStore)
 
@@ -79,6 +81,7 @@ class SettingsRepositoryTest {
             every { dataStore.routineSettingsTooltipDismissed } returns flowOf(false)
             every { dataStore.widgetGuideShown } returns flowOf(false)
             every { dataStore.weeklyReviewReminderEnabled } returns flowOf(false)
+            every { dataStore.liquidGlassEnabled } returns flowOf(true)
             coEvery { dataStore.addRecentEmoji(any()) } returns Unit
             val repository = DefaultSettingsRepository(dataStore)
 
@@ -86,6 +89,27 @@ class SettingsRepositoryTest {
             repository.addRecentEmoji("🎯")
 
             coVerify(exactly = 1) { dataStore.addRecentEmoji("🎯") }
+        }
+
+    @Test
+    fun liquidGlassSettingIsExposedAndStored() =
+        runTest {
+            every { dataStore.themeMode } returns flowOf(null)
+            every { dataStore.recentEmojis } returns flowOf(listOf("🎯", "🚀"))
+            every { dataStore.deadlineReminderEnabled } returns flowOf(false)
+            every { dataStore.deadlineReminderMinuteOfDay } returns flowOf(540)
+            every { dataStore.taskCompletionTooltipDismissed } returns flowOf(false)
+            every { dataStore.routineSettingsTooltipDismissed } returns flowOf(false)
+            every { dataStore.widgetGuideShown } returns flowOf(false)
+            every { dataStore.weeklyReviewReminderEnabled } returns flowOf(false)
+            every { dataStore.liquidGlassEnabled } returns flowOf(true)
+            coEvery { dataStore.setLiquidGlassEnabled(any()) } returns Unit
+            val repository = DefaultSettingsRepository(dataStore)
+
+            assertEquals(true, repository.liquidGlassEnabled.first())
+            repository.setLiquidGlassEnabled(false)
+
+            coVerify(exactly = 1) { dataStore.setLiquidGlassEnabled(false) }
         }
 
     @Test
@@ -99,6 +123,7 @@ class SettingsRepositoryTest {
             every { dataStore.routineSettingsTooltipDismissed } returns flowOf(false)
             every { dataStore.widgetGuideShown } returns flowOf(false)
             every { dataStore.weeklyReviewReminderEnabled } returns flowOf(false)
+            every { dataStore.liquidGlassEnabled } returns flowOf(true)
             coEvery { dataStore.setDeadlineReminderEnabled(any()) } returns Unit
             val repository = DefaultSettingsRepository(dataStore)
 
@@ -119,6 +144,7 @@ class SettingsRepositoryTest {
             every { dataStore.routineSettingsTooltipDismissed } returns flowOf(false)
             every { dataStore.widgetGuideShown } returns flowOf(false)
             every { dataStore.weeklyReviewReminderEnabled } returns flowOf(false)
+            every { dataStore.liquidGlassEnabled } returns flowOf(true)
             coEvery { dataStore.setDeadlineReminderMinuteOfDay(any()) } returns Unit
             val repository = DefaultSettingsRepository(dataStore)
 
@@ -139,6 +165,7 @@ class SettingsRepositoryTest {
             every { dataStore.routineSettingsTooltipDismissed } returns flowOf(false)
             every { dataStore.widgetGuideShown } returns flowOf(false)
             every { dataStore.weeklyReviewReminderEnabled } returns flowOf(false)
+            every { dataStore.liquidGlassEnabled } returns flowOf(true)
             coEvery { dataStore.dismissTaskCompletionTooltip() } returns Unit
             val repository = DefaultSettingsRepository(dataStore)
 
@@ -159,6 +186,7 @@ class SettingsRepositoryTest {
             every { dataStore.routineSettingsTooltipDismissed } returns flowOf(true)
             every { dataStore.widgetGuideShown } returns flowOf(false)
             every { dataStore.weeklyReviewReminderEnabled } returns flowOf(false)
+            every { dataStore.liquidGlassEnabled } returns flowOf(true)
             coEvery { dataStore.dismissRoutineSettingsTooltip() } returns Unit
             val repository = DefaultSettingsRepository(dataStore)
 
@@ -179,6 +207,7 @@ class SettingsRepositoryTest {
             every { dataStore.routineSettingsTooltipDismissed } returns flowOf(false)
             every { dataStore.widgetGuideShown } returns flowOf(true)
             every { dataStore.weeklyReviewReminderEnabled } returns flowOf(false)
+            every { dataStore.liquidGlassEnabled } returns flowOf(true)
             coEvery { dataStore.markWidgetGuideShown() } returns Unit
             val repository = DefaultSettingsRepository(dataStore)
 

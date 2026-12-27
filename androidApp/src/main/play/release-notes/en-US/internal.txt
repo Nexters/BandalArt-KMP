@@ -1,1 +1,3 @@
-Rewarded ads now display more reliably when you add a new Bandalart.
+Fill your Bandalart faster with 10 templates, including New Year goals.
+Completing a goal now fills its cell and animates your progress.
+You can replay the onboarding from Settings.

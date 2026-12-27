@@ -50,6 +50,8 @@ import bandalart.core.designsystem.generated.resources.routine_settings_title
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.Error
 import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
+import com.nexters.bandalart.core.ui.component.bandalartMenuContainerColor
+import com.nexters.bandalart.core.ui.component.rememberBandalartMenuBackdrop
 import com.nexters.bandalart.feature.home.HomeScreen
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -203,7 +205,8 @@ fun BandalartDropDownMenu(
                 expanded = isDropDownMenuOpened,
                 onDismissRequest = onDismissRequest,
                 modifier = modifier,
-                backdrop = backdrop ?: CupertinoDropdownMenuDefaults.rememberBackdrop(),
+                containerColor = bandalartMenuContainerColor(),
+                backdrop = backdrop?.let { rememberBandalartMenuBackdrop(it) } ?: CupertinoDropdownMenuDefaults.rememberBackdrop(),
             ) {
                 MenuAction(
                     onClick = { onAction(HomeScreen.Event.RequestSave) },

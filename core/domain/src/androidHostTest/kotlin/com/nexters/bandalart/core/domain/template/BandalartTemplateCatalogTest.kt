@@ -22,10 +22,11 @@ import org.junit.jupiter.api.Test
 
 class BandalartTemplateCatalogTest {
     @Test
-    fun catalogContainsFiveUniqueVersionedTemplatesWithinGridCapacity() {
+    fun catalogContainsTenUniqueVersionedTemplatesWithinGridCapacity() {
         val templates = BandalartTemplateCatalog.templates
 
-        assertEquals(5, templates.size)
+        assertEquals(10, templates.size)
+        assertEquals(BandalartTemplateId.entries.toSet(), templates.map { it.id }.toSet())
         assertEquals(templates.size, templates.map { it.id }.distinct().size)
         assertTrue(templates.all { it.id.storedValue.endsWith("_v1") })
         assertTrue(templates.all { it.subGoals.size <= 4 })

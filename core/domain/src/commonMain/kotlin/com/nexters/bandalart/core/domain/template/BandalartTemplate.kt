@@ -24,6 +24,11 @@ enum class BandalartTemplateId(
     STUDY_PLAN_V1("study_plan_v1"),
     MONEY_HABIT_V1("money_habit_v1"),
     TRAVEL_PLAN_V1("travel_plan_v1"),
+    NEW_YEAR_GOALS_V1("new_year_goals_v1"),
+    HEALTHY_EATING_V1("healthy_eating_v1"),
+    READING_HABIT_V1("reading_habit_v1"),
+    HOME_ORGANIZING_V1("home_organizing_v1"),
+    DAILY_ROUTINE_V1("daily_routine_v1"),
     ;
 
     companion object {
@@ -47,6 +52,19 @@ data class BandalartTemplateSubGoal(
 object BandalartTemplateCatalog {
     val templates: List<BandalartTemplate> =
         listOf(
+            BandalartTemplate(
+                id = BandalartTemplateId.NEW_YEAR_GOALS_V1,
+                title = "새해 목표",
+                summary = "건강·도전·관계·기록 골고루",
+                profileEmoji = "🎯",
+                subGoals =
+                    listOf(
+                        subGoal("건강", "건강검진 받기", "치과 검진 받기", "나쁜 습관 하나 끊기"),
+                        subGoal("도전", "버킷리스트 쓰기", "버킷리스트 하나 이루기", "새 취미 시작하기", "안 해본 일 해보기", "혼자 여행 가보기"),
+                        subGoal("관계", "가족에게 연락하기", "친구와 약속 잡기", "고마운 마음 전하기", "손편지 한 통 쓰기"),
+                        subGoal("기록", "올해의 단어 정하기", "매달 사진 남기기", "연말에 돌아보기", "1년 뒤 나에게 편지 쓰기"),
+                    ),
+            ),
             BandalartTemplate(
                 id = BandalartTemplateId.JOB_PREPARATION_V1,
                 title = "취업 준비",
@@ -110,6 +128,58 @@ object BandalartTemplateCatalog {
                         subGoal("예약", "교통편 예약", "숙소 예약", "입장권 확인"),
                         subGoal("짐 챙기기", "필수 서류", "의류와 세면도구", "충전기와 어댑터"),
                         subGoal("현지 준비", "예산과 환전", "교통 방법 확인", "비상 연락처 저장"),
+                    ),
+            ),
+            BandalartTemplate(
+                id = BandalartTemplateId.HEALTHY_EATING_V1,
+                title = "건강한 식습관",
+                summary = "식단·장보기·수분·기록",
+                profileEmoji = "🥗",
+                subGoals =
+                    listOf(
+                        subGoal("식단 계획", "주간 식단 짜기", "끼니 시간 정하기", "외식 횟수 정하기"),
+                        subGoal("장보기와 요리", "장보기 목록 쓰기", "채소 반찬 만들기", "도시락 준비"),
+                        subGoal("줄이기", "단 음료 줄이기", "야식 줄이기", "배달 음식 줄이기"),
+                        subGoal("꾸준한 관리", "물 자주 마시기", "먹은 음식 기록", "주간 식습관 점검"),
+                    ),
+            ),
+            BandalartTemplate(
+                id = BandalartTemplateId.READING_HABIT_V1,
+                title = "독서 습관",
+                summary = "고르기부터 기록·나눔까지",
+                profileEmoji = "📖",
+                subGoals =
+                    listOf(
+                        subGoal("책 고르기", "읽고 싶은 책 목록", "이달의 책 정하기", "도서관 방문하기"),
+                        subGoal("읽는 시간", "하루 20분 읽기", "자기 전 읽기", "이동 중 읽기"),
+                        subGoal("기록", "좋은 문장 적기", "한 줄 감상 쓰기", "완독 목록 채우기"),
+                        subGoal("나눔", "책 추천하기", "독서 모임 참여", "감상 이야기하기"),
+                    ),
+            ),
+            BandalartTemplate(
+                id = BandalartTemplateId.HOME_ORGANIZING_V1,
+                title = "집 정리",
+                summary = "비우기·수납·청소·유지",
+                profileEmoji = "🧹",
+                subGoals =
+                    listOf(
+                        subGoal("비우기", "안 입는 옷 비우기", "유통기한 확인하기", "중고로 팔기"),
+                        subGoal("수납", "물건 자리 정하기", "서랍 한 칸씩 정리", "이름표 붙이기"),
+                        subGoal("청소", "욕실 청소", "냉장고 청소", "창틀 닦기"),
+                        subGoal("유지하기", "하루 10분 치우기", "하나 사면 하나 비우기", "계절마다 점검"),
+                    ),
+            ),
+            BandalartTemplate(
+                id = BandalartTemplateId.DAILY_ROUTINE_V1,
+                title = "하루 루틴",
+                summary = "아침부터 저녁까지 규칙적으로",
+                profileEmoji = "⏰",
+                subGoals =
+                    listOf(
+                        subGoal("아침", "같은 시간에 일어나기", "이불 정리", "오늘 할 일 정하기"),
+                        subGoal("낮", "중요한 일 먼저 하기", "점심 후 산책", "중간에 쉬어 가기"),
+                        subGoal("저녁", "설거지 바로 하기", "내일 준비하기", "하루 돌아보기"),
+                        subGoal("잠", "자기 전 폰 멀리하기", "침실 어둡게 하기", "따뜻한 물로 씻기"),
                     ),
             ),
         )

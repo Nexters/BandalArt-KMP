@@ -18,6 +18,7 @@ package com.nexters.bandalart
 
 import androidx.compose.runtime.Composable
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
+import com.nexters.bandalart.core.navigation.OnboardingReplayScreen
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.onboarding.OnboardingRecordIntroScreen
@@ -44,6 +45,7 @@ internal fun Screen.analyticsScreen(): AnalyticsScreen? =
             AnalyticsScreen(name = "onboarding_record_intro", className = "OnboardingRecordIntroScreen")
         HomeScreen -> AnalyticsScreen(name = "home", className = "HomeScreen")
         is CompleteScreen -> AnalyticsScreen(name = "complete", className = "CompleteScreen")
+        OnboardingReplayScreen -> AnalyticsScreen(name = "onboarding_replay", className = "OnboardingReplayScreen")
         is CloudBackupScreen -> AnalyticsScreen(name = "cloud_backup", className = "CloudBackupScreen")
         else -> null
     }

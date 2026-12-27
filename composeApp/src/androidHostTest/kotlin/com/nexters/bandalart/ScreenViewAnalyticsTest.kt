@@ -17,6 +17,7 @@
 package com.nexters.bandalart
 
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
+import com.nexters.bandalart.core.navigation.OnboardingReplayScreen
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.onboarding.OnboardingScreen
@@ -31,6 +32,7 @@ class ScreenViewAnalyticsTest {
             listOf(
                 SplashScreen to "splash",
                 OnboardingScreen to "onboarding",
+                OnboardingReplayScreen to "onboarding_replay",
                 HomeScreen to "home",
                 CompleteScreen(1L, "목표", "🎯", "uri") to "complete",
                 CloudBackupScreen(CloudBackupScreen.EntryPoint.SETTINGS) to "cloud_backup",

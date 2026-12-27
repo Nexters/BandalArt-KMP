@@ -20,6 +20,7 @@
 - [Maestro UI 테스트 가이드](testing/MAESTRO_UI_TEST_GUIDE.md)
 - [iPhone Duo 시뮬레이터 테스트 가이드](testing/IPHONE_DUO_SIMULATOR_GUIDE.md)
 - [마감일 알림 정책 가이드](features/notifications/DEADLINE_NOTIFICATION_POLICY_GUIDE.md)
+- [완료 효과와 달성률 애니메이션 가이드](features/home/COMPLETION_MOTION_GUIDE.md)
 
 ## Testing
 
@@ -105,6 +106,7 @@
 ### Home, Settings, Updates
 
 - [태스크 셀 햅틱 완료](features/home/TASK_CELL_HAPTIC_COMPLETION_STRATEGY.md)
+- [완료 효과와 달성률 애니메이션 가이드](features/home/COMPLETION_MOTION_GUIDE.md)
 - [넓은 화면 반다라트 표 레이아웃](features/home/WIDE_SCREEN_BOARD_LAYOUT_STRATEGY.md)
 - [연속 달성과 위젯 진행률](features/home/COMPLETION_STREAK_WIDGET_PROGRESS_STRATEGY.md)
 - [완료 기록 히트맵(잔디)](features/home/COMPLETION_HEATMAP_STRATEGY.md)

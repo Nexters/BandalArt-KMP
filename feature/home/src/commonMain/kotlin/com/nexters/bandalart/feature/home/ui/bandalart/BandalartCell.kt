@@ -16,8 +16,10 @@
 
 package com.nexters.bandalart.feature.home.ui.bandalart
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
@@ -35,11 +37,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -55,7 +62,6 @@ import bandalart.core.designsystem.generated.resources.home_task_completion_tool
 import bandalart.core.designsystem.generated.resources.home_complete_task_long_click
 import bandalart.core.designsystem.generated.resources.home_uncomplete_task_long_click
 import bandalart.core.designsystem.generated.resources.home_sub_cell
-import bandalart.core.designsystem.generated.resources.ic_cell_check
 import com.nexters.bandalart.core.common.extension.toColor
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
@@ -67,7 +73,6 @@ import com.skydoves.balloon.Balloon
 import com.skydoves.balloon.rememberBalloonBuilder
 import com.skydoves.balloon.rememberBalloonState
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 
 data class CellInfo(
@@ -101,7 +106,23 @@ fun BandalartCell(
     mainCellPadding: Dp = 1.dp,
     showTaskCompletionTooltip: Boolean = false,
     onTaskCompletionTooltipDismissed: () -> Unit = {},
+    completionMotionEnabled: Boolean = false,
 ) {
+    // 완료하면 안내 툴팁이 다른 셀로 옮겨가 아래 분기가 바뀌므로, 효과 상태는 분기 밖에 둔다.
+    val completionElapsed =
+        rememberCompletionElapsed(
+            cellId = cellData.id,
+            isCompleted = cellData.isCompleted,
+            enabled = completionMotionEnabled,
+            durationMillis = CELL_COMPLETION_MILLIS,
+        )
+    val interactionSource = remember { MutableInteractionSource() }
+    var pressPosition by remember(cellData.id) { mutableStateOf<Offset?>(null) }
+    LaunchedEffect(interactionSource, cellData.id) {
+        interactionSource.interactions.collect { interaction ->
+            if (interaction is PressInteraction.Press) pressPosition = interaction.pressPosition
+        }
+    }
     if (showTaskCompletionTooltip) {
         TaskCompletionTooltip(
             anchorKey = cellData.id,
@@ -117,6 +138,9 @@ fun BandalartCell(
                 outerPadding = outerPadding,
                 innerPadding = innerPadding,
                 mainCellPadding = mainCellPadding,
+                completionElapsed = completionElapsed,
+                interactionSource = interactionSource,
+                pressPosition = { pressPosition },
             )
         }
     } else {
@@ -130,6 +154,9 @@ fun BandalartCell(
             outerPadding = outerPadding,
             innerPadding = innerPadding,
             mainCellPadding = mainCellPadding,
+            completionElapsed = completionElapsed,
+            interactionSource = interactionSource,
+            pressPosition = { pressPosition },
         )
     }
 }
@@ -199,7 +226,13 @@ private fun BandalartCellAnchor(
     outerPadding: Dp,
     innerPadding: Dp,
     mainCellPadding: Dp,
+    completionElapsed: () -> Float,
+    interactionSource: MutableInteractionSource,
+    pressPosition: () -> Offset?,
 ) {
+    val backgroundColor = getCellBackgroundColor(bandalartData, cellType, cellData)
+    val incompleteColor = getCellBackgroundColor(bandalartData, cellType, cellData.copy(isCompleted = false))
+    val accentColor = bandalartData.mainColor.toColor()
     val onLongClick =
         if (
             cellType == CellType.TASK &&
@@ -256,8 +289,17 @@ private fun BandalartCellAnchor(
                             innerPadding,
                 ).aspectRatio(1f)
                 .clip(RoundedCornerShape(10.dp))
-                .background(getCellBackgroundColor(bandalartData, cellType, cellData))
-                .combinedClickable(
+                .drawBehind {
+                    val elapsed = completionElapsed()
+                    when {
+                        elapsed >= CELL_COMPLETION_MILLIS -> drawRect(backgroundColor)
+                        cellType == CellType.TASK ->
+                            drawTaskCompletion(elapsed, pressPosition(), incompleteColor, accentColor, backgroundColor)
+                        else -> drawSubCompletion(elapsed, incompleteColor, backgroundColor)
+                    }
+                }.combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
                     onClick = {
                         when (cellType) {
                             CellType.MAIN -> onHomeUiAction(HomeScreen.Event.OpenCell(CellType.MAIN, bandalartData.titleText.isEmpty(), cellData))
@@ -274,6 +316,7 @@ private fun BandalartCellAnchor(
             cellType = cellType,
             cellData = cellData,
             bandalartData = bandalartData,
+            completionElapsed = completionElapsed,
         )
     }
 }
@@ -283,11 +326,12 @@ private fun CellContent(
     cellType: CellType,
     cellData: BandalartCellEntity,
     bandalartData: BandalartUiModel,
+    completionElapsed: () -> Float,
 ) {
     when (cellType) {
-        CellType.MAIN -> MainCellContent(cellData, bandalartData)
-        CellType.SUB -> SubCellContent(cellData, bandalartData)
-        else -> TaskCellContent(cellData)
+        CellType.MAIN -> MainCellContent(cellData, bandalartData, completionElapsed)
+        CellType.SUB -> SubCellContent(cellData, bandalartData, completionElapsed)
+        else -> TaskCellContent(cellData, completionElapsed)
     }
 }
 
@@ -295,6 +339,7 @@ private fun CellContent(
 private fun MainCellContent(
     cellData: BandalartCellEntity,
     bandalartData: BandalartUiModel,
+    completionElapsed: () -> Float,
 ) {
     val cellTextColor = bandalartData.subColor.toColor()
 
@@ -304,6 +349,7 @@ private fun MainCellContent(
         FilledCellContent(
             title = cellData.title!!,
             isCompleted = cellData.isCompleted,
+            completionElapsed = completionElapsed,
             textColor = cellTextColor,
             fontWeight = FontWeight.W700,
         )
@@ -314,6 +360,7 @@ private fun MainCellContent(
 private fun SubCellContent(
     cellData: BandalartCellEntity,
     bandalartData: BandalartUiModel,
+    completionElapsed: () -> Float,
 ) {
     val cellTextColor = bandalartData.mainColor.toColor()
 
@@ -323,6 +370,7 @@ private fun SubCellContent(
         FilledCellContent(
             title = cellData.title!!,
             isCompleted = cellData.isCompleted,
+            completionElapsed = completionElapsed,
             textColor = cellTextColor,
             fontWeight = FontWeight.W700,
         )
@@ -330,7 +378,10 @@ private fun SubCellContent(
 }
 
 @Composable
-private fun TaskCellContent(cellData: BandalartCellEntity) {
+private fun TaskCellContent(
+    cellData: BandalartCellEntity,
+    completionElapsed: () -> Float,
+) {
     val cellTextColor =
         if (cellData.isCompleted) {
             MaterialTheme.colorScheme.onSurfaceVariant
@@ -344,6 +395,7 @@ private fun TaskCellContent(cellData: BandalartCellEntity) {
         FilledCellContent(
             title = cellData.title!!,
             isCompleted = cellData.isCompleted,
+            completionElapsed = completionElapsed,
             textColor = cellTextColor,
             fontWeight = FontWeight.W500,
         )
@@ -408,6 +460,7 @@ private fun EmptyTaskContent() {
 private fun FilledCellContent(
     title: String,
     isCompleted: Boolean,
+    completionElapsed: () -> Float,
     textColor: Color,
     fontWeight: FontWeight,
 ) {
@@ -423,14 +476,13 @@ private fun FilledCellContent(
         )
 
         if (isCompleted) {
-            Icon(
-                imageVector = vectorResource(Res.drawable.ic_cell_check),
+            CompletionCheck(
+                elapsedMillis = completionElapsed,
                 contentDescription = stringResource(Res.string.complete_description),
                 modifier =
                     Modifier
                         .align(Alignment.BottomEnd)
                         .offset(x = (-4).dp, y = (-4).dp),
-                tint = Color.Unspecified,
             )
         }
     }

@@ -239,6 +239,7 @@ internal fun Home(
             deadlineNotificationAuthorizationStatus = state.deadlineNotificationAuthorizationStatus,
             deadlineReminderSchedulingHealth = state.deadlineReminderSchedulingHealth,
             weeklyReviewReminderEnabled = state.weeklyReviewReminderEnabled,
+            liquidGlassEnabled = state.liquidGlassEnabled,
             weeklyReviewNotificationAuthorizationStatus = state.weeklyReviewNotificationAuthorizationStatus,
             eventSink = state.eventSink,
             appVersion = appVersion,

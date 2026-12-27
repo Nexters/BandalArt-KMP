@@ -51,18 +51,18 @@ internal actual fun DeadlineReminderTimePicker(
             TimePickerDefaults.colors(
                 clockDialColor = colorScheme.surfaceVariant,
                 clockDialSelectedContentColor = colorScheme.onPrimary,
-                clockDialUnselectedContentColor = colorScheme.onSurface,
+                clockDialContentColor = colorScheme.onSurface,
                 selectorColor = colorScheme.primary,
                 containerColor = colorScheme.surface,
                 periodSelectorBorderColor = colorScheme.outline,
                 periodSelectorSelectedContainerColor = colorScheme.primary,
-                periodSelectorUnselectedContainerColor = colorScheme.surface,
+                periodSelectorContainerColor = colorScheme.surface,
                 periodSelectorSelectedContentColor = colorScheme.onPrimary,
-                periodSelectorUnselectedContentColor = colorScheme.onSurfaceVariant,
+                periodSelectorContentColor = colorScheme.onSurfaceVariant,
                 timeSelectorSelectedContainerColor = colorScheme.primary,
-                timeSelectorUnselectedContainerColor = colorScheme.surfaceVariant,
+                timeSelectorContainerColor = colorScheme.surfaceVariant,
                 timeSelectorSelectedContentColor = colorScheme.onPrimary,
-                timeSelectorUnselectedContentColor = colorScheme.onSurface,
+                timeSelectorContentColor = colorScheme.onSurface,
             ),
     )
 }

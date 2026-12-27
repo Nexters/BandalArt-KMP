@@ -533,5 +533,16 @@ class BandalartDataStoreTest {
 
                 assertEquals("dark", bandalartDataStore.themeMode.first())
             }
+
+        @Test
+        @DisplayName("Liquid Glass 설정은 기본 켜짐이고 저장한 값을 유지해야 한다")
+        fun liquidGlassDefaultsToEnabledAndPersists() =
+            runTest {
+                assertEquals(true, bandalartDataStore.liquidGlassEnabled.first())
+
+                bandalartDataStore.setLiquidGlassEnabled(false)
+
+                assertEquals(false, bandalartDataStore.liquidGlassEnabled.first())
+            }
     }
 }

@@ -21,6 +21,11 @@
     <string name="onboarding_template_study">공부 계획</string>
     <string name="onboarding_template_money">재테크 습관</string>
     <string name="onboarding_template_travel">여행 준비</string>
+    <string name="onboarding_template_new_year">새해 목표</string>
+    <string name="onboarding_template_eating">건강한 식습관</string>
+    <string name="onboarding_template_reading">독서 습관</string>
+    <string name="onboarding_template_home">집 정리</string>
+    <string name="onboarding_template_routine">하루 루틴</string>
     <string name="onboarding_start">시작하기</string>
     <string name="onboarding_record_title">작은 실천이 쌓이는 걸\n확인해요</string>
     <string name="onboarding_record_message">완료한 날과 할 일이 기록으로 남아요.\n나의 꾸준함을 한눈에 돌아보세요.</string>
@@ -87,6 +92,9 @@
     <string name="settings_theme_dark">다크 모드</string>
     <string name="settings_cloud_backup_body">데이터를 백업하거나 백업에서 복원해요</string>
     <string name="settings_app_info">앱 정보</string>
+    <string name="settings_liquid_glass">Liquid Glass 효과</string>
+    <string name="settings_liquid_glass_body">끄면 버튼과 시트를 불투명하게 표시해요</string>
+    <string name="settings_onboarding_replay">온보딩 다시 보기</string>
     <string name="settings_contact">문의하기</string>
     <string name="settings_contact_subject">[반다라트 문의]</string>
     <string name="settings_contact_body">문의 내용을 작성해 주세요.\n\n---\n앱 버전: %1$s\n운영체제: %2$s</string>

@@ -49,6 +49,7 @@ class FakeSettingsRepository(
     override val deadlineReminderEnabled = deadlineReminderEnabledState.asStateFlow()
     override val deadlineReminderTime = deadlineReminderTimeState.asStateFlow()
     override val weeklyReviewReminderEnabled = weeklyReviewReminderEnabledState.asStateFlow()
+    override val liquidGlassEnabled = MutableStateFlow(true)
     override val taskCompletionTooltipDismissed = taskCompletionTooltipDismissedState.asStateFlow()
     override val routineSettingsTooltipDismissed = routineSettingsTooltipDismissedState.asStateFlow()
     override val widgetGuideShown = widgetGuideShownState.asStateFlow()
@@ -77,6 +78,10 @@ class FakeSettingsRepository(
 
     override suspend fun setDeadlineReminderEnabled(enabled: Boolean) {
         deadlineReminderEnabledState.value = enabled
+    }
+
+    override suspend fun setLiquidGlassEnabled(enabled: Boolean) {
+        liquidGlassEnabled.value = enabled
     }
 
     override suspend fun setWeeklyReviewReminderEnabled(enabled: Boolean) {

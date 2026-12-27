@@ -36,8 +36,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.bandalart_create_title
+import bandalart.core.designsystem.generated.resources.onboarding_template_eating
+import bandalart.core.designsystem.generated.resources.onboarding_template_home
 import bandalart.core.designsystem.generated.resources.onboarding_template_job
 import bandalart.core.designsystem.generated.resources.onboarding_template_money
+import bandalart.core.designsystem.generated.resources.onboarding_template_new_year
+import bandalart.core.designsystem.generated.resources.onboarding_template_reading
+import bandalart.core.designsystem.generated.resources.onboarding_template_routine
 import bandalart.core.designsystem.generated.resources.onboarding_template_study
 import bandalart.core.designsystem.generated.resources.onboarding_template_travel
 import bandalart.core.designsystem.generated.resources.onboarding_template_workout
@@ -106,6 +111,11 @@ private fun BandalartTemplateId.onboardingTitle() =
         BandalartTemplateId.STUDY_PLAN_V1 -> Res.string.onboarding_template_study
         BandalartTemplateId.MONEY_HABIT_V1 -> Res.string.onboarding_template_money
         BandalartTemplateId.TRAVEL_PLAN_V1 -> Res.string.onboarding_template_travel
+        BandalartTemplateId.NEW_YEAR_GOALS_V1 -> Res.string.onboarding_template_new_year
+        BandalartTemplateId.HEALTHY_EATING_V1 -> Res.string.onboarding_template_eating
+        BandalartTemplateId.READING_HABIT_V1 -> Res.string.onboarding_template_reading
+        BandalartTemplateId.HOME_ORGANIZING_V1 -> Res.string.onboarding_template_home
+        BandalartTemplateId.DAILY_ROUTINE_V1 -> Res.string.onboarding_template_routine
     }
 
 @Preview

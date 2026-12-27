@@ -17,6 +17,7 @@
 package com.nexters.bandalart.feature.complete.presenter
 
 import com.eygraber.uri.Uri
+import com.nexters.bandalart.core.domain.analytics.UserAction
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
@@ -57,11 +58,13 @@ class CompletePresenterTest {
     @Test
     fun saveAndShareEventsAreExposedAsSideEffects() =
         runTest {
+            val actions = mutableListOf<UserAction>()
             val presenter =
                 CompletePresenter(
                     navigator = FakeNavigator(screen),
                     screen = screen,
                     bandalartRepository = RecordingBandalartRepository(),
+                    userActionTracker = { action -> actions += action },
                 )
             val imageUri = Uri.parse(screen.bandalartChartImageUri)
 
@@ -78,6 +81,13 @@ class CompletePresenterTest {
 
                 state.eventSink(CompleteScreen.Event.ClearSideEffect)
                 assertNull(awaitItem().sideEffect)
+                assertEquals(
+                    listOf(
+                        UserAction.SaveImage(UserAction.ImageSource.COMPLETE),
+                        UserAction.ShareImage(UserAction.ImageSource.COMPLETE),
+                    ),
+                    actions,
+                )
             }
         }
 
