@@ -21,6 +21,7 @@ import com.nexters.bandalart.core.common.AdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.BannerAdHost
 import com.nexters.bandalart.core.common.ExitDialogHost
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.common.RewardedAdGateway
 import com.nexters.bandalart.core.common.SupportMailLauncher
 import com.nexters.bandalart.core.data.backup.BackupApiConfig
@@ -76,6 +77,7 @@ interface PlatformBindings {
     val adTrackingPermission: AdTrackingPermission
     val deviceBackupKeyProvider: DeviceBackupKeyProvider
     val backupApiConfig: BackupApiConfig
+    val platformFeatures: PlatformFeatures
 }
 
 @DependencyGraph(
@@ -116,6 +118,7 @@ interface AppGraph {
     val weeklyReviewReminderReconciler: WeeklyReviewReminderReconciler
     val weeklyReviewLaunchTarget: WeeklyReviewLaunchTarget
     val userActionTracker: UserActionTracker
+    val platformFeatures: PlatformFeatures
     val circuit: Circuit
 
     @DependencyGraph.Factory

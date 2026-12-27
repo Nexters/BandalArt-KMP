@@ -20,31 +20,21 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.composeApp)
+            implementation(projects.core.common)
+            implementation(projects.core.data)
             implementation(projects.core.database)
             implementation(projects.core.datastore)
+            implementation(projects.core.domain)
             implementation(libs.androidx.datastore.preferences.core)
+            implementation(libs.androidx.navigationevent.compose)
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.web)
             implementation(libs.apps.`in`.toss.sdk)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.napier)
         }
     }
-}
-
-// core:designsystem에 웹 타깃이 생기기 전까지 한글 폰트 하나만 가져온다.
-val copyFont by tasks.registering(Sync::class) {
-    from(rootProject.file("core/designsystem/src/commonMain/composeResources/font/pretendard_regular.otf")) {
-        into("font")
-    }
-    into(layout.buildDirectory.dir("fontResources"))
-}
-
-compose.resources {
-    packageOfResClass = "com.nexters.bandalart.appsintoss.resources"
-    customDirectory(
-        sourceSetName = "commonMain",
-        directoryProvider = layout.dir(copyFont.map { it.destinationDir }),
-    )
 }
 
 interface Archives {

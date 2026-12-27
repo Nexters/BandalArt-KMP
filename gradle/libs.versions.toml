@@ -55,6 +55,7 @@ jetbrains-androidx-navigation = "2.9.2"
 # Room Database
 androidx-room = "3.0.3"
 androidx-sqlite = "2.7.1"
+androidx-navigationevent = "1.1.1"
 
 # DI
 metro = "1.6.1"
@@ -182,6 +183,7 @@ androidx-sqlite-async = { group = "androidx.sqlite", name = "sqlite-async", vers
 androidx-sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version.ref = "androidx-sqlite" }
 androidx-sqlite-framework = { group = "androidx.sqlite", name = "sqlite-framework", version.ref = "androidx-sqlite" }
 androidx-sqlite-web = { group = "androidx.sqlite", name = "sqlite-web", version.ref = "androidx-sqlite" }
+androidx-navigationevent-compose = { group = "androidx.navigationevent", name = "navigationevent-compose", version.ref = "androidx-navigationevent" }
 
 # Circuit
 circuit-foundation = { group = "com.slack.circuit", name = "circuit-foundation", version.ref = "circuit" }

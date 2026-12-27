@@ -8,6 +8,7 @@ plugins {
     id("bandalart.kmp.android")
     id("bandalart.kmp.compose")
     id("bandalart.kmp.ios")
+    id("bandalart.kmp.web")
     id("bandalart.kmp.firebase")
     alias(libs.plugins.metro)
 }
@@ -97,8 +98,6 @@ kotlin {
             implementation(libs.circuit.runtime.ui)
             implementation(libs.circuitx.effects)
 
-            implementation(libs.cmptoast)
-            implementation(libs.jindong.compose)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.napier)

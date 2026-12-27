@@ -88,6 +88,7 @@ import zone.ien.hig.adaptive.AdaptiveIconButton
 import zone.ien.hig.adaptive.AdaptiveTextButton
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import androidx.compose.ui.tooling.preview.Preview
+import com.nexters.bandalart.core.ui.LocalPlatformFeatures
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAdaptiveApi::class)
 @Composable
@@ -126,7 +127,7 @@ fun BandalartListBottomSheet(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
                 ) {
-                    if (isCreationOptionsVisible) {
+                    if (isCreationOptionsVisible && LocalPlatformFeatures.current.isBackButtonVisible) {
                         AdaptiveIconButton(
                             modifier =
                                 Modifier
@@ -266,6 +267,7 @@ private fun BandalartList(
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
 private fun BandalartCreationOptions(onHomeUiAction: (HomeScreen.Event) -> Unit) {
+    val isContactVisible = LocalPlatformFeatures.current.isContactVisible
     LazyColumn(
         modifier = Modifier.padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -306,26 +308,28 @@ private fun BandalartCreationOptions(onHomeUiAction: (HomeScreen.Event) -> Unit)
                 },
             )
         }
-        item {
-            AdaptiveTextButton(
-                onClick = { onHomeUiAction(HomeScreen.Event.ContactSupport) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                adaptation = {
-                    // AdaptiveTextButton의 Material 기본값은 Button 기준이라 TextButton 기본값으로 되돌린다.
-                    material {
-                        elevation = null
-                        shape = ButtonDefaults.textShape
-                        contentPadding = ButtonDefaults.TextButtonContentPadding
-                    }
-                },
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Email,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.size(8.dp))
-                Text(text = stringResource(Res.string.bandalart_create_template_request))
+        if (isContactVisible) {
+            item {
+                AdaptiveTextButton(
+                    onClick = { onHomeUiAction(HomeScreen.Event.ContactSupport) },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    adaptation = {
+                        // AdaptiveTextButton의 Material 기본값은 Button 기준이라 TextButton 기본값으로 되돌린다.
+                        material {
+                            elevation = null
+                            shape = ButtonDefaults.textShape
+                            contentPadding = ButtonDefaults.TextButtonContentPadding
+                        }
+                    },
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Email,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(modifier = Modifier.size(8.dp))
+                    Text(text = stringResource(Res.string.bandalart_create_template_request))
+                }
             }
         }
     }

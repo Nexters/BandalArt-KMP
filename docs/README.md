@@ -64,6 +64,7 @@
 - [KMP 정적 분석 지원](architecture/kmp/KMP_STATIC_ANALYSIS_SUPPORT.md)
 - [KMP 테스트 가이드](architecture/kmp/KMP_TESTING_GUIDE.md)
 - [앱인토스 이식 전략](architecture/kmp/APPS_IN_TOSS_PORTING_STRATEGY.md)
+- [앱인토스 화면 공유 전략](architecture/kmp/APPS_IN_TOSS_UI_SHARING_STRATEGY.md)
 - [Room 3 이전 전략](architecture/kmp/ROOM3_MIGRATION_STRATEGY.md)
 - [플랫폼별 기능 허용 범위 가이드](architecture/kmp/PLATFORM_FEATURE_POLICY_GUIDE.md)
 

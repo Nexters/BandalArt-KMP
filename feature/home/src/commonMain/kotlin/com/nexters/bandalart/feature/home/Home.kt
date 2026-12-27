@@ -87,6 +87,8 @@ import com.nexters.bandalart.core.common.openWithClipboardFallback
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
+import com.nexters.bandalart.core.ui.PlatformTaskCompletionHaptic
+import com.nexters.bandalart.core.ui.showPlatformToast
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartChartData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartData
@@ -102,6 +104,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.nexters.bandalart.core.ui.LocalPlatformFeatures
 import com.nexters.bandalart.core.ui.component.LocalDialogBackdrop
 import com.nexters.bandalart.core.ui.component.LocalSheetBackdrop
 import com.nexters.bandalart.core.ui.component.LocalSheetLayer
@@ -111,16 +114,11 @@ import com.nexters.bandalart.feature.home.ui.bandalart.BandalartChart
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
-import io.github.compose.jindong.Jindong
-import io.github.compose.jindong.core.model.HapticIntensity
-import io.github.compose.jindong.dsl.Haptic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import multiplatform.network.cmptoast.showToast
 import org.jetbrains.compose.resources.getString
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val SNACKBAR_DURATION_MILLIS = 1500L
 internal const val HOME_SCROLL_TAG = "home_scroll"
@@ -287,12 +285,10 @@ private fun HandleHomeEffects(
     val hapticEffect = state.effect as? HomeScreen.Effect.PlayTaskCompletionHaptic
 
     if (hapticEffect != null) {
-        Jindong(hapticEffect.taskCellId) {
-            Haptic(
-                duration = TASK_COMPLETION_HAPTIC_MILLIS.milliseconds,
-                intensity = HapticIntensity.MEDIUM,
-            )
-        }
+        PlatformTaskCompletionHaptic(
+            key = hapticEffect.taskCellId,
+            durationMillis = TASK_COMPLETION_HAPTIC_MILLIS,
+        )
     }
 
     LaunchedEffect(state.effect) {
@@ -330,7 +326,7 @@ private fun HandleHomeEffects(
             }
 
             HomeScreen.Effect.ShowMainGoalToast -> {
-                showToast(getString(Res.string.please_input_main_goal))
+                showPlatformToast(getString(Res.string.please_input_main_goal))
             }
 
             HomeScreen.Effect.OpenSupportMail -> {
@@ -376,7 +372,7 @@ private fun HandleHomeEffects(
 
             HomeScreen.ImageRequest.Save -> {
                 imageHandlerProvider.saveImageToGallery(completeGraphicsLayer.toImageBitmap())
-                showToast(getString(Res.string.save_bandalart_image))
+                showPlatformToast(getString(Res.string.save_bandalart_image))
                 state.eventSink(HomeScreen.Event.ImageRequestHandled)
             }
 
@@ -496,7 +492,7 @@ internal fun HomeContent(
                             }
                         }
                         val shareButton: @Composable (Modifier) -> Unit = { shareModifier ->
-                            if (isContentReady) {
+                            if (LocalPlatformFeatures.current.isImageShareVisible && isContentReady) {
                                 HomeShareButton(
                                     onShareButtonClick = {
                                         eventSink(HomeScreen.Event.RequestShare)
@@ -617,7 +613,7 @@ internal fun HomeContent(
                                 backdrop = glassBackdrop,
                                 modifier = Modifier.align(Alignment.TopCenter),
                             )
-                            if (isContentReady && !isWide) {
+                            if (LocalPlatformFeatures.current.isImageShareVisible && isContentReady && !isWide) {
                                 HomeShareButton(
                                     onShareButtonClick = { eventSink(HomeScreen.Event.RequestShare) },
                                     backdrop = glassBackdrop,
@@ -733,7 +729,7 @@ private fun ShortWideHomeContent(
                 onHomeUiAction = eventSink,
             )
             Spacer(modifier = Modifier.weight(1f))
-            if (bandalartData != null && bandalartCellData != null) {
+            if (LocalPlatformFeatures.current.isImageShareVisible && bandalartData != null && bandalartCellData != null) {
                 HomeShareButton(
                     onShareButtonClick = {
                         eventSink(HomeScreen.Event.RequestShare)

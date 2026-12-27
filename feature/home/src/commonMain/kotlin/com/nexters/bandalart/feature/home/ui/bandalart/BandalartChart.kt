@@ -33,9 +33,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import bandalart.core.designsystem.generated.resources.Res
-import bandalart.core.designsystem.generated.resources.home_layout_id
-import bandalart.core.designsystem.generated.resources.home_main_id
 import com.nexters.bandalart.core.common.extension.toColor
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
@@ -45,7 +42,6 @@ import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartChartData
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.isReduceMotionEnabled
 import kotlinx.collections.immutable.persistentListOf
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
@@ -91,7 +87,7 @@ fun BandalartChart(
                         Box(
                             modifier =
                                 Modifier
-                                    .layoutId(stringResource(Res.string.home_layout_id, index + 1))
+                                    .layoutId("Sub ${index + 1}")
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(color = MaterialTheme.colorScheme.surfaceContainer),
                         ) {
@@ -110,7 +106,7 @@ fun BandalartChart(
                     Box(
                         modifier =
                             Modifier
-                                .layoutId(stringResource(Res.string.home_main_id))
+                                .layoutId("Main")
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(color = bandalartData.mainColor.toColor()),
                     ) {

@@ -26,6 +26,7 @@ import com.nexters.bandalart.core.common.AdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.ExitDialogHost
 import com.nexters.bandalart.core.common.NoOpAdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.common.RewardedAdGateway
 import com.nexters.bandalart.core.database.BandalartDatabaseFactory
 import com.nexters.bandalart.core.data.backup.BackupApiConfig
@@ -59,6 +60,7 @@ private class AndroidPlatformBindings(
     override val rewardedAdGateway: RewardedAdGateway,
     override val backupApiConfig: BackupApiConfig,
 ) : PlatformBindings {
+    override val platformFeatures = PlatformFeatures()
     override val databaseFactory = BandalartDatabaseFactory(application)
     override val dataStoreFactory = BandalartDataStoreFactory(application)
     override val appVersionProvider = AppVersionProvider(application)

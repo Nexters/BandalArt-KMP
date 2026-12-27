@@ -1,5 +1,6 @@
 plugins {
     id("bandalart.kmp.feature")
+    id("bandalart.kmp.web")
     id("org.jetbrains.kotlin.plugin.parcelize")
     alias(libs.plugins.metro)
 }
