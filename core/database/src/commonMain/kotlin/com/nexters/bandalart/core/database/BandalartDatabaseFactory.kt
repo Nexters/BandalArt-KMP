@@ -16,7 +16,7 @@
 
 package com.nexters.bandalart.core.database
 
-import androidx.room.RoomDatabase
+import androidx.room3.RoomDatabase
 
 expect class BandalartDatabaseFactory {
     fun create(): RoomDatabase.Builder<BandalartDatabase>

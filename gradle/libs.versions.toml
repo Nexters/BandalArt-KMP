@@ -39,7 +39,7 @@ apps-in-toss-sdk = "1.0.0"
 compose-material-icons = "1.7.3"
 balloon = "2.0.0"
 androidx-core = "1.16.0"
-androidx-datastore = "1.1.4"
+androidx-datastore = "1.3.0"
 androidx-lifecycle-runtime = "2.9.0-beta01"
 androidx-splash = "1.0.1"
 androidx-startup = "1.2.0"
@@ -53,8 +53,8 @@ androidx-compose-runtime-tracing = "1.7.8"
 jetbrains-androidx-navigation = "2.9.2"
 
 # Room Database
-androidx-room = "2.7.2"
-androidx-sqlite = "2.5.0"
+androidx-room = "3.0.3"
+androidx-sqlite = "2.7.1"
 
 # DI
 metro = "1.6.1"
@@ -114,7 +114,7 @@ uiTooling = "1.7.8"
 # Gradle Plugin
 android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "android-gradle-plugin" }
 kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin-core" }
-room-gradle-plugin = { group = "androidx.room", name = "room-gradle-plugin", version.ref = "androidx-room" }
+room-gradle-plugin = { group = "androidx.room3", name = "room3-gradle-plugin", version.ref = "androidx-room" }
 compose-compiler-gradle-plugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin-core" }
 compose-gradle-plugin = { group = "org.jetbrains.compose", name = "compose-gradle-plugin", version.ref = "compose-multiplatform" }
 detekt-gradle-plugin = { group = "io.gitlab.arturbosch.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
@@ -141,8 +141,8 @@ supabase-postgrest = { group = "io.github.jan-tennert.supabase", name = "postgre
 
 # Androidx
 androidx-core = { group = "androidx.core", name = "core", version.ref = "androidx-core" }
-androidx-datastore = { group = "androidx.datastore", name = "datastore", version.ref = "androidx-datastore" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "androidx-datastore" }
+androidx-datastore-preferences-core = { group = "androidx.datastore", name = "datastore-preferences-core", version.ref = "androidx-datastore" }
 androidx-splash = { group = "androidx.core", name = "core-splashscreen", version.ref = "androidx-splash" }
 androidx-startup = { group = "androidx.startup", name = "startup-runtime", version.ref = "androidx-startup" }
 app-update = { group = "com.google.android.play", name = "app-update", version.ref = "app-update" }
@@ -176,10 +176,12 @@ androidx-compose-ui-test = { group = "androidx.compose.ui", name = "ui-test"}
 balloon = { group = "com.github.skydoves", name = "balloon", version.ref = "balloon" }
 
 # Room Database
-androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "androidx-room" }
-androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "androidx-room" }
-androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "androidx-room" }
+androidx-room-compiler = { group = "androidx.room3", name = "room3-compiler", version.ref = "androidx-room" }
+androidx-room-runtime = { group = "androidx.room3", name = "room3-runtime", version.ref = "androidx-room" }
+androidx-sqlite-async = { group = "androidx.sqlite", name = "sqlite-async", version.ref = "androidx-sqlite" }
 androidx-sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version.ref = "androidx-sqlite" }
+androidx-sqlite-framework = { group = "androidx.sqlite", name = "sqlite-framework", version.ref = "androidx-sqlite" }
+androidx-sqlite-web = { group = "androidx.sqlite", name = "sqlite-web", version.ref = "androidx-sqlite" }
 
 # Circuit
 circuit-foundation = { group = "com.slack.circuit", name = "circuit-foundation", version.ref = "circuit" }
@@ -268,7 +270,7 @@ android-library = { id = "com.android.library", version.ref = "android-gradle-pl
 android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "android-gradle-plugin" }
 
 # AndroidX
-androidx-room = { id = "androidx.room", version.ref = "androidx-room" }
+androidx-room = { id = "androidx.room3", version.ref = "androidx-room" }
 
 # Util
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics" }

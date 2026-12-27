@@ -3,6 +3,7 @@ plugins {
     id("bandalart.kmp")
     id("bandalart.kmp.android")
     id("bandalart.kmp.ios")
+    id("bandalart.kmp.web")
     id("bandalart.room")
     id("bandalart.kotlin.serialization")
 }
@@ -27,6 +28,7 @@ kotlin {
         }
 
         androidHostTest.dependencies {
+            implementation(libs.androidx.sqlite.framework)
             implementation(libs.bundles.android.unit.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.kotlinx.datetime)

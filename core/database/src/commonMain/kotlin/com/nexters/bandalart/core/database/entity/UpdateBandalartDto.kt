@@ -16,8 +16,8 @@
 
 package com.nexters.bandalart.core.database.entity
 
-import androidx.room.Embedded
-import androidx.room.Relation
+import androidx.room3.Embedded
+import androidx.room3.Relation
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -30,13 +30,13 @@ data class BandalartCellWithChildrenDto(
     @Embedded
     val cell: BandalartCellDBEntity,
     // @Relation: 다른 엔터티와의 관계를 정의
-    // parentColumn: 현재 엔터티(cell)의 기준이 되는 컬럼
-    // entityColumn: 자식 엔터티에서 참조하는 컬럼
+    // parentColumns: 현재 엔터티(cell)의 기준이 되는 컬럼
+    // entityColumns: 자식 엔터티에서 참조하는 컬럼
     @Relation(
         // BandalartCellDBEntity의 id
-        parentColumn = "id",
+        parentColumns = ["id"],
         // 자식 셀들의 parentId
-        entityColumn = "parentId",
+        entityColumns = ["parentId"],
     )
     val children: List<BandalartCellDBEntity>,
 )

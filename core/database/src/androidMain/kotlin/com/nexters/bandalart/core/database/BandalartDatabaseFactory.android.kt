@@ -17,8 +17,9 @@
 package com.nexters.bandalart.core.database
 
 import android.content.Context
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 
 actual class BandalartDatabaseFactory(
     private val context: Context
@@ -27,10 +28,11 @@ actual class BandalartDatabaseFactory(
         val appContext = context.applicationContext
         val dbFile = appContext.getDatabasePath(ANDROID_BANDALART_DATABASE_NAME)
 
-        return Room.databaseBuilder(
-            context = appContext,
-            name = dbFile.absolutePath
-        )
+        return Room
+            .databaseBuilder<BandalartDatabase>(
+                context = appContext,
+                name = dbFile.absolutePath
+            ).setDriver(BundledSQLiteDriver())
     }
 }
 

@@ -89,10 +89,8 @@ kotlin {
             implementation(projects.feature.onboarding)
             implementation(projects.feature.splash)
 
-            implementation(libs.androidx.datastore)
-            implementation(libs.androidx.datastore.preferences)
+            implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.androidx.room.runtime)
-            implementation(libs.androidx.sqlite.bundled)
 
             implementation(libs.circuit.foundation)
             implementation(libs.circuit.runtime.presenter)

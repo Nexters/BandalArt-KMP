@@ -17,7 +17,11 @@
 package com.nexters.bandalart.core.database
 
 import android.content.Context
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.room3.executeSQL
+import androidx.room3.useReaderConnection
+import androidx.room3.useWriterConnection
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import com.nexters.bandalart.core.database.entity.CreateBandalartDto
@@ -54,7 +58,8 @@ class BandalartDaoTest {
             Room
                 .inMemoryDatabaseBuilder(
                     context, BandalartDatabase::class.java
-                ).build()
+                ).setDriver(AndroidSQLiteDriver())
+                .build()
         bandalartDao = db.bandalartDao
     }
 
@@ -136,16 +141,18 @@ class BandalartDaoTest {
                 bandalartDao.createEmptyBandalart()
                 val initialBandalartCount = rowCount("bandalarts")
                 val initialCellCount = rowCount("bandalart_cells")
-                db.openHelper.writableDatabase.execSQL(
-                    """
-                    CREATE TRIGGER fail_template_cell_insert
-                    BEFORE INSERT ON bandalart_cells
-                    WHEN NEW.title = '강제 실패'
-                    BEGIN
-                        SELECT RAISE(ABORT, 'forced template insert failure');
-                    END
-                    """.trimIndent(),
-                )
+                db.useWriterConnection { connection ->
+                    connection.executeSQL(
+                        """
+                        CREATE TRIGGER fail_template_cell_insert
+                        BEFORE INSERT ON bandalart_cells
+                        WHEN NEW.title = '강제 실패'
+                        BEGIN
+                            SELECT RAISE(ABORT, 'forced template insert failure');
+                        END
+                        """.trimIndent(),
+                    )
+                }
 
                 val failure =
                     runCatching {
@@ -169,13 +176,13 @@ class BandalartDaoTest {
             }
     }
 
-    private fun rowCount(tableName: String): Long =
-        db.openHelper.writableDatabase
-            .query("SELECT COUNT(*) FROM $tableName")
-            .use { cursor ->
-                cursor.moveToFirst()
-                cursor.getLong(0)
+    private suspend fun rowCount(tableName: String): Long =
+        db.useReaderConnection { connection ->
+            connection.usePrepared("SELECT COUNT(*) FROM $tableName") { statement ->
+                statement.step()
+                statement.getLong(0)
             }
+        }
 
     @Nested
     @DisplayName("반다라트 셀 업데이트 테스트")
