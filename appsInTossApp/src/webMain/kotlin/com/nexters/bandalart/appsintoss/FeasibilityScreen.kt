@@ -29,10 +29,11 @@ import org.jetbrains.compose.resources.Font
 
 private const val GRID_SIZE = 5
 
-// 토스 앱 WebView에서 렌더링, 로딩 시간, 한글 입력을 확인하는 임시 화면이다.
+// 토스 앱 WebView에서 렌더링, 로딩 시간, 한글 입력, 저장 유지를 확인하는 임시 화면이다.
 @Composable
 internal fun FeasibilityScreen(
     host: String,
+    storageStatus: String,
     modifier: Modifier = Modifier,
 ) {
     val fontFamily = FontFamily(Font(Res.font.pretendard_regular))
@@ -48,6 +49,7 @@ internal fun FeasibilityScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(text = "반다라트 실행 확인 ($host)", fontFamily = fontFamily, fontSize = 20.sp)
+            Text(text = storageStatus, fontFamily = fontFamily, fontSize = 14.sp)
             OutlinedTextField(
                 value = goal,
                 onValueChange = { goal = it },

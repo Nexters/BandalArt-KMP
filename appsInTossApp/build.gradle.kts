@@ -20,6 +20,11 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.database)
+            implementation(projects.core.datastore)
+            implementation(libs.androidx.datastore.preferences.core)
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.sqlite.web)
             implementation(libs.apps.`in`.toss.sdk)
             implementation(libs.kotlinx.coroutines.core)
         }

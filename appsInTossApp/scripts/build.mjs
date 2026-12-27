@@ -27,6 +27,17 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' },
 });
 
+// 데이터베이스는 워커에서 실행된다. 워커는 같은 폴더의 sqlite3.wasm을 읽는다.
+await build({
+  entryPoints: [join(app, 'worker/sqlite-worker.js')],
+  outfile: join(out, 'sqlite-worker.js'),
+  bundle: true,
+  format: 'esm',
+  platform: 'browser',
+  minify: true,
+});
+await cp(join(app, 'node_modules/@sqlite.org/sqlite-wasm/dist/sqlite3.wasm'), join(out, 'sqlite3.wasm'));
+
 // 브리지는 Compose 앱보다 먼저 실행돼야 한다.
 const index = join(out, 'index.html');
 const html = await readFile(index, 'utf8');

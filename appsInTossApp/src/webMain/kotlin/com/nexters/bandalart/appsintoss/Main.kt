@@ -21,7 +21,9 @@ fun main() {
     ComposeViewport(viewportContainerId = "compose-root") {
         val client = remember { createAppsInTossClient() }
         var insets by remember { mutableStateOf(SafeAreaInsets.Zero) }
+        var storageStatus by remember { mutableStateOf("저장소를 여는 중") }
 
+        LaunchedEffect(Unit) { storageStatus = checkStorage() }
         DisposableEffect(client) { onDispose { client.close() } }
         LaunchedEffect(client) {
             if (client.host == RuntimeHost.BROWSER) return@LaunchedEffect
@@ -36,6 +38,7 @@ fun main() {
 
         FeasibilityScreen(
             host = client.host.name,
+            storageStatus = storageStatus,
             // 토스 내비게이션 바가 WebView 위쪽에 있어 상단 여백은 더하지 않는다.
             modifier =
                 Modifier.padding(
