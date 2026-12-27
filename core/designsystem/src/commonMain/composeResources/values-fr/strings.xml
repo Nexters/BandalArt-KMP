@@ -274,6 +274,7 @@
     <string name="bandalart_create_title">Créer un Bandalart</string>
     <string name="bandalart_create_direct_title">Partir de zéro</string>
     <string name="bandalart_create_direct_summary">Remplissez librement un Bandalart vierge</string>
+    <string name="bandalart_create_direct_guide">Appuyez sur l\'objectif principal au centre pour commencer.</string>
     <string name="bandalart_create_template_section">Démarrer vite avec un modèle</string>
     <string name="bandalart_create_template_request">Suggérer un modèle</string>
     <string name="back_description">Retour</string>

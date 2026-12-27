@@ -274,6 +274,7 @@
     <string name="bandalart_create_title">새 반다라트 만들기</string>
     <string name="bandalart_create_direct_title">직접 만들기</string>
     <string name="bandalart_create_direct_summary">빈 반다라트부터 자유롭게 채워요</string>
+    <string name="bandalart_create_direct_guide">가운데 메인 목표를 눌러 시작해 보세요</string>
     <string name="bandalart_create_template_section">템플릿으로 빠르게 시작</string>
     <string name="bandalart_create_template_request">원하는 템플릿 요청하기</string>
     <string name="back_description">뒤로 가기</string>

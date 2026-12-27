@@ -174,6 +174,46 @@ class BandalartDaoTest {
                 assertEquals(initialBandalartCount, rowCount("bandalarts"))
                 assertEquals(initialCellCount, rowCount("bandalart_cells"))
             }
+
+        @Test
+        @DisplayName("기존 반다라트에 템플릿을 덮어쓰면 개수가 늘지 않고 셀 내용이 갱신되어야 한다")
+        fun applyTemplateUpdatesExistingBandalartWithoutCreatingAnother() =
+            runTest {
+                val bandalartId = bandalartDao.createEmptyBandalart()
+                val initialBandalartCount = rowCount("bandalarts")
+                val initialCellCount = rowCount("bandalart_cells")
+
+                val applied =
+                    bandalartDao.applyTemplateToBandalart(
+                        bandalartId = bandalartId,
+                        template =
+                            CreateBandalartDto(
+                                title = "운동 습관",
+                                profileEmoji = "💪",
+                                subGoals =
+                                    listOf(
+                                        CreateBandalartSubGoalDto(
+                                            title = "운동 계획",
+                                            tasks = listOf("주간 횟수 정하기", "운동 시간 확보"),
+                                        ),
+                                    ),
+                            ),
+                    )
+
+                val bandalart = bandalartDao.getBandalart(bandalartId)
+                val mainCell = bandalartDao.getBandalartMainCell(bandalartId)
+                val firstSubTasks = bandalartDao.getChildCells(mainCell.children.first().id!!)
+
+                assertTrue(applied)
+                assertEquals(initialBandalartCount, rowCount("bandalarts"))
+                assertEquals(initialCellCount, rowCount("bandalart_cells"))
+                assertEquals("운동 습관", bandalart.title)
+                assertEquals("💪", bandalart.profileEmoji)
+                assertEquals("운동 습관", mainCell.cell.title)
+                assertEquals("운동 계획", mainCell.children.first().title)
+                assertEquals(listOf("주간 횟수 정하기", "운동 시간 확보"), firstSubTasks.take(2).map { it.title })
+                assertTrue(firstSubTasks.drop(2).all { it.title == null })
+            }
     }
 
     private suspend fun rowCount(tableName: String): Long =

@@ -274,6 +274,7 @@
     <string name="bandalart_create_title">建立 Bandalart</string>
     <string name="bandalart_create_direct_title">從零開始</string>
     <string name="bandalart_create_direct_summary">從空白的 Bandalart 自由填寫</string>
+    <string name="bandalart_create_direct_guide">點擊中央的核心目標開始填寫吧</string>
     <string name="bandalart_create_template_section">使用範本快速開始</string>
     <string name="bandalart_create_template_request">許願新範本</string>
     <string name="back_description">返回</string>

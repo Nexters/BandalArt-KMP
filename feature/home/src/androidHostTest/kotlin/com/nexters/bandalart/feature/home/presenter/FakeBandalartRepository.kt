@@ -70,6 +70,7 @@ internal class FakeBandalartRepository(
     var createCalls: Int = 0
         private set
     val createdTemplateIds = mutableListOf<BandalartTemplateId?>()
+    val appliedTemplates = mutableListOf<Pair<Long, BandalartTemplateId>>()
 
     val completionUpdates = mutableListOf<Pair<Long, Boolean>>()
     val deletedBandalartIds = mutableListOf<Long>()
@@ -100,6 +101,22 @@ internal class FakeBandalartRepository(
                 unpublishedCreatedBandalart = bandalart
             }
         }
+    }
+
+    override suspend fun applyTemplateToBandalart(
+        bandalartId: Long,
+        templateId: BandalartTemplateId,
+    ): BandalartEntity? {
+        appliedTemplates += bandalartId to templateId
+        val existing = details[bandalartId] ?: bandalartFlow.value.firstOrNull { it.id == bandalartId } ?: return null
+        val updated =
+            existing.copy(
+                title = templateId.storedValue,
+                isCompleted = false,
+                completionRatio = 0,
+            )
+        publishBandalartRevision(updated)
+        return updated
     }
 
     fun publishCreatedBandalart() {

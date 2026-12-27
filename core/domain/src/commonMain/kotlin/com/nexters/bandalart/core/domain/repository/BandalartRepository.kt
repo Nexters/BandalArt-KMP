@@ -19,6 +19,14 @@ interface BandalartRepository {
     suspend fun createBandalart(templateId: BandalartTemplateId? = null): BandalartEntity?
 
     /**
+     * 기존 반다라트에 템플릿 내용을 적용한다.
+     */
+    suspend fun applyTemplateToBandalart(
+        bandalartId: Long,
+        templateId: BandalartTemplateId,
+    ): BandalartEntity?
+
+    /**
      * 반다라트 목록 조회
      */
     fun getBandalartList(): Flow<List<BandalartEntity>>
