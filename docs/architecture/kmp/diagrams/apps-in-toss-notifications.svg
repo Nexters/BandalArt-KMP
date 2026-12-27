@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 880" width="800" height="880" role="img" aria-labelledby="title desc">
+  <title id="title">앱인토스 기능성 마감 알림 도입 시 고려할 흐름</title>
+  <desc id="desc">사용자가 요청한 마감 알림을 검수된 템플릿에 동의한 뒤 파트너 서버에서 예약하고 토스 서버 API를 mTLS로 호출한다. 토스가 운영체제 푸시 또는 앱 알림함에 표시한다. 현재 미구현이다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#778496"/></marker>
+    <style>
+      text {font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;fill:#17283b;}
+      .title {font-size:31px;font-weight:700;} .head {font-size:23px;font-weight:700;} .body {font-size:18px;} .caption {font-size:16px;fill:#516176;} .line {stroke:#778496;stroke-width:2.3;fill:none;marker-end:url(#arrow);} .kicker {font-size:15px;font-weight:700;fill:#875000;}
+    </style>
+  </defs>
+  <rect width="800" height="880" rx="24" fill="#f4f7fb"/>
+  <rect x="32" y="26" width="207" height="30" rx="15" fill="#f9e9c2"/>
+  <text x="50" y="47" class="kicker">도입 후보 · 현재 미구현</text>
+  <text x="32" y="94" class="title">기능성 마감 알림의 전달 흐름</text>
+  <rect x="32" y="121" width="736" height="122" rx="16" fill="#eaf3ff" stroke="#aac5e7"/>
+  <text class="head" x="56" y="157">1. 미니앱 WebView</text>
+  <text class="body" x="56" y="190">사용자가 마감일과 알림 직접 선택 → SDK 동의 UI</text>
+  <text class="caption" x="56" y="219">Notification.requestAgreement · 검수된 템플릿</text>
+  <path class="line" d="M400 243V275"/>
+  <rect x="32" y="275" width="736" height="134" rx="16" fill="#fff" stroke="#cad5e0"/>
+  <text class="head" x="56" y="311">2. 파트너 서버 / 예약</text>
+  <text class="body" x="56" y="344">검증된 식별키 · 예약 시각 · 완료/취소 · 동의</text>
+  <text class="caption" x="56" y="376">개인별 일정 관리, 중복 방지, 철회 반영</text>
+  <path class="line" d="M400 409V462"/>
+  <rect x="417" y="421" width="207" height="30" rx="15" fill="#dfebf7"/>
+  <text class="caption" x="432" y="442">mTLS · 서버 간 API</text>
+  <rect x="32" y="462" width="736" height="117" rx="16" fill="#eaf3ff" stroke="#aac5e7"/>
+  <text class="head" x="56" y="499">3. 토스 서버 / 승인된 메시지</text>
+  <text class="body" x="56" y="531">templateSetCode · context · 수신 대상</text>
+  <text class="caption" x="56" y="556">서비스에 필요한 기능성 메시지 발송</text>
+  <path class="line" d="M400 579V603H216V632"/>
+  <path class="line" d="M400 579V603H584V632"/>
+  <rect x="32" y="632" width="352" height="83" rx="14" fill="#fff" stroke="#cad5e0"/>
+  <rect x="416" y="632" width="352" height="83" rx="14" fill="#fff" stroke="#cad5e0"/>
+  <text x="56" y="666" class="head">4. OS 푸시</text><text x="56" y="690" class="caption">미니앱이 닫혀도 전달</text>
+  <text x="440" y="666" class="head">4. 토스 앱 알림함</text><text x="440" y="690" class="caption">클릭 시 미니앱으로 이동</text>
+  <rect x="32" y="752" width="736" height="94" rx="14" fill="#f9efdb" stroke="#e2cca0"/>
+  <text class="head" x="56" y="788">콘솔 발송 방식도 있음</text>
+  <text class="body" x="56" y="818">정기 캠페인과 사용자별 마감 예약은 구분한다.</text>
+</svg>

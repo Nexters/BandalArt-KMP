@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1040" width="800" height="1040" role="img" aria-labelledby="title desc">
+  <title id="title">반다라트 공통 소스와 세 배포 경로</title>
+  <desc id="desc">공통 Kotlin과 Compose 코드는 Android 앱, iOS 앱, 앱인토스 웹 번들로 각각 컴파일된다. WebView는 기능 검사에 따라 Wasm 또는 JS 중 하나를 실행하며, SDK 브리지는 토스 호스트 기능을, SQLite Worker는 OPFS 저장소를 연결한다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#778496"/></marker>
+    <style>
+      text { font-family: 'Pretendard','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; fill:#17283b; }
+      .title { font-size:32px; font-weight:700; } .head {font-size:23px;font-weight:700;} .body {font-size:18px;} .caption {font-size:16px;fill:#516176;}
+      .line {stroke:#778496;stroke-width:2.3;fill:none;marker-end:url(#arrow);} .section {font-size:15px;font-weight:700;fill:#205b9a;}
+    </style>
+  </defs>
+  <rect width="800" height="1040" rx="24" fill="#f4f7fb"/>
+  <text class="section" x="32" y="38">BANDALART · KOTLIN MULTIPLATFORM</text>
+  <text class="title" x="32" y="79">같은 소스, 세 개의 배포 경로</text>
+  <rect x="32" y="112" width="736" height="116" rx="18" fill="#e5edf7" stroke="#c2d5eb"/>
+  <text class="head" x="56" y="151">commonMain</text>
+  <text class="body" x="56" y="181">Compose UI · Circuit Presenter · Metro · Domain</text>
+  <text class="caption" x="56" y="207">composeApp / feature / core</text>
+  <path class="line" d="M400 228V250H150V272"/>
+  <path class="line" d="M400 228V272"/>
+  <path class="line" d="M400 228V250H650V272"/>
+  <g>
+    <rect x="32" y="272" width="236" height="125" rx="16" fill="#fff" stroke="#cad5e0"/>
+    <rect x="282" y="272" width="236" height="125" rx="16" fill="#fff" stroke="#cad5e0"/>
+    <rect x="532" y="272" width="236" height="125" rx="16" fill="#eaf3ff" stroke="#588ed0" stroke-width="2"/>
+    <text class="head" x="50" y="306">Android</text><text class="body" x="50" y="338">Kotlin/JVM</text><text class="caption" x="50" y="368">AAB → Play</text>
+    <text class="head" x="300" y="306">iOS</text><text class="body" x="300" y="338">Kotlin/Native</text><text class="caption" x="300" y="368">IPA → App Store</text>
+    <text class="head" x="550" y="306">앱인토스</text><text class="body" x="550" y="338">Kotlin/Wasm + JS</text><text class="caption" x="550" y="368">.ait → 토스 콘솔</text>
+  </g>
+  <path class="line" d="M650 397V433"/>
+  <rect x="32" y="435" width="736" height="573" rx="20" fill="#fff" stroke="#adc7e5" stroke-width="2"/>
+  <rect x="32" y="435" width="736" height="56" rx="20" fill="#dbeafe"/>
+  <rect x="32" y="465" width="736" height="26" fill="#dbeafe"/>
+  <text x="54" y="470" class="head">토스 앱 · 네이티브 내비게이션 바</text>
+  <text x="56" y="523" class="section">WEBVIEW · AIT 정적 웹 번들</text>
+  <rect x="56" y="548" width="688" height="78" rx="12" fill="#f0f5fa" stroke="#d4e0eb"/>
+  <text x="79" y="580" class="head">appsInTossApp.js</text>
+  <text x="79" y="606" class="caption">WebAssembly.validate() · 필요한 Wasm 기능 검사</text>
+  <path class="line" d="M400 626V644H220V679"/>
+  <path class="line" d="M400 626V644H580V679"/>
+  <text class="caption" x="106" y="664">지원</text><text class="caption" x="646" y="664">미지원</text>
+  <rect x="56" y="679" width="328" height="76" rx="12" fill="#e7f3ec" stroke="#b2d7bf"/>
+  <rect x="416" y="679" width="328" height="76" rx="12" fill="#f8f1e2" stroke="#e3cc94"/>
+  <text class="head" x="78" y="713">Wasm 실행</text><text class="caption" x="78" y="739">originWasmAppsInTossApp.js</text>
+  <text class="head" x="438" y="713">JS 폴백</text><text class="caption" x="438" y="739">originJsAppsInTossApp.js</text>
+  <path class="line" d="M220 755V769H400V790"/>
+  <path class="line" d="M580 755V769H400V790"/>
+  <rect x="56" y="790" width="688" height="70" rx="12" fill="#edf2f8" stroke="#cbd9e7"/>
+  <text x="78" y="820" class="head">ComposeViewport → BandalartApp</text>
+  <text x="78" y="845" class="caption">공통 UI 렌더링 · WebPlatformBindings</text>
+  <path class="line" d="M400 860V878H220V901"/>
+  <path class="line" d="M400 860V878H580V901"/>
+  <rect x="56" y="901" width="328" height="82" rx="12" fill="#eaf3ff" stroke="#9cbce3"/>
+  <rect x="416" y="901" width="328" height="82" rx="12" fill="#f1f4f6" stroke="#cad5e0"/>
+  <text class="head" x="78" y="932">SDK 브리지</text><text class="caption" x="78" y="959">토스 기능 · SafeArea · Back</text>
+  <text class="head" x="438" y="932">Room 3 / Worker</text><text class="caption" x="438" y="959">SQLite Wasm → OPFS</text>
+</svg>
