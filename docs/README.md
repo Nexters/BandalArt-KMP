@@ -17,6 +17,7 @@
 - [Circuit Screen과 CommonParcelize 가이드](architecture/circuit/CIRCUIT_SCREEN_PARCELIZE_GUIDE.md)
 - [Compose Multiplatform 마이그레이션 문제 해결](architecture/kmp/COMPOSE_MULTIPLATFORM_MIGRATION_TROUBLESHOOTING.md)
 - [KMP 테스트 소스셋과 Circuit Presenter 테스트 가이드](architecture/kmp/KMP_TESTING_GUIDE.md)
+- [플랫폼별 기능 허용 범위 가이드](architecture/kmp/PLATFORM_FEATURE_POLICY_GUIDE.md)
 - [Maestro UI 테스트 가이드](testing/MAESTRO_UI_TEST_GUIDE.md)
 - [iPhone Duo 시뮬레이터 테스트 가이드](testing/IPHONE_DUO_SIMULATOR_GUIDE.md)
 - [마감일 알림 정책 가이드](features/notifications/DEADLINE_NOTIFICATION_POLICY_GUIDE.md)
@@ -63,6 +64,8 @@
 - [KMP 정적 분석 지원](architecture/kmp/KMP_STATIC_ANALYSIS_SUPPORT.md)
 - [KMP 테스트 가이드](architecture/kmp/KMP_TESTING_GUIDE.md)
 - [앱인토스 이식 전략](architecture/kmp/APPS_IN_TOSS_PORTING_STRATEGY.md)
+- [Room 3 이전 전략](architecture/kmp/ROOM3_MIGRATION_STRATEGY.md)
+- [플랫폼별 기능 허용 범위 가이드](architecture/kmp/PLATFORM_FEATURE_POLICY_GUIDE.md)
 
 ### Metro
 
