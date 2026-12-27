@@ -923,10 +923,9 @@ class HomePresenter(
                             created =
                                 runRewardedOperation {
                                     createBandalart(pendingRewardedCreation.templateId, isRewarded = true)
-                                }
-                                    .onFailure { exception ->
-                                        Napier.e("Failed to recover rewarded bandalart", exception, tag = "RewardedAd")
-                                    }.getOrDefault(false)
+                                }.onFailure { exception ->
+                                    Napier.e("Failed to recover rewarded bandalart", exception, tag = "RewardedAd")
+                                }.getOrDefault(false)
                         } finally {
                             rewardedCreateCoordinator.grantFinished(
                                 wasCreated = created,
