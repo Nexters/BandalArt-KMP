@@ -174,7 +174,8 @@ onmessage = (e) => {
 async function init() {
     try {
         sqlite3 = await sqlite3InitModule();
-        pool = await sqlite3.installOpfsSAHPoolVfs({});
+        // 기본값은 초기화에 실패하면 저장 폴더를 통째로 지우므로, 저장된 표가 사라지지 않게 남겨 둔다.
+        pool = await sqlite3.installOpfsSAHPoolVfs({preserveOnInitFailure: true});
     } catch (error) {
         // 메모리에 대신 저장하면 앱을 닫을 때 데이터가 사라지므로 오류로 알린다.
         initError = `Failed to open persistent storage: ${error?.message ?? error}`;
