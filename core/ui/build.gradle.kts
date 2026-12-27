@@ -11,13 +11,11 @@ plugins {
 kotlin {
     sourceSets {
         androidMain.dependencies {
-            implementation(libs.cmptoast)
             implementation(libs.jindong.core)
             implementation(libs.jindong.compose)
         }
 
         iosMain.dependencies {
-            implementation(libs.cmptoast)
             implementation(libs.jindong.core)
             implementation(libs.jindong.compose)
         }

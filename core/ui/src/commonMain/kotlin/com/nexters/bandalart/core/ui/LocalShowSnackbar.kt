@@ -19,6 +19,6 @@ package com.nexters.bandalart.core.ui
 import androidx.compose.runtime.staticCompositionLocalOf
 
 val LocalShowSnackbar =
-    staticCompositionLocalOf<suspend (String) -> Boolean> {
+    staticCompositionLocalOf<suspend (String) -> Unit> {
         error("LocalShowSnackbar is not provided")
     }

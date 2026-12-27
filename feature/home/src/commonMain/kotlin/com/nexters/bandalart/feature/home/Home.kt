@@ -88,7 +88,6 @@ import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
 import com.nexters.bandalart.core.ui.PlatformTaskCompletionHaptic
-import com.nexters.bandalart.core.ui.showPlatformToast
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartChartData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartData
@@ -115,12 +114,9 @@ import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 
-private const val SNACKBAR_DURATION_MILLIS = 1500L
 internal const val HOME_SCROLL_TAG = "home_scroll"
 
 // 가용 너비가 높이의 0.9배 이상이면 정보 | 표 2단으로 배치한다.
@@ -295,39 +291,39 @@ private fun HandleHomeEffects(
     LaunchedEffect(state.effect) {
         when (state.effect) {
             HomeScreen.Effect.ShowCreateSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.create_bandalart), showSnackbar)
+                showSnackbar(getString(Res.string.create_bandalart))
             }
 
             HomeScreen.Effect.ShowDeleteSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.delete_bandalart), showSnackbar)
+                showSnackbar(getString(Res.string.delete_bandalart))
             }
 
             HomeScreen.Effect.ShowAdUnavailableSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.rewarded_ad_unavailable), showSnackbar)
+                showSnackbar(getString(Res.string.rewarded_ad_unavailable))
             }
 
             HomeScreen.Effect.ShowSlotErrorSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.rewarded_slot_error), showSnackbar)
+                showSnackbar(getString(Res.string.rewarded_slot_error))
             }
 
             HomeScreen.Effect.ShowDeadlineReminderTestSentSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.settings_deadline_reminder_test_sent), showSnackbar)
+                showSnackbar(getString(Res.string.settings_deadline_reminder_test_sent))
             }
 
             HomeScreen.Effect.ShowDeadlineReminderTestFailedSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.settings_deadline_reminder_test_failed), showSnackbar)
+                showSnackbar(getString(Res.string.settings_deadline_reminder_test_failed))
             }
 
             HomeScreen.Effect.ShowCompletionResetSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.routine_settings_reset_complete), showSnackbar)
+                showSnackbar(getString(Res.string.routine_settings_reset_complete))
             }
 
             HomeScreen.Effect.ShowCompletionResetNoChangesSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.routine_settings_reset_no_changes), showSnackbar)
+                showSnackbar(getString(Res.string.routine_settings_reset_no_changes))
             }
 
             HomeScreen.Effect.ShowMainGoalToast -> {
-                showPlatformToast(getString(Res.string.please_input_main_goal))
+                showSnackbar(getString(Res.string.please_input_main_goal))
             }
 
             HomeScreen.Effect.OpenSupportMail -> {
@@ -344,10 +340,7 @@ private fun HandleHomeEffects(
                         ),
                     )
                 if (result != SupportMailOpenResult.OPENED) {
-                    showSnackbarForDuration(
-                        getString(Res.string.settings_contact_fallback),
-                        showSnackbar,
-                    )
+                    showSnackbar(getString(Res.string.settings_contact_fallback))
                 }
             }
 
@@ -373,7 +366,7 @@ private fun HandleHomeEffects(
 
             HomeScreen.ImageRequest.Save -> {
                 imageHandlerProvider.saveImageToGallery(completeGraphicsLayer.toImageBitmap())
-                showPlatformToast(getString(Res.string.save_bandalart_image))
+                showSnackbar(getString(Res.string.save_bandalart_image))
                 state.eventSink(HomeScreen.Event.ImageRequestHandled)
             }
 
@@ -391,17 +384,6 @@ private fun HandleHomeEffects(
 
 private const val TASK_COMPLETION_HAPTIC_MILLIS = 50
 private const val DAILY_RESET_CHECK_INTERVAL_MILLIS = 60_000L
-
-private suspend fun showSnackbarForDuration(
-    message: String,
-    showSnackbar: suspend (String) -> Boolean,
-) {
-    coroutineScope {
-        val snackbarJob = launch { showSnackbar(message) }
-        delay(SNACKBAR_DURATION_MILLIS)
-        snackbarJob.cancel()
-    }
-}
 
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable

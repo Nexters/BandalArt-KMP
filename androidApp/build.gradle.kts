@@ -139,7 +139,6 @@ dependencies {
     implementation(libs.google.mobile.ads.next.gen)
     implementation(libs.google.ump)
 
-    implementation(libs.cmptoast)
     implementation(libs.compose.components.resources)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.napier)
