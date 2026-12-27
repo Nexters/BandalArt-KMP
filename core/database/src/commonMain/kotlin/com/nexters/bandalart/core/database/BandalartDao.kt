@@ -113,6 +113,60 @@ interface BandalartDao {
     @Transaction
     suspend fun createEmptyBandalart(): Long = createBandalartTree()
 
+    /** 기존 반다라트에 템플릿 내용을 덮어쓴다. */
+    @Transaction
+    suspend fun applyTemplateToBandalart(
+        bandalartId: Long,
+        template: CreateBandalartDto,
+    ): Boolean {
+        val bandalart = findBandalart(bandalartId) ?: return false
+        val mainCell = findBandalartMainCell(bandalartId)?.cell ?: return false
+        val mainCellId = mainCell.id ?: return false
+
+        updateBandalart(
+            bandalart.copy(
+                title = template.title,
+                profileEmoji = template.profileEmoji,
+                isCompleted = false,
+                completionRatio = 0,
+            ),
+        )
+        updateCell(
+            mainCell.copy(
+                title = template.title.orEmpty(),
+                description = null,
+                dueDate = null,
+                isCompleted = false,
+            ),
+        )
+
+        val subCells = getChildCells(mainCellId)
+        subCells.forEachIndexed { subGoalIndex, subCell ->
+            val subGoal = template.subGoals.getOrNull(subGoalIndex)
+            updateCell(
+                subCell.copy(
+                    title = subGoal?.title,
+                    description = null,
+                    dueDate = null,
+                    isCompleted = false,
+                ),
+            )
+            val subCellId = subCell.id ?: return@forEachIndexed
+            val taskCells = getChildCells(subCellId)
+            taskCells.forEachIndexed { taskIndex, taskCell ->
+                updateCell(
+                    taskCell.copy(
+                        title = subGoal?.tasks?.getOrNull(taskIndex),
+                        description = null,
+                        dueDate = null,
+                        isCompleted = false,
+                    ),
+                )
+            }
+        }
+        return true
+    }
+
     // Read - 반다라트
     @Query("SELECT * FROM bandalarts WHERE id = :bandalartId")
     suspend fun getBandalart(bandalartId: Long): BandalartDBEntity

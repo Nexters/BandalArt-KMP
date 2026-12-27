@@ -274,6 +274,7 @@
     <string name="bandalart_create_title">Crear un Bandalart</string>
     <string name="bandalart_create_direct_title">Empezar desde cero</string>
     <string name="bandalart_create_direct_summary">Completa un Bandalart en blanco a tu manera</string>
+    <string name="bandalart_create_direct_guide">Toca la meta principal del centro para empezar.</string>
     <string name="bandalart_create_template_section">Empieza rápido con una plantilla</string>
     <string name="bandalart_create_template_request">Solicitar una plantilla</string>
     <string name="back_description">Volver</string>

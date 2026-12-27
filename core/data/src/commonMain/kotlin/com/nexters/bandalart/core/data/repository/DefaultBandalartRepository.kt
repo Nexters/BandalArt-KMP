@@ -69,6 +69,19 @@ class DefaultBandalartRepository(
         }
     }
 
+    override suspend fun applyTemplateToBandalart(
+        bandalartId: Long,
+        templateId: BandalartTemplateId,
+    ): BandalartEntity? {
+        val templateLanguage = BandalartTemplateLanguage.fromLanguageTag(localeProvider().language.languageTag)
+        val template = BandalartTemplateCatalog.find(templateId, templateLanguage)
+        val applied = bandalartDao.applyTemplateToBandalart(bandalartId, template.toCreateDto())
+        if (!applied) return null
+        return bandalartDao.getBandalart(bandalartId).toEntity().also {
+            deadlineReminderReconciler.reconcileAll()
+        }
+    }
+
     override fun getBandalartList(): Flow<List<BandalartEntity>> =
         flow {
             applyDueDailyResets()

@@ -79,6 +79,7 @@ internal fun HomeBottomSheets(
                 bandalartList = updateBandalartListTitles(bandalartList).toImmutableList(),
                 currentBandalartId = bottomSheet.currentBandalartId,
                 isCreationOptionsVisible = bottomSheet.isCreationOptionsVisible,
+                isBackButtonVisible = bottomSheet.isCreationOptionsVisible && bottomSheet.replaceTargetBandalartId == null,
                 onHomeUiAction = eventSink,
             )
         }

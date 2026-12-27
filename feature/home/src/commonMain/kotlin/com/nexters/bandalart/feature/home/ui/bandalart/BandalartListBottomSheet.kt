@@ -100,6 +100,7 @@ fun BandalartListBottomSheet(
     isCreationOptionsVisible: Boolean,
     onHomeUiAction: (HomeScreen.Event) -> Unit,
     modifier: Modifier = Modifier,
+    isBackButtonVisible: Boolean = isCreationOptionsVisible,
 ) {
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -129,7 +130,7 @@ fun BandalartListBottomSheet(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
                 ) {
-                    if (isCreationOptionsVisible) {
+                    if (isBackButtonVisible) {
                         AdaptiveIconButton(
                             modifier =
                                 Modifier

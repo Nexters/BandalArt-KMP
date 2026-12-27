@@ -85,6 +85,7 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         data class BandalartList(
             val currentBandalartId: Long,
             val isCreationOptionsVisible: Boolean = false,
+            val replaceTargetBandalartId: Long? = null,
         ) : BottomSheetState
 
         data class Emoji(
@@ -138,6 +139,8 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
 
     sealed interface Effect {
         data object ShowCreateSnackbar : Effect
+
+        data object ShowDirectCreateGuideSnackbar : Effect
 
         data object ShowDeleteSnackbar : Effect
 

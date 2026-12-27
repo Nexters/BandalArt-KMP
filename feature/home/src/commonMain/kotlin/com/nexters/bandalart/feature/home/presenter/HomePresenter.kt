@@ -126,6 +126,7 @@ class HomePresenter(
         var isExplicitSelectionTargetPending by remember { mutableStateOf(false) }
         var bandalartListRevision by remember { mutableStateOf(0L) }
         var isCreatingEmptyBandalart by remember { mutableStateOf(false) }
+        var pendingInitialCreationPromptBandalartId by remember { mutableStateOf<Long?>(null) }
         val rewardedCreateCoordinator = rememberRetained { RewardedCreateCoordinator() }
         var isUpdatingBandalartEmoji by remember { mutableStateOf(false) }
         var bottomSheet by rememberRetained { mutableStateOf<HomeScreen.BottomSheetState?>(null) }
@@ -404,12 +405,34 @@ class HomePresenter(
             Snapshot.withMutableSnapshot {
                 if (bandalart != null && selectionLoadGeneration[0] == selectionRequest) {
                     explicitSelectionTargetId = bandalart.id
+                    pendingInitialCreationPromptBandalartId = bandalart.id
                 }
                 isExplicitSelectionTargetPending = false
             }
             bandalart?.let {
                 bandalartRepository.upsertBandalartId(bandalart.id, bandalart.isCompleted)
             }
+        }
+
+        suspend fun applyTemplateToInitialBandalart(
+            bandalartId: Long,
+            templateId: BandalartTemplateId,
+        ) {
+            val selectionRequest = beginSelectionRequest()
+            isExplicitSelectionTargetPending = true
+            val updated = bandalartRepository.applyTemplateToBandalart(bandalartId, templateId)
+            Snapshot.withMutableSnapshot {
+                if (updated != null && selectionLoadGeneration[0] == selectionRequest) {
+                    explicitSelectionTargetId = updated.id
+                }
+                isExplicitSelectionTargetPending = false
+            }
+            updated ?: return
+            templateRevealBandalartId = updated.id
+            userActionTracker.track(UserAction.CreateBandalart(templateId, isRewarded = false))
+            bottomSheet = null
+            bandalartRepository.upsertBandalartId(updated.id, updated.isCompleted)
+            emitEffect(HomeScreen.Effect.ShowCreateSnackbar)
         }
 
         suspend fun createBandalart(
@@ -987,6 +1010,7 @@ class HomePresenter(
                 val selectionRequest = beginSelectionRequest()
                 explicitSelectionTargetId = null
                 isExplicitSelectionTargetPending = false
+                pendingInitialCreationPromptBandalartId = null
                 if (bandalartList.none { it.id == targetId }) {
                     deadlineNotificationLaunchTarget.acknowledge(targetId)
                     return@LaunchedEffect
@@ -1003,6 +1027,7 @@ class HomePresenter(
                 val selectionRequest = beginSelectionRequest()
                 explicitSelectionTargetId = null
                 isExplicitSelectionTargetPending = false
+                pendingInitialCreationPromptBandalartId = null
                 if (bandalartList.none { it.id == widgetTargetId }) {
                     bandalartWidgetLaunchTarget.acknowledge(widgetTargetId)
                     return@LaunchedEffect
@@ -1021,7 +1046,17 @@ class HomePresenter(
                 val committed = selectBandalart(selectionRequest, explicitTargetId)
                 if (committed) {
                     explicitSelectionTargetId = null
-                    bottomSheet = null
+                    if (pendingInitialCreationPromptBandalartId == explicitTargetId) {
+                        pendingInitialCreationPromptBandalartId = null
+                        bottomSheet =
+                            HomeScreen.BottomSheetState.BandalartList(
+                                currentBandalartId = explicitTargetId,
+                                isCreationOptionsVisible = true,
+                                replaceTargetBandalartId = explicitTargetId,
+                            )
+                    } else {
+                        bottomSheet = null
+                    }
                 }
                 return@LaunchedEffect
             }
@@ -1164,7 +1199,17 @@ class HomePresenter(
                     explicitSelectionTargetId = event.bandalartId
                 }
 
-                HomeScreen.Event.AddBandalart -> scope.launch { requestCreateBandalart() }
+                HomeScreen.Event.AddBandalart -> {
+                    val replaceTargetId =
+                        (bottomSheet as? HomeScreen.BottomSheetState.BandalartList)?.replaceTargetBandalartId
+                    if (replaceTargetId != null) {
+                        bottomSheet = null
+                        userActionTracker.track(UserAction.CreateBandalart(templateId = null, isRewarded = false))
+                        emitEffect(HomeScreen.Effect.ShowDirectCreateGuideSnackbar)
+                    } else {
+                        scope.launch { requestCreateBandalart() }
+                    }
+                }
                 HomeScreen.Event.OpenBandalartCreationOptions -> {
                     val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.BandalartList
                     currentSheet?.let { bottomSheet = it.copy(isCreationOptionsVisible = true) }
@@ -1174,7 +1219,13 @@ class HomePresenter(
                     currentSheet?.let { bottomSheet = it.copy(isCreationOptionsVisible = false) }
                 }
                 is HomeScreen.Event.CreateBandalartFromTemplate -> {
-                    scope.launch { requestCreateBandalart(event.templateId) }
+                    val replaceTargetId =
+                        (bottomSheet as? HomeScreen.BottomSheetState.BandalartList)?.replaceTargetBandalartId
+                    if (replaceTargetId != null) {
+                        scope.launch { applyTemplateToInitialBandalart(replaceTargetId, event.templateId) }
+                    } else {
+                        scope.launch { requestCreateBandalart(event.templateId) }
+                    }
                 }
                 HomeScreen.Event.ConfirmRewardedCreate -> confirmRewardedCreate()
                 is HomeScreen.Event.RewardedAdFinished -> {

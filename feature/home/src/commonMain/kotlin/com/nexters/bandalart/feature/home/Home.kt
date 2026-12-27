@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.min
 import bandalart.core.designsystem.generated.resources.Res
+import bandalart.core.designsystem.generated.resources.bandalart_create_direct_guide
 import bandalart.core.designsystem.generated.resources.create_bandalart
 import bandalart.core.designsystem.generated.resources.delete_bandalart
 import bandalart.core.designsystem.generated.resources.rewarded_ad_unavailable
@@ -292,6 +293,10 @@ private fun HandleHomeEffects(
         when (state.effect) {
             HomeScreen.Effect.ShowCreateSnackbar -> {
                 showSnackbar(getString(Res.string.create_bandalart))
+            }
+
+            HomeScreen.Effect.ShowDirectCreateGuideSnackbar -> {
+                showSnackbar(getString(Res.string.bandalart_create_direct_guide))
             }
 
             HomeScreen.Effect.ShowDeleteSnackbar -> {

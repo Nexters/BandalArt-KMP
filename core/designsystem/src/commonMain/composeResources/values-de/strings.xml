@@ -274,6 +274,7 @@
     <string name="bandalart_create_title">Bandalart erstellen</string>
     <string name="bandalart_create_direct_title">Leer starten</string>
     <string name="bandalart_create_direct_summary">Ein leeres Bandalart frei nach deinen Wünschen füllen</string>
+    <string name="bandalart_create_direct_guide">Tippe auf das Hauptziel in der Mitte, um zu starten.</string>
     <string name="bandalart_create_template_section">Schnellstart mit Vorlage</string>
     <string name="bandalart_create_template_request">Vorlage vorschlagen</string>
     <string name="back_description">Zurück</string>
