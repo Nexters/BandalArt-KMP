@@ -18,6 +18,7 @@ package com.nexters.bandalart.di.metro
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import com.nexters.bandalart.FirebaseUserActionTracker
 import com.nexters.bandalart.core.common.NoOpBannerAdHost
 import com.nexters.bandalart.core.common.NoOpExitDialogHost
 import com.nexters.bandalart.core.common.NoOpRewardedAdGateway
@@ -80,6 +81,7 @@ class AppGraphTest {
         assertSame(appGraph.inAppUpdateRepository, appGraph.inAppUpdateRepository)
         assertSame(appGraph.onboardingRepository, appGraph.onboardingRepository)
         assertSame(appGraph.settingsRepository, appGraph.settingsRepository)
+        assertSame(FirebaseUserActionTracker, appGraph.userActionTracker)
         assertSame(appGraph.cloudBackupRepository, appGraph.cloudBackupRepository)
         assertSame(appGraph.startupBackupPolicy, appGraph.startupBackupPolicy)
         assertSame(appGraph.circuit, appGraph.circuit)

@@ -22,6 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.nexters.bandalart.core.domain.analytics.NoOpUserActionTracker
+import com.nexters.bandalart.core.domain.analytics.UserAction
+import com.nexters.bandalart.core.domain.analytics.UserActionTracker
 import com.nexters.bandalart.core.domain.repository.BandalartRepository
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -37,6 +40,7 @@ class CompletePresenter(
     @Assisted private val navigator: Navigator,
     @Assisted private val screen: CompleteScreen,
     private val bandalartRepository: BandalartRepository,
+    private val userActionTracker: UserActionTracker = NoOpUserActionTracker,
 ) : Presenter<CompleteScreen.State> {
     @Composable
     override fun present(): CompleteScreen.State {
@@ -59,10 +63,12 @@ class CompletePresenter(
             when (event) {
                 CompleteScreen.Event.NavigateBack -> navigator.pop()
                 is CompleteScreen.Event.SaveBandalart -> {
+                    userActionTracker.track(UserAction.SaveImage(UserAction.ImageSource.COMPLETE))
                     sideEffect = CompleteScreen.SideEffect.SaveImage(event.imageUri)
                 }
 
                 is CompleteScreen.Event.ShareBandalart -> {
+                    userActionTracker.track(UserAction.ShareImage(UserAction.ImageSource.COMPLETE))
                     sideEffect = CompleteScreen.SideEffect.ShareImage(event.imageUri)
                 }
 

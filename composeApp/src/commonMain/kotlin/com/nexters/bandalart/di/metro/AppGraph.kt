@@ -31,6 +31,7 @@ import com.nexters.bandalart.core.datastore.BandalartDataStore
 import com.nexters.bandalart.core.datastore.BandalartDataStoreFactory
 import com.nexters.bandalart.core.datastore.InAppUpdateDataStore
 import com.nexters.bandalart.core.domain.ads.AdTrackingPermission
+import com.nexters.bandalart.core.domain.analytics.UserActionTracker
 import com.nexters.bandalart.core.domain.repository.BandalartRepository
 import com.nexters.bandalart.core.domain.repository.BandalartSlotRepository
 import com.nexters.bandalart.core.domain.repository.BandalartWidgetRepository
@@ -114,6 +115,7 @@ interface AppGraph {
     val weeklyReviewNotificationAuthorization: WeeklyReviewNotificationAuthorization
     val weeklyReviewReminderReconciler: WeeklyReviewReminderReconciler
     val weeklyReviewLaunchTarget: WeeklyReviewLaunchTarget
+    val userActionTracker: UserActionTracker
     val circuit: Circuit
 
     @DependencyGraph.Factory
