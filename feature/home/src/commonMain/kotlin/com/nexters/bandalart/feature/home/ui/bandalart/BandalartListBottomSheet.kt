@@ -74,8 +74,10 @@ import com.nexters.bandalart.core.ui.component.bandalartSheetBackgroundColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetTintColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetWindowInsets
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
+import com.nexters.bandalart.core.common.getLocale
 import com.nexters.bandalart.core.domain.template.BandalartTemplate
 import com.nexters.bandalart.core.domain.template.BandalartTemplateCatalog
+import com.nexters.bandalart.core.domain.template.BandalartTemplateLanguage
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartList
 import com.nexters.bandalart.feature.home.HomeScreen
@@ -296,7 +298,10 @@ private fun BandalartCreationOptions(onHomeUiAction: (HomeScreen.Event) -> Unit)
             )
         }
         items(
-            items = BandalartTemplateCatalog.templates,
+            items =
+                BandalartTemplateCatalog.templates(
+                    BandalartTemplateLanguage.fromLanguageTag(getLocale().language.languageTag),
+                ),
             key = { template -> template.id.storedValue },
         ) { template ->
             TemplateOptionRow(

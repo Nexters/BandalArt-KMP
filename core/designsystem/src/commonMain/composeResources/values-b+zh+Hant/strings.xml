@@ -1,0 +1,286 @@
+<resources>
+    <!--  AppName-->
+    <string name="app_name">Bandalart</string>
+    <string name="app_name_dev">Bandalart.dev</string>
+
+    <!-- Common actions -->
+    <string name="action_cancel">取消</string>
+    <string name="action_save">儲存</string>
+    <string name="action_share">分享</string>
+    <string name="action_delete">刪除</string>
+    <string name="action_retry">重試</string>
+
+    <!-- Onboarding.kt -->
+    <string name="onboarding_first_title">告別複雜又難以駕馭的\n曼陀羅計畫表！</string>
+    <string name="onboarding_second_title">現在就和 Bandalart 一起\n輕鬆無負擔地規劃目標吧</string>
+    <string name="onboarding_page_position">第 %1$d 步，共 %2$d 步</string>
+    <string name="onboarding_templates_title">用範本輕鬆開始</string>
+    <string name="onboarding_templates_message">在「%1$s」挑選喜歡的範本，再調整成專屬於你的目標。</string>
+    <string name="onboarding_template_job">求職準備</string>
+    <string name="onboarding_template_workout">運動習慣</string>
+    <string name="onboarding_template_study">學習計畫</string>
+    <string name="onboarding_template_money">理財習慣</string>
+    <string name="onboarding_template_travel">旅遊準備</string>
+    <string name="onboarding_template_new_year">新年目標</string>
+    <string name="onboarding_template_eating">健康飲食</string>
+    <string name="onboarding_template_reading">閱讀習慣</string>
+    <string name="onboarding_template_home">居家整理</string>
+    <string name="onboarding_template_routine">每日作息</string>
+    <string name="onboarding_start">開始使用</string>
+    <string name="onboarding_record_title">看見每天微小行動\n累積的成果</string>
+    <string name="onboarding_record_message">完成的日期與項目都會留下記錄。\n一眼回顧你的持續累積。</string>
+    <string name="onboarding_record_streak">連續 %1$d 天</string>
+    <string name="onboarding_record_weekly">本週已完成 %1$d 項</string>
+    <string name="onboarding_record_heatmap_title">過去 %1$d 週累積的點滴實踐</string>
+    <string name="onboarding_record_heatmap_summary">實踐 %1$d 天</string>
+    <string name="onboarding_record_sample_label">預覽 · 範例資料</string>
+    <string name="onboarding_record_sample_description">這是範例記錄，並非你的實際資料。連續 %1$d 天、本週已完成 %2$d 項、最近 %3$d 週中實踐 %4$d 天。</string>
+    <string name="onboarding_record_intro_confirm">我知道了</string>
+    <string name="widget_guide_title">透過小工具查看進度</string>
+    <string name="widget_guide_message">不必打開應用程式，\n在主畫面就能查看目標進展。</string>
+    <string name="widget_guide_show_steps">查看新增小工具方法</string>
+    <string name="widget_guide_later">稍後再說</string>
+    <string name="widget_guide_steps_title">如何新增小工具</string>
+    <string name="widget_guide_steps_android">1. 長按主畫面的空白處。\n2. 點選「小工具」並尋找 Bandalart。\n3. 長按想要的小工具並拖曳到主畫面。</string>
+    <string name="widget_guide_steps_ios">1. 長按主畫面的空白處。\n2. 點選左上角的「編輯」或「+」，再選擇「加入小工具」。\n3. 搜尋 Bandalart 並加入需要的小工具。</string>
+    <string name="widget_guide_steps_confirm">確定</string>
+    <string name="widget_guide_steps_close">關閉</string>
+    <string name="ad_tracking_guide_title">接下來將詢問個人化廣告授權</string>
+    <string name="ad_tracking_guide_message">Bandalart 仰賴廣告維持免費服務。\n若在下一個畫面允許追蹤，\n將顯示更貼近你興趣的廣告。\n即使不允許，所有功能仍可照常使用，\n也能隨時在「設定 &gt; 隱私權與安全性 &gt; 追蹤」中更改。</string>
+    <string name="ad_tracking_guide_confirm">繼續</string>
+
+    <!-- Complete.kt -->
+    <string name="complete_title">你已達成 Bandalart 的所有目標，\n太棒了！</string>
+    <string name="complete_chart">已完成的 Bandalart</string>
+
+    <!--  Home.kt -->
+    <string name="home_default_emoji">預設表情符號</string>
+    <string name="home_share_url">來看看我製作的 Bandalart 吧！\n%1$s</string>
+    <string name="home_empty_title">請輸入主要目標</string>
+    <string name="home_complete_ratio">達成率 %1$d%</string>
+    <string name="home_completion_streak">🔥 連續 %1$d 天</string>
+    <string name="home_complete">全部達成！</string>
+
+    <!-- BandalartChart.kt -->
+    <string name="home_layout_id">Sub %1$d</string>
+    <string name="home_sub1_id">Sub 1</string>
+    <string name="home_sub2_id">Sub 2</string>
+    <string name="home_sub3_id">Sub 3</string>
+    <string name="home_sub4_id">Sub 4</string>
+    <string name="home_main_id">Main</string>
+
+    <!-- BandalartCell.kt -->
+    <string name="home_main_cell">主要目標</string>
+    <string name="home_sub_cell">子目標</string>
+    <string name="home_complete_task_long_click">完成目標</string>
+    <string name="home_uncomplete_task_long_click">標記為未完成</string>
+    <string name="home_task_completion_tooltip">長按項目即可\n快速標記完成。</string>
+    <string name="please_input_main_goal">請先輸入主要目標。</string>
+    <string name="please_input_sub_goal">請先輸入子目標。</string>
+
+    <!-- HomeTopbar.kt -->
+    <string name="bandalart">BANDALART</string>
+    <string name="home_list">清單</string>
+    <string name="home_add">新增</string>
+    <string name="settings_description">設定圖示</string>
+
+    <!-- SettingsBottomSheet.kt -->
+    <string name="settings_title">設定</string>
+    <string name="settings_appearance">外觀</string>
+    <string name="settings_theme_system">跟隨系統</string>
+    <string name="settings_theme_light">淺色模式</string>
+    <string name="settings_theme_dark">深色模式</string>
+    <string name="settings_cloud_backup_body">將資料備份至雲端，或從備份還原</string>
+    <string name="settings_app_info">應用程式資訊</string>
+    <string name="settings_liquid_glass">Liquid Glass 效果</string>
+    <string name="settings_liquid_glass_body">關閉後按鈕與工作表將以不透明樣式顯示</string>
+    <string name="settings_onboarding_replay">重新觀看導覽介紹</string>
+    <string name="settings_contact">聯絡我們</string>
+    <string name="settings_contact_subject">[BandalArt 意見回饋]</string>
+    <string name="settings_contact_body">請填寫您的問題或建議。\n\n---\n應用程式版本：%1$s\n作業系統：%2$s</string>
+    <string name="settings_contact_fallback">無法開啟郵件應用程式，已為您複製聯絡信箱。</string>
+    <string name="settings_privacy_options">隱私權選項</string>
+    <string name="settings_version">版本</string>
+    <string name="settings_version_value">v%1$s</string>
+
+    <!-- CloudBackupScreen.kt -->
+    <string name="backup_title">雲端備份</string>
+    <string name="backup_description">可將目前裝置上的 BandalArt 資料保存至雲端。</string>
+    <string name="backup_status_none">尚未儲存任何備份</string>
+    <string name="backup_status_existing">%1$d 個 BandalArt · 備份於 %2$s</string>
+    <string name="backup_not_supported">此裝置無法使用雲端備份。</string>
+    <string name="backup_now">立即備份</string>
+    <string name="backup_create_confirm_title">要備份到雲端嗎？</string>
+    <string name="backup_create_confirm_body">請完整觀看廣告以進行雲端備份。</string>
+    <string name="backup_create_confirm">觀看廣告並備份</string>
+    <string name="backup_restore">從備份還原</string>
+    <string name="backup_start_fresh">重新開始</string>
+    <string name="backup_loading">處理中…</string>
+    <string name="backup_created">已完成備份。</string>
+    <string name="backup_restored">已從備份還原。</string>
+    <string name="backup_not_found">沒有可還原的備份。</string>
+    <string name="backup_error">無法處理備份，請稍後再試。</string>
+    <string name="backup_restore_confirm_title">要從備份還原嗎？</string>
+    <string name="backup_restore_confirm_body">目前的應用程式資料將會被備份資料取代。</string>
+    <string name="backup_restore_confirm">還原</string>
+    <string name="backup_back">返回</string>
+
+    <!--  BandalartListBottomSheet.kt -->
+    <string name="bandalart_list_empty_title">新 Bandalart %1$d</string>
+    <string name="bandalart_list_title">Bandalart 清單</string>
+    <string name="bandalart_list_add">新增 Bandalart</string>
+
+    <!-- FluentEmojiPicker.kt -->
+    <string name="emoji_picker_title">選擇圖示</string>
+    <string name="emoji_picker_close">關閉</string>
+    <string name="emoji_picker_search_placeholder">搜尋表情符號</string>
+    <string name="emoji_picker_empty">找不到相符的表情符號。</string>
+    <string name="emoji_picker_reset">顯示全部</string>
+    <string name="emoji_picker_category_all">全部</string>
+    <string name="emoji_picker_category_recent">最近使用</string>
+    <string name="emoji_picker_category_smileys">表情與情緒</string>
+    <string name="emoji_picker_category_people">人物</string>
+    <string name="emoji_picker_category_nature">動物與自然</string>
+    <string name="emoji_picker_category_food">食物</string>
+    <string name="emoji_picker_category_travel">旅遊與地點</string>
+    <string name="emoji_picker_category_activities">活動與運動</string>
+    <string name="emoji_picker_category_objects">物品</string>
+    <string name="emoji_picker_category_symbols">符號</string>
+    <string name="emoji_picker_category_flags">旗幟</string>
+
+    <!-- RoutineSettingsBottomSheet.kt -->
+    <string name="home_routine_settings_tooltip">將每日重複的目標設為例行作息</string>
+    <string name="routine_settings_title">例行設定</string>
+    <string name="routine_settings_daily_reset_title">每天重新開始</string>
+    <string name="routine_settings_daily_reset_description">換日後開啟應用程式時，所有完成勾選都會重設，目標與備忘錄會保留不變。</string>
+    <string name="routine_settings_reset_now">立即清除完成勾選</string>
+    <string name="routine_settings_reset_now_description">保留目標與備忘錄，僅清除完成勾選。</string>
+    <string name="routine_settings_reset_dialog_empty_title">要重設完成勾選嗎？</string>
+    <string name="routine_settings_reset_dialog_title">要重設「%1$s」的完成勾選嗎？</string>
+    <string name="routine_settings_reset_dialog_message">目標與備忘錄會保留不變，所有完成勾選將被清除。</string>
+    <string name="routine_settings_reset_confirm">重設</string>
+    <string name="routine_settings_reset_complete">已重設完成勾選。</string>
+    <string name="routine_settings_reset_no_changes">目前沒有可重設的完成勾選。</string>
+
+    <!--  BandalartBottomSheet.kt -->
+    <string name="bottomsheet_header_maincell_enter_title">輸入主要目標</string>
+    <string name="bottomsheet_header_maincell_edit_title">編輯主要目標</string>
+    <string name="bottomsheet_header_subcell_enter_title">輸入子目標</string>
+    <string name="bottomsheet_header_subcell_edit_title">編輯子目標</string>
+    <string name="bottomsheet_header_taskcell_enter_title">輸入項目</string>
+    <string name="bottomsheet_header_taskcell_edit_title">編輯項目</string>
+    <string name="bottomsheet_title">目標名稱（必填）</string>
+    <string name="bottomsheet_title_placeholder">請輸入15字以內</string>
+    <string name="bottomsheet_color">主題色彩</string>
+    <string name="bottomsheet_color_custom">自訂</string>
+    <string name="bottomsheet_color_hue">色相</string>
+    <string name="bottomsheet_color_lightness">亮度</string>
+    <string name="bottomsheet_duedate">截止日期（選填）</string>
+    <string name="bottomsheet_duedate_placeholder">請選擇截止日期</string>
+    <string name="bottomsheet_description">備忘錄（選填）</string>
+    <string name="bottomsheet_description_placeholder">請輸入備忘錄</string>
+    <string name="bottomsheet_is_completed">達成狀態</string>
+    <string name="bottomsheet_completed">已達成</string>
+    <string name="bottomsheet_in_completed">未達成</string>
+    <string name="bottomsheet_delete">刪除</string>
+    <string name="bottomsheet_reset">重設</string>
+    <string name="bottomsheet_done">完成</string>
+
+    <!-- BandalartDatePicker.kt -->
+    <string name="datepicker_year">%1$s年</string>
+    <string name="datepicker_month">%1$s月</string>
+    <string name="datepicker_day">%1$s日</string>
+
+    <!-- BandalartDeleteAlertDialog -->
+    <string name="delete_bandalart_dialog_empty_title">確定要刪除\n這個 Bandalart 嗎？</string>
+    <string name="delete_bandalart_dialog_title">確定要刪除\n「%1$s」Bandalart 嗎？</string>
+    <string name="delete_bandalart_dialog_message">刪除後的 Bandalart 無法復原。</string>
+
+    <string name="delete_bandalart_maincelll_dialog_empty_title">確定要刪除\n主要目標嗎？</string>
+    <string name="delete_bandalart_maincell_dialog_title">確定要刪除主要目標\n「%1$s」嗎？</string>
+    <string name="delete_bandalart_maincell_dialog_message">所有子目標與項目將會一併刪除</string>
+
+    <string name="delete_bandalart_subcell_dialog_empty_title">確定要刪除\n子目標嗎？</string>
+    <string name="delete_bandalart_subcell_dialog_title">確定要刪除子目標\n「%1$s」嗎？</string>
+    <string name="delete_bandalart_subcell_dialog_message">底下所屬的所有項目將會一併刪除</string>
+
+    <string name="delete_bandalart_taskcell_dialog_empty_title">確定要刪除\n這個項目嗎？</string>
+    <string name="delete_bandalart_taskcell_dialog_title">確定要刪除項目\n「%1$s」嗎？</string>
+    <string name="delete_bandalart_taskcell_dialog_message">""</string>
+
+    <!-- NetworkErrorAlertDialog -->
+    <string name="network_error_dialog_title">因網路問題無法\n載入計畫表</string>
+
+    <!-- ServerErrorAlertDialog -->
+    <string name="server_error_dialog_title">因伺服器問題無法\n載入計畫表</string>
+
+    <!-- HomeScreenViewModel.kt, BandalartBottomSheetViewModel.kt -->
+    <string name="data_validation">請求成功，但資料驗證失敗</string>
+    <string name="create_bandalart">已建立新的 Bandalart。</string>
+    <string name="rewarded_create_dialog_title">要再新增一個 Bandalart 嗎？</string>
+    <string name="rewarded_create_dialog_message">完整觀看一次廣告，即可永久增加 1 個 Bandalart 名額。</string>
+    <string name="rewarded_create_dialog_confirm">觀看廣告並新增</string>
+    <string name="rewarded_ad_unavailable">無法載入廣告，將直接為您繼續。</string>
+    <string name="rewarded_slot_error">無法確認 Bandalart 名額，請再試一次。</string>
+    <string name="save_bandalart_image">Bandalart 已儲存至相簿。</string>
+    <string name="delete_bandalart">已刪除 Bandalart。</string>
+
+    <!-- image descrption -->
+    <string name="empty_emoji_description">空白表情符號圖示</string>
+    <string name="edit_description">編輯圖示</string>
+    <string name="arrow_forward_description">前進圖示</string>
+    <string name="option_description">選項圖示</string>
+    <string name="check_description">勾選圖示</string>
+    <string name="share_description">分享圖示</string>
+    <string name="add_description">新增圖示</string>
+    <string name="complete_description">完成圖示</string>
+    <string name="hamburger_description">選單圖示</string>
+    <string name="clear_description">清除圖示</string>
+    <string name="delete_description">刪除圖示</string>
+    <string name="app_icon_description">應用程式圖示</string>
+    <string name="gallery_icon">相簿圖示</string>
+
+    <!-- deadline reminder -->
+    <string name="settings_deadline_reminder_section">通知</string>
+    <string name="settings_deadline_reminder">截止日提醒</string>
+    <string name="settings_deadline_reminder_body">在截止日當天所設定的時間起提醒你。</string>
+    <string name="settings_deadline_reminder_time">提醒時間</string>
+    <string name="settings_deadline_reminder_time_dialog_title">選擇提醒時間</string>
+    <string name="settings_deadline_reminder_blocked">系統通知已關閉，點擊前往設定。</string>
+    <string name="settings_deadline_reminder_overflow">尚有 %1$d 筆較遠日期的提醒未排程。</string>
+    <string name="settings_deadline_reminder_degraded">部分提醒未能排程，重新開啟應用程式時將再試一次。</string>
+    <string name="settings_deadline_reminder_dialog_title">要開啟截止日提醒嗎？</string>
+    <string name="settings_deadline_reminder_dialog_body">目標名稱可能會顯示於鎖定畫面，並依裝置狀態在截止日當天所設時間（預設上午 9 點）起傳送通知。</string>
+    <string name="settings_deadline_reminder_confirm">開啟提醒</string>
+    <string name="settings_deadline_reminder_test_sent">已傳送測試通知。</string>
+    <string name="settings_deadline_reminder_test_failed">無法傳送測試通知，請檢查系統通知設定。</string>
+    <string name="settings_deadline_reminder_test">傳送測試通知</string>
+    <string name="settings_weekly_review_reminder">每週回顧提醒</string>
+    <string name="settings_weekly_review_reminder_body">每週日晚上 8 點回顧本週進度</string>
+    <string name="settings_weekly_review_reminder_dialog_title">要開啟每週回顧提醒嗎？</string>
+    <string name="settings_weekly_review_open">查看本週回顧</string>
+    <string name="weekly_review_title">本週回顧</string>
+    <string name="weekly_review_period">%1$d月%2$d日 ~ %3$d月%4$d日</string>
+    <string name="weekly_review_total">完成 %1$d 格 · 實踐 %2$d 天</string>
+    <string name="weekly_review_bandalart_progress">本週完成 %1$d 項 · 達成率 %2$d%</string>
+    <string name="weekly_review_empty">本週還沒有完成的項目，今天就先開始一個吧？</string>
+    <string name="weekly_review_heatmap_title">最近 %1$d 週達成記錄</string>
+    <string name="weekly_review_heatmap_summary">實踐 %1$d 天 · 共完成 %2$d 項</string>
+    <string name="weekly_review_heatmap_less">少</string>
+    <string name="weekly_review_heatmap_more">多</string>
+
+    <!-- template catalog -->
+    <string name="bandalart_create_title">建立 Bandalart</string>
+    <string name="bandalart_create_direct_title">從零開始</string>
+    <string name="bandalart_create_direct_summary">從空白的 Bandalart 自由填寫</string>
+    <string name="bandalart_create_template_section">使用範本快速開始</string>
+    <string name="bandalart_create_template_request">許願新範本</string>
+    <string name="back_description">返回</string>
+
+    <!-- in-app update -->
+    <string name="update_ready_to_install">應用程式更新已準備就緒，可以安裝。</string>
+    <string name="update_action_restart">重新啟動</string>
+    <string name="update_installing">正在安裝應用程式更新。</string>
+    <string name="update_install_failed">無法開始安裝應用程式更新。</string>
+
+</resources>

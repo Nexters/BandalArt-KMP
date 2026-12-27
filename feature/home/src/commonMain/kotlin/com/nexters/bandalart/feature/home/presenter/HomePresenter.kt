@@ -610,8 +610,16 @@ class HomePresenter(
             val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.Cell ?: return
             val maxLength =
                 when (language) {
-                    Language.KOREAN, Language.JAPANESE -> 15
-                    Language.ENGLISH -> 24
+                    Language.KOREAN,
+                    Language.JAPANESE,
+                    Language.CHINESE_TRADITIONAL,
+                    Language.CHINESE_SIMPLIFIED,
+                    -> 15
+                    Language.ENGLISH,
+                    Language.SPANISH,
+                    Language.GERMAN,
+                    Language.FRENCH,
+                    -> 24
                 }
             val validatedTitle =
                 title.takeIf { it.length <= maxLength } ?: currentSheet.cellData.title.orEmpty()

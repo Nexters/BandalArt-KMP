@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BandalArt</string>
+    <string name="app_name_dev">BandalArt.dev</string>
+    <string name="bandalart_widget_name">Objectif BandalArt</string>
+    <string name="bandalart_widget_description">Consultez votre objectif BandalArt et vos tâches sur l\'écran d\'accueil.</string>
+    <string name="bandalart_widget_loading">Chargement de BandalArt…</string>
+    <string name="bandalart_widget_preview_title">Mon objectif principal</string>
+    <string name="bandalart_widget_preview_ratio" formatted="false">42%</string>
+    <string name="bandalart_widget_unconfigured">Choisissez un BandalArt à afficher</string>
+    <string name="bandalart_widget_deleted">Objectif introuvable\nTouchez pour configurer à nouveau</string>
+    <string name="bandalart_widget_completion_ratio">Progression %1$d%%</string>
+    <string name="bandalart_widget_remaining_tasks">%1$d tâches restantes</string>
+    <string name="bandalart_widget_streak">🔥 Série de %1$d jours</string>
+    <string name="bandalart_widget_no_subgoal">Aucun sous-objectif sélectionné</string>
+    <string name="bandalart_widget_no_tasks">Aucune tâche pour le moment</string>
+    <string name="bandalart_widget_unnamed_goal">Objectif sans titre</string>
+    <string name="bandalart_widget_config_title">Réglages du widget</string>
+    <string name="bandalart_widget_config_section_title">BandalArt</string>
+    <string name="bandalart_widget_config_choose_goal">Choisissez un objectif à afficher dans le widget.</string>
+    <string name="bandalart_widget_config_create_first">Créez d\'abord un BandalArt dans l\'application.</string>
+    <string name="bandalart_widget_config_subgoal">Sous-objectif</string>
+    <string name="bandalart_widget_config_subgoal_description">Affiché dans les widgets moyen et grand.</string>
+    <string name="bandalart_widget_config_none">Aucun</string>
+    <string name="bandalart_widget_config_unnamed_subgoal">Sous-objectif sans titre</string>
+    <string name="bandalart_widget_config_saving">Enregistrement…</string>
+    <string name="bandalart_widget_config_save">Afficher dans le widget</string>
+    <string name="exit_dialog_title">Quitter l\'application ?</string>
+    <string name="exit_dialog_confirm">Quitter</string>
+    <string name="exit_dialog_cancel">Annuler</string>
+    <string name="exit_dialog_ad_label">Annonce</string>
+</resources>

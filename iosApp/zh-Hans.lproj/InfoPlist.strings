@@ -1,0 +1,7 @@
+/*
+  InfoPlist.strings
+  iosApp
+*/
+"CFBundleDisplayName" = "Bandalart";
+"NSUserTrackingUsageDescription" = "这可让 Bandalart 展示更符合你兴趣的广告并衡量广告效果。即使不允许，所有功能仍可正常使用。";
+"NSPhotoLibraryAddUsageDescription" = "需要访问相册权限，以便将 Bandalart 图片保存到相册。";

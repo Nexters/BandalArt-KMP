@@ -110,11 +110,14 @@ internal fun DeadlineReminderTimePickerDialog(
 internal fun LocalTime.toReminderTimeText(language: Language): String {
     val isAm = hour < 12
     val displayHour = (hour % 12).let { if (it == 0) 12 else it }
+    val hour24Text = hour.toString().padStart(2, '0')
     val minuteText = minute.toString().padStart(2, '0')
     return when (language) {
         Language.KOREAN -> "${if (isAm) "오전" else "오후"} $displayHour:$minuteText"
         Language.ENGLISH -> "$displayHour:$minuteText ${if (isAm) "AM" else "PM"}"
         Language.JAPANESE -> "${if (isAm) "午前" else "午後"}$displayHour:$minuteText"
+        Language.CHINESE_TRADITIONAL, Language.CHINESE_SIMPLIFIED -> "${if (isAm) "上午" else "下午"} $displayHour:$minuteText"
+        Language.SPANISH, Language.GERMAN, Language.FRENCH -> "$hour24Text:$minuteText"
     }
 }
 

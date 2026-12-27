@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deadline_reminder_channel_name">Recordatorios de fecha límite</string>
+    <string name="deadline_reminder_channel_description">Te avisa sobre las metas que vencen hoy</string>
+    <string name="deadline_reminder_title">Tienes metas que vencen hoy</string>
+    <string name="deadline_reminder_single_body">Es hora de completar %1$s.</string>
+    <string name="deadline_reminder_multiple_body">%1$d metas vencen hoy.</string>
+    <string name="deadline_reminder_test_title">Prueba de recordatorio</string>
+    <string name="deadline_reminder_test_body">Si ves esta notificación, los avisos están bien configurados.</string>
+    <string name="weekly_review_reminder_channel_name">Resumen semanal</string>
+    <string name="weekly_review_reminder_channel_description">Resumen de tu progreso cada domingo por la noche</string>
+    <string name="weekly_review_reminder_title">Resumen semanal</string>
+    <string name="weekly_review_reminder_body">Repasa tu progreso de esta semana y prepárate para la próxima.</string>
+</resources>

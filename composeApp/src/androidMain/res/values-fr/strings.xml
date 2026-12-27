@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deadline_reminder_channel_name">Rappels d\'échéance</string>
+    <string name="deadline_reminder_channel_description">Vous avertit des objectifs à échéance aujourd\'hui</string>
+    <string name="deadline_reminder_title">Objectifs à échéance aujourd\'hui</string>
+    <string name="deadline_reminder_single_body">Il est temps de terminer %1$s.</string>
+    <string name="deadline_reminder_multiple_body">%1$d objectifs arrivent à échéance aujourd\'hui.</string>
+    <string name="deadline_reminder_test_title">Test de rappel d\'échéance</string>
+    <string name="deadline_reminder_test_body">Si vous voyez ceci, les notifications sont bien configurées.</string>
+    <string name="weekly_review_reminder_channel_name">Bilan hebdomadaire</string>
+    <string name="weekly_review_reminder_channel_description">Récapitulatif de votre progression chaque dimanche soir</string>
+    <string name="weekly_review_reminder_title">Bilan hebdomadaire</string>
+    <string name="weekly_review_reminder_body">Faites le point sur votre semaine et préparez la suivante.</string>
+</resources>

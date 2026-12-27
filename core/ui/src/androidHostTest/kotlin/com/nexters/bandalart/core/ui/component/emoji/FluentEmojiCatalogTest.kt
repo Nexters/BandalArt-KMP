@@ -118,6 +118,11 @@ class FluentEmojiCatalogTest {
         assertEquals("목표", target.displayName(Language.KOREAN))
         assertEquals("bullseye", target.displayName(Language.ENGLISH))
         assertEquals("的", target.displayName(Language.JAPANESE))
+        assertEquals("bullseye", target.displayName(Language.CHINESE_TRADITIONAL))
+        assertEquals("bullseye", target.displayName(Language.CHINESE_SIMPLIFIED))
+        assertEquals("bullseye", target.displayName(Language.SPANISH))
+        assertEquals("bullseye", target.displayName(Language.GERMAN))
+        assertEquals("bullseye", target.displayName(Language.FRENCH))
 
         val uncategorizedAlias = catalogItems.first { it.koreanAliases.isEmpty() }
         assertEquals(uncategorizedAlias.koreanName, uncategorizedAlias.displayName(Language.KOREAN))

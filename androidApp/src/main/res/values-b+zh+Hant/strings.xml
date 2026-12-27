@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BandalArt</string>
+    <string name="app_name_dev">BandalArt.dev</string>
+    <string name="bandalart_widget_name">BandalArt 目標</string>
+    <string name="bandalart_widget_description">在主畫面查看所選的 BandalArt 目標與待辦事項。</string>
+    <string name="bandalart_widget_loading">正在載入 BandalArt…</string>
+    <string name="bandalart_widget_preview_title">我的主要目標</string>
+    <string name="bandalart_widget_preview_ratio" formatted="false">42%</string>
+    <string name="bandalart_widget_unconfigured">請選擇要顯示的 BandalArt</string>
+    <string name="bandalart_widget_deleted">找不到所選的目標\n點擊重新設定</string>
+    <string name="bandalart_widget_completion_ratio">達成率 %1$d%%</string>
+    <string name="bandalart_widget_remaining_tasks">剩餘 %1$d 項待辦</string>
+    <string name="bandalart_widget_streak">🔥 連續 %1$d 天</string>
+    <string name="bandalart_widget_no_subgoal">尚未選擇子目標</string>
+    <string name="bandalart_widget_no_tasks">尚無待辦事項</string>
+    <string name="bandalart_widget_unnamed_goal">未命名的目標</string>
+    <string name="bandalart_widget_config_title">小工具設定</string>
+    <string name="bandalart_widget_config_section_title">BandalArt</string>
+    <string name="bandalart_widget_config_choose_goal">請選擇要在小工具顯示的目標。</string>
+    <string name="bandalart_widget_config_create_first">請先在應用程式中建立 BandalArt。</string>
+    <string name="bandalart_widget_config_subgoal">子目標</string>
+    <string name="bandalart_widget_config_subgoal_description">將顯示於中型與大型小工具。</string>
+    <string name="bandalart_widget_config_none">不選擇</string>
+    <string name="bandalart_widget_config_unnamed_subgoal">未命名的子目標</string>
+    <string name="bandalart_widget_config_saving">儲存中…</string>
+    <string name="bandalart_widget_config_save">顯示於小工具</string>
+    <string name="exit_dialog_title">要結束應用程式嗎？</string>
+    <string name="exit_dialog_confirm">結束</string>
+    <string name="exit_dialog_cancel">取消</string>
+    <string name="exit_dialog_ad_label">廣告</string>
+</resources>

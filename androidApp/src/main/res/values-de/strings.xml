@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BandalArt</string>
+    <string name="app_name_dev">BandalArt.dev</string>
+    <string name="bandalart_widget_name">BandalArt-Ziel</string>
+    <string name="bandalart_widget_description">Sieh dein ausgewähltes BandalArt-Ziel und Aufgaben direkt auf dem Startbildschirm.</string>
+    <string name="bandalart_widget_loading">BandalArt wird geladen…</string>
+    <string name="bandalart_widget_preview_title">Mein Hauptziel</string>
+    <string name="bandalart_widget_preview_ratio" formatted="false">42%</string>
+    <string name="bandalart_widget_unconfigured">Wähle ein BandalArt zur Anzeige</string>
+    <string name="bandalart_widget_deleted">Ausgewähltes Ziel nicht verfügbar\nTippe zum erneuten Einrichten</string>
+    <string name="bandalart_widget_completion_ratio">Fortschritt %1$d%%</string>
+    <string name="bandalart_widget_remaining_tasks">Noch %1$d Aufgaben</string>
+    <string name="bandalart_widget_streak">🔥 %1$d Tage in Folge</string>
+    <string name="bandalart_widget_no_subgoal">Kein Teilziel ausgewählt</string>
+    <string name="bandalart_widget_no_tasks">Noch keine Aufgaben</string>
+    <string name="bandalart_widget_unnamed_goal">Unbenanntes Ziel</string>
+    <string name="bandalart_widget_config_title">Widget-Einstellungen</string>
+    <string name="bandalart_widget_config_section_title">BandalArt</string>
+    <string name="bandalart_widget_config_choose_goal">Wähle ein Ziel für das Widget.</string>
+    <string name="bandalart_widget_config_create_first">Erstelle zuerst ein BandalArt in der App.</string>
+    <string name="bandalart_widget_config_subgoal">Teilziel</string>
+    <string name="bandalart_widget_config_subgoal_description">Wird in mittleren und großen Widgets angezeigt.</string>
+    <string name="bandalart_widget_config_none">Keines</string>
+    <string name="bandalart_widget_config_unnamed_subgoal">Unbenanntes Teilziel</string>
+    <string name="bandalart_widget_config_saving">Wird gespeichert…</string>
+    <string name="bandalart_widget_config_save">Im Widget anzeigen</string>
+    <string name="exit_dialog_title">App beenden?</string>
+    <string name="exit_dialog_confirm">Beenden</string>
+    <string name="exit_dialog_cancel">Abbrechen</string>
+    <string name="exit_dialog_ad_label">Anzeige</string>
+</resources>

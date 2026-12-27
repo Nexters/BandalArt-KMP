@@ -1,0 +1,7 @@
+"deadline_reminder_title" = "Tienes metas que vencen hoy";
+"deadline_reminder_single_body" = "Es hora de completar %@.";
+"deadline_reminder_multiple_body" = "%ld metas vencen hoy.";
+"deadline_reminder_test_title" = "Prueba de recordatorio";
+"deadline_reminder_test_body" = "Si ves esta notificación, los avisos están bien configurados.";
+"weekly_review_reminder_title" = "Resumen semanal";
+"weekly_review_reminder_body" = "Repasa tu progreso de esta semana y prepárate para la próxima.";

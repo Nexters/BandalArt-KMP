@@ -1,0 +1,7 @@
+"deadline_reminder_title" = "Heute sind Ziele fällig";
+"deadline_reminder_single_body" = "Zeit, %@ abzuschließen.";
+"deadline_reminder_multiple_body" = "%ld Ziele sind heute fällig.";
+"deadline_reminder_test_title" = "Test der Fälligkeits-Erinnerung";
+"deadline_reminder_test_body" = "Wenn du das siehst, sind Benachrichtigungen richtig eingerichtet.";
+"weekly_review_reminder_title" = "Wochenrückblick";
+"weekly_review_reminder_body" = "Schau auf deinen Fortschritt dieser Woche zurück und plane die nächste.";
