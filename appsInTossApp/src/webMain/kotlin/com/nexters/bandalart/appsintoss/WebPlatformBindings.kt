@@ -16,6 +16,8 @@
 
 package com.nexters.bandalart.appsintoss
 
+import bandalart.core.designsystem.generated.resources.Res
+import bandalart.core.designsystem.generated.resources.save_bandalart_image_failed
 import com.nexters.bandalart.core.common.AppVersionProvider
 import com.nexters.bandalart.core.common.ImageHandlerProvider
 import com.nexters.bandalart.core.common.NoOpAdPrivacyOptionsHost
@@ -33,6 +35,7 @@ import com.nexters.bandalart.core.domain.notification.NoOpDeadlineReminderSchedu
 import com.nexters.bandalart.core.domain.notification.NoOpWeeklyReviewReminderScheduler
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewNotificationAuthorization
 import com.nexters.bandalart.core.domain.widget.UnsupportedHomeWidgetSupport
+import com.nexters.bandalart.core.ui.showPlatformToast
 import com.nexters.bandalart.di.metro.PlatformBindings
 import io.github.aakira.napier.Napier
 import io.github.l2hyunwoo.ait.AppsInTossClient
@@ -40,6 +43,7 @@ import io.github.l2hyunwoo.ait.RuntimeHost
 import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.w3c.dom.HTMLAnchorElement
 
 private const val WEB_APP_VERSION = "2.10.0"
@@ -99,7 +103,10 @@ internal class WebPlatformBindings(
                     fileName = fileName,
                     mimeType = "image/png",
                 )
-            }.onFailure { Napier.w("이미지 저장 실패", it) }
+            }.onFailure {
+                Napier.w("이미지 저장 실패", it)
+                showPlatformToast(getString(Res.string.save_bandalart_image_failed))
+            }
         }
     }
 }

@@ -223,6 +223,7 @@
     <string name="rewarded_ad_unavailable">Publicité indisponible ; nous continuons sans elle.</string>
     <string name="rewarded_slot_error">Impossible de mettre à jour vos emplacements. Veuillez réessayer.</string>
     <string name="save_bandalart_image">Le Bandalart a été enregistré dans la galerie.</string>
+    <string name="save_bandalart_image_failed">Impossible d’enregistrer l’image. Réessayez.</string>
     <string name="delete_bandalart">Bandalart supprimé.</string>
 
     <!-- image descrption -->

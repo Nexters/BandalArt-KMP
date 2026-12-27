@@ -223,6 +223,7 @@
     <string name="rewarded_ad_unavailable">광고를 불러오지 못해 광고 없이 계속할게요.</string>
     <string name="rewarded_slot_error">반다라트 슬롯을 확인하지 못했어요. 다시 시도해 주세요.</string>
     <string name="save_bandalart_image">반다라트가 갤러리에 저장되었어요.</string>
+    <string name="save_bandalart_image_failed">이미지를 저장하지 못했어요. 다시 시도해 주세요.</string>
     <string name="delete_bandalart">반다라트가 삭제되었어요.</string>
 
     <!-- image descrption -->

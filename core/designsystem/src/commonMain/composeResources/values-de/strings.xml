@@ -223,6 +223,7 @@
     <string name="rewarded_ad_unavailable">Werbung konnte nicht geladen werden – es geht ohne weiter.</string>
     <string name="rewarded_slot_error">Bandalart-Plätze konnten nicht aktualisiert werden. Bitte versuche es erneut.</string>
     <string name="save_bandalart_image">Bandalart wurde in der Galerie gespeichert.</string>
+    <string name="save_bandalart_image_failed">Das Bild konnte nicht gespeichert werden. Bitte versuche es erneut.</string>
     <string name="delete_bandalart">Bandalart gelöscht.</string>
 
     <!-- image descrption -->

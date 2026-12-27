@@ -223,6 +223,7 @@
     <string name="rewarded_ad_unavailable">無法載入廣告，將直接為您繼續。</string>
     <string name="rewarded_slot_error">無法確認 Bandalart 名額，請再試一次。</string>
     <string name="save_bandalart_image">Bandalart 已儲存至相簿。</string>
+    <string name="save_bandalart_image_failed">圖片儲存失敗，請再試一次。</string>
     <string name="delete_bandalart">已刪除 Bandalart。</string>
 
     <!-- image descrption -->

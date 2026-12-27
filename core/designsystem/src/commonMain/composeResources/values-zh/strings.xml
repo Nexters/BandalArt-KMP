@@ -223,6 +223,7 @@
     <string name="rewarded_ad_unavailable">广告加载失败，将直接为您继续。</string>
     <string name="rewarded_slot_error">无法确认 Bandalart 栏位，请重试。</string>
     <string name="save_bandalart_image">Bandalart 已保存到相册。</string>
+    <string name="save_bandalart_image_failed">图片保存失败，请重试。</string>
     <string name="delete_bandalart">已删除 Bandalart。</string>
 
     <!-- image descrption -->

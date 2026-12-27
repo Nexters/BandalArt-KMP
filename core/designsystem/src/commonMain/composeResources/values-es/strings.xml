@@ -223,6 +223,7 @@
     <string name="rewarded_ad_unavailable">No se pudo cargar el anuncio, así que continuaremos sin él.</string>
     <string name="rewarded_slot_error">No se pudieron actualizar tus espacios de Bandalart. Inténtalo de nuevo.</string>
     <string name="save_bandalart_image">El Bandalart se guardó en la galería.</string>
+    <string name="save_bandalart_image_failed">No se pudo guardar la imagen. Inténtalo de nuevo.</string>
     <string name="delete_bandalart">Bandalart eliminado.</string>
 
     <!-- image descrption -->
