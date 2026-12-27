@@ -40,10 +40,11 @@ internal fun FeasibilityScreen(
 
     MaterialTheme {
         Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(16.dp),
+            modifier =
+                modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(text = "반다라트 실행 확인 ($host)", fontFamily = fontFamily, fontSize = 20.sp)
@@ -60,17 +61,19 @@ internal fun FeasibilityScreen(
                         repeat(GRID_SIZE) { column ->
                             val isCenter = row == GRID_SIZE / 2 && column == GRID_SIZE / 2
                             Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .aspectRatio(1f)
-                                    .background(
-                                        color = if (isCenter) {
-                                            MaterialTheme.colorScheme.primaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceVariant
-                                        },
-                                        shape = RoundedCornerShape(4.dp),
-                                    ),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .aspectRatio(1f)
+                                        .background(
+                                            color =
+                                                if (isCenter) {
+                                                    MaterialTheme.colorScheme.primaryContainer
+                                                } else {
+                                                    MaterialTheme.colorScheme.surfaceVariant
+                                                },
+                                            shape = RoundedCornerShape(4.dp),
+                                        ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(

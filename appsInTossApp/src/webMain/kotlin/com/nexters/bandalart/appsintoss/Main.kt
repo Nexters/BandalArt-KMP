@@ -37,11 +37,12 @@ fun main() {
         FeasibilityScreen(
             host = client.host.name,
             // 토스 내비게이션 바가 WebView 위쪽에 있어 상단 여백은 더하지 않는다.
-            modifier = Modifier.padding(
-                start = insets.left.dp,
-                end = insets.right.dp,
-                bottom = insets.bottom.dp,
-            ),
+            modifier =
+                Modifier.padding(
+                    start = insets.left.dp,
+                    end = insets.right.dp,
+                    bottom = insets.bottom.dp,
+                ),
         )
     }
 }
