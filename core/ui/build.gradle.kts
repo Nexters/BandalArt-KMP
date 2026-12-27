@@ -3,6 +3,7 @@ plugins {
     id("bandalart.kmp")
     id("bandalart.kmp.android")
     id("bandalart.kmp.ios")
+    id("bandalart.kmp.web")
     id("bandalart.kmp.compose")
     id("bandalart.kotlin.serialization")
 }

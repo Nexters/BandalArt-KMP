@@ -16,6 +16,7 @@ gradlePlugin {
         "kmp.compose" to "KmpComposePlugin",
         "kmp.android" to "KmpAndroidPlugin",
         "kmp.ios" to "KmpIosPlugin",
+        "kmp.web" to "KmpWebPlugin",
         "kmp.firebase" to "KmpFirebasePlugin",
         "kmp.feature" to "KmpFeaturePlugin",
         "kotlin.serialization" to "KotlinSerializationPlugin",
