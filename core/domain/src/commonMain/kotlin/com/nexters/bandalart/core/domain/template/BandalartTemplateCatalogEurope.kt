@@ -73,7 +73,7 @@ internal val spanishTemplates: List<BandalartTemplate> =
                 listOf(
                     subGoal("Objetivos", "Confirmar examen", "Dividir temario", "Fijar metas semanales"),
                     subGoal("Conceptos", "Leer el temario", "Resumir ideas clave", "Marcar dudas"),
-                    subGoal("Repaso", "Cuaderno de errores", "Repaso semanal", "Revisar memoria"),
+                    subGoal("Repaso", "Cuaderno de errores", "Repaso semanal", "Repasar lo memorizado"),
                     subGoal("Práctica", "Hacer exámenes previos", "Practicar con tiempo", "Reforzar puntos débiles"),
                 ),
         ),
@@ -166,7 +166,7 @@ internal val germanTemplates: List<BandalartTemplate> =
             profileEmoji = "🎯",
             subGoals =
                 listOf(
-                    subGoal("Gesundheit", "Gesundheits-Check", "Zahnarztbesuch", "Schlechte Gewohnheit ab"),
+                    subGoal("Gesundheit", "Gesundheits-Check", "Zahnarztbesuch", "Laster ablegen"),
                     subGoal(
                         "Neues wagen",
                         "Wunschliste schreiben",
@@ -307,7 +307,7 @@ internal val frenchTemplates: List<BandalartTemplate> =
             profileEmoji = "🎯",
             subGoals =
                 listOf(
-                    subGoal("Santé", "Bilan de santé", "Visite dentiste", "Laisser une habitude"),
+                    subGoal("Santé", "Bilan de santé", "Visite dentiste", "Rompre un mauvais pli"),
                     subGoal("Défis", "Liste d'envies", "Réaliser un rêve", "Nouveau loisir", "Essayer du nouveau", "Voyager en solo"),
                     subGoal("Proches", "Appeler la famille", "Voir des amis", "Dire merci souvent", "Écrire une lettre"),
                     subGoal("Journal", "Mot de l'année", "Photo chaque mois", "Bilan de fin d'année", "Lettre à moi futur"),
