@@ -40,6 +40,8 @@ kotlin {
             implementation(libs.uri.kmp)
             implementation(libs.napier)
             implementation(libs.cmptoast)
+            implementation(libs.jindong.core)
+            implementation(libs.jindong.compose)
         }
 
         androidHostTest.dependencies {

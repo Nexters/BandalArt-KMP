@@ -17,6 +17,18 @@
 package com.nexters.bandalart.feature.home.ui
 
 import com.kyant.backdrop.Backdrop
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOutBack
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -43,6 +55,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -52,6 +65,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -85,6 +99,7 @@ import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.Gray900
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.core.ui.component.emoji.BandalartEmoji
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.CellType
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartCellData
@@ -113,11 +128,45 @@ fun HomeHeader(
     completionStreak: Int = 0,
     dropDownMenuBackdrop: Backdrop? = null,
 ) {
+    val reduceMotion = isReduceMotionEnabled()
     val completionRatioMotion =
         rememberCompletionRatioMotion(
             bandalartId = bandalartData.id,
             completionRatio = bandalartData.completionRatio,
         )
+    val streakHistory = remember { HeaderMotionHistory<Pair<Long, Int>?>(null) }
+    val animateStreak =
+        shouldAnimateStreakIncrease(
+            previous = streakHistory.value,
+            bandalartId = bandalartData.id,
+            streak = completionStreak,
+            enabled = !reduceMotion,
+        )
+    SideEffect { streakHistory.value = bandalartData.id to completionStreak }
+
+    val completedHistory = remember { HeaderMotionHistory<Pair<Long, Boolean>?>(null) }
+    val badgeProgress =
+        remember(bandalartData.id, bandalartData.isCompleted) {
+            Animatable(
+                if (shouldPlayCompleteBadgePop(
+                        previous = completedHistory.value,
+                        bandalartId = bandalartData.id,
+                        isCompleted = bandalartData.isCompleted,
+                        enabled = !reduceMotion,
+                    )
+                ) {
+                    0f
+                } else {
+                    1f
+                },
+            )
+        }
+    SideEffect { completedHistory.value = bandalartData.id to bandalartData.isCompleted }
+    LaunchedEffect(badgeProgress) {
+        if (badgeProgress.value < 1f) {
+            badgeProgress.animateTo(1f, tween(BADGE_POP_MILLIS, easing = EaseOutBack))
+        }
+    }
     Column(modifier.padding(horizontal = 16.dp)) {
         if (compact) {
             // 휴대폰 가로처럼 높이가 낮은 화면에서는 이모지와 제목을 한 줄에 둔다.
@@ -197,20 +246,46 @@ fun HomeHeader(
                         }
                         if (completionStreak > 0) {
                             add {
-                                Text(
-                                    text = stringResource(Res.string.home_completion_streak, completionStreak),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.W500,
+                                val streakDescription =
+                                    stringResource(Res.string.home_completion_streak, completionStreak)
+                                AnimatedContent(
+                                    targetState = completionStreak,
+                                    transitionSpec = {
+                                        if (animateStreak) {
+                                            (
+                                                slideInVertically(
+                                                    tween(STREAK_ROLL_MILLIS, easing = LinearOutSlowInEasing),
+                                                ) { it / 2 } + fadeIn(tween(STREAK_FADE_IN_MILLIS))
+                                            ) togetherWith
+                                                (
+                                                    slideOutVertically(
+                                                        tween(STREAK_ROLL_MILLIS, easing = LinearOutSlowInEasing),
+                                                    ) { -it / 2 } + fadeOut(tween(STREAK_FADE_OUT_MILLIS))
+                                                )
+                                        } else {
+                                            EnterTransition.None togetherWith ExitTransition.None
+                                        }
+                                    },
                                     modifier =
                                         Modifier
                                             .clickable(
                                                 onClickLabel = stringResource(Res.string.settings_weekly_review_open),
                                                 role = Role.Button,
                                                 onClick = { onHomeUiAction(HomeScreen.Event.OpenWeeklyReview) },
-                                            ).padding(vertical = 4.dp),
-                                    letterSpacing = (-0.24).sp,
-                                )
+                                            ).clearAndSetSemantics {
+                                                text = AnnotatedString(streakDescription)
+                                            },
+                                    label = "completionStreakRoll",
+                                ) { shownStreak ->
+                                    Text(
+                                        text = stringResource(Res.string.home_completion_streak, shownStreak),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.W500,
+                                        modifier = Modifier.padding(vertical = 4.dp),
+                                        letterSpacing = (-0.24).sp,
+                                    )
+                                }
                             }
                         }
                     },
@@ -218,7 +293,13 @@ fun HomeHeader(
             if (bandalartData.isCompleted) {
                 Box(
                     modifier
-                        .clip(RoundedCornerShape(24.dp))
+                        .graphicsLayer {
+                            val progress = if (reduceMotion) 1f else badgeProgress.value
+                            val badgeScale = BADGE_START_SCALE + (1f - BADGE_START_SCALE) * progress
+                            scaleX = badgeScale
+                            scaleY = badgeScale
+                            alpha = progress.coerceIn(0f, 1f)
+                        }.clip(RoundedCornerShape(24.dp))
                         .background(color = bandalartData.mainColor.toColor()),
                 ) {
                     Row(
@@ -325,6 +406,31 @@ private fun HomeProfileEmoji(
     onHomeUiAction: (HomeScreen.Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val reduceMotion = isReduceMotionEnabled()
+    val emojiHistory = remember { HeaderMotionHistory<Pair<Long, String?>?>(null) }
+    val emojiProgress =
+        remember(bandalartData.id, bandalartData.profileEmoji) {
+            Animatable(
+                if (shouldPlayEmojiPop(
+                        previous = emojiHistory.value,
+                        bandalartId = bandalartData.id,
+                        emoji = bandalartData.profileEmoji,
+                        enabled = !reduceMotion,
+                    )
+                ) {
+                    0f
+                } else {
+                    1f
+                },
+            )
+        }
+    SideEffect { emojiHistory.value = bandalartData.id to bandalartData.profileEmoji }
+    LaunchedEffect(emojiProgress) {
+        if (emojiProgress.value < 1f) {
+            emojiProgress.animateTo(1f, tween(EMOJI_POP_MILLIS, easing = EaseOutBack))
+        }
+    }
+
     Box(modifier = modifier) {
         Card(
             shape = RoundedCornerShape(16.dp),
@@ -348,11 +454,22 @@ private fun HomeProfileEmoji(
                         tint = Color.Unspecified,
                     )
                 } else {
-                    BandalartEmoji(
-                        unicode = bandalartData.profileEmoji.orEmpty(),
-                        contentDescription = stringResource(Res.string.edit_description),
-                        size = 36.dp,
-                    )
+                    Box(
+                        modifier =
+                            Modifier.graphicsLayer {
+                                val progress = if (reduceMotion) 1f else emojiProgress.value
+                                val emojiScale = EMOJI_START_SCALE + (1f - EMOJI_START_SCALE) * progress
+                                scaleX = emojiScale
+                                scaleY = emojiScale
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BandalartEmoji(
+                            unicode = bandalartData.profileEmoji.orEmpty(),
+                            contentDescription = stringResource(Res.string.edit_description),
+                            size = 36.dp,
+                        )
+                    }
                 }
             }
         }
@@ -487,6 +604,42 @@ private fun RoutineSettingsTooltip(
         content = content,
     )
 }
+
+private const val STREAK_ROLL_MILLIS = 280
+private const val STREAK_FADE_IN_MILLIS = 220
+private const val STREAK_FADE_OUT_MILLIS = 180
+private const val BADGE_POP_MILLIS = 320
+private const val BADGE_START_SCALE = 0.6f
+private const val EMOJI_POP_MILLIS = 300
+private const val EMOJI_START_SCALE = 0.65f
+
+private class HeaderMotionHistory<T>(
+    var value: T,
+)
+
+/** 같은 표에서 연속 달성 일수가 증가했을 때만 true. 첫 표시와 표 전환은 재생하지 않는다. */
+internal fun shouldAnimateStreakIncrease(
+    previous: Pair<Long, Int>?,
+    bandalartId: Long,
+    streak: Int,
+    enabled: Boolean,
+): Boolean = enabled && previous != null && previous.first == bandalartId && streak > previous.second
+
+/** 같은 표에서 미완료 -> 완료로 바뀐 순간에만 완료 배지 팝을 재생한다. */
+internal fun shouldPlayCompleteBadgePop(
+    previous: Pair<Long, Boolean>?,
+    bandalartId: Long,
+    isCompleted: Boolean,
+    enabled: Boolean,
+): Boolean = enabled && previous != null && previous.first == bandalartId && !previous.second && isCompleted
+
+/** 같은 표에서 이모지가 다른 값으로 바뀐 순간에만 팝을 재생한다. */
+internal fun shouldPlayEmojiPop(
+    previous: Pair<Long, String?>?,
+    bandalartId: Long,
+    emoji: String?,
+    enabled: Boolean,
+): Boolean = enabled && previous != null && previous.first == bandalartId && previous.second != emoji && !emoji.isNullOrEmpty()
 
 // @ComponentPreview
 @Preview

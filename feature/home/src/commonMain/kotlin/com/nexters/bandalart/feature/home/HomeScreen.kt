@@ -66,6 +66,7 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         val showRoutineSettingsTooltip: Boolean = false,
         val showTaskCompletionTooltip: Boolean = false,
         val completionStreak: Int = 0,
+        val templateRevealBandalartId: Long? = null,
         val effect: Effect? = null,
         val eventSink: (Event) -> Unit,
     ) : CircuitUiState

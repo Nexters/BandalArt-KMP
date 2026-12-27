@@ -37,7 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bandalart.core.designsystem.generated.resources.Res
@@ -50,9 +52,11 @@ import com.nexters.bandalart.core.designsystem.theme.Gray100
 import com.nexters.bandalart.core.designsystem.theme.Gray300
 import com.nexters.bandalart.core.designsystem.theme.Gray400
 import com.nexters.bandalart.core.ui.component.emoji.BandalartEmoji
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import androidx.compose.ui.tooling.preview.Preview
+
+private val COMPLETE_CARD_RISE_OFFSET = 24.dp
 
 @Composable
 fun CompleteBandalart(
@@ -61,6 +65,8 @@ fun CompleteBandalart(
     // bandalartChartImageUri: String,
     modifier: Modifier = Modifier,
 ) {
+    val entranceElapsed = rememberCompleteEntranceElapsed(enabled = !isReduceMotionEnabled())
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -78,7 +84,14 @@ fun CompleteBandalart(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 33.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .graphicsLayer {
+                        val elapsed = entranceElapsed()
+                        val cardScale = completeCardScale(elapsed)
+                        alpha = completeCardAlpha(elapsed)
+                        scaleX = cardScale
+                        scaleY = cardScale
+                        translationY = completeCardTranslationY(elapsed, COMPLETE_CARD_RISE_OFFSET.toPx())
+                    }.clip(RoundedCornerShape(12.dp))
                     .border(
                         width = 2.dp,
                         color = Gray300,
@@ -103,17 +116,29 @@ fun CompleteBandalart(
                                     .background(Gray100),
                             contentAlignment = Alignment.Center,
                         ) {
-                            if (profileEmoji == stringResource(Res.string.home_default_emoji)) {
-                                Icon(
-                                    imageVector = vectorResource(Res.drawable.ic_empty_emoji),
-                                    contentDescription = stringResource(Res.string.empty_emoji_description),
-                                    tint = Color.Unspecified,
-                                )
-                            } else {
-                                BandalartEmoji(
-                                    unicode = profileEmoji,
-                                    contentDescription = null,
-                                )
+                            Box(
+                                modifier =
+                                    Modifier.graphicsLayer {
+                                        val elapsed = entranceElapsed()
+                                        val emojiScale = completeEmojiScale(elapsed)
+                                        scaleX = emojiScale
+                                        scaleY = emojiScale
+                                        rotationZ = completeEmojiRotation(elapsed)
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (profileEmoji == stringResource(Res.string.home_default_emoji)) {
+                                    Icon(
+                                        imageVector = vectorResource(Res.drawable.ic_empty_emoji),
+                                        contentDescription = stringResource(Res.string.empty_emoji_description),
+                                        tint = Color.Unspecified,
+                                    )
+                                } else {
+                                    BandalartEmoji(
+                                        unicode = profileEmoji,
+                                        contentDescription = null,
+                                    )
+                                }
                             }
                         }
                     }

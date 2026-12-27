@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.nexters.bandalart.feature.home
+package com.nexters.bandalart.core.ui
 
 import androidx.compose.runtime.Composable
 
-/** 시스템에서 동작 줄이기(iOS) 또는 애니메이션 끄기(Android)를 켰는지 여부. */
+/** 시스템의 동작 줄이기(애니메이션 끄기) 설정 여부. */
 @Composable
-internal expect fun isReduceMotionEnabled(): Boolean
+expect fun isReduceMotionEnabled(): Boolean

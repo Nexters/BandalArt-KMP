@@ -134,6 +134,7 @@ class HomePresenter(
         var rewardedAdRequestId by rememberRetained { mutableStateOf<Long?>(null) }
         var rewardedRecoveryChecked by rememberRetained { mutableStateOf(false) }
         var pendingCreationTemplateId by rememberRetained { mutableStateOf<BandalartTemplateId?>(null) }
+        var templateRevealBandalartId by remember { mutableStateOf<Long?>(null) }
         var effect by remember { mutableStateOf<HomeScreen.Effect?>(null) }
         var requestedCompletionId by remember { mutableStateOf<Long?>(null) }
         val togglingTaskCellIds = remember { mutableSetOf<Long>() }
@@ -423,6 +424,7 @@ class HomePresenter(
                 isExplicitSelectionTargetPending = false
             }
             bandalart ?: return false
+            templateRevealBandalartId = if (templateId != null) bandalart.id else null
             userActionTracker.track(UserAction.CreateBandalart(templateId, isRewarded))
             bottomSheet = null
             bandalartRepository.upsertBandalartId(bandalart.id, bandalart.isCompleted)
@@ -1143,6 +1145,7 @@ class HomePresenter(
                     imageRequest == null &&
                     rewardedAdRequestId == null,
             completionStreak = completionStreak,
+            templateRevealBandalartId = templateRevealBandalartId,
             effect = effect,
         ) { event ->
             when (event) {

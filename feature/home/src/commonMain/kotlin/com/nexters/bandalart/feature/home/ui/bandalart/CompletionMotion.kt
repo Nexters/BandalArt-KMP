@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sin
 
@@ -67,6 +68,16 @@ private const val WAVE_SCALE = 0.08f
 
 /** 서브 목표 묶음을 모두 채웠을 때 물결 효과 전체 길이. */
 internal const val GROUP_WAVE_MILLIS = (WAVE_START_MILLIS + WAVE_STEP_MILLIS * WAVE_MAX_DISTANCE + WAVE_CELL_MILLIS).toInt()
+
+private const val TEMPLATE_REVEAL_STEP_MILLIS = 65f
+private const val TEMPLATE_REVEAL_CELL_MILLIS = 300f
+private const val TEMPLATE_REVEAL_MAX_DISTANCE = 2
+private const val TEMPLATE_REVEAL_START_SCALE = 0.84f
+private const val BOARD_CENTER_INDEX = 2
+
+/** 템플릿으로 새 표를 만들 때 가운데부터 바깥으로 채워지는 효과 전체 길이. */
+internal const val TEMPLATE_REVEAL_MILLIS =
+    (TEMPLATE_REVEAL_STEP_MILLIS * TEMPLATE_REVEAL_MAX_DISTANCE + TEMPLATE_REVEAL_CELL_MILLIS).toInt()
 
 private val CheckColor = Color(0xFF6B7280)
 private const val CHECK_VIEWPORT = 20f
@@ -116,6 +127,50 @@ internal fun groupWaveScale(
 ): Float {
     val progress = phase(elapsedMillis, WAVE_START_MILLIS + WAVE_STEP_MILLIS * distance, WAVE_CELL_MILLIS)
     return 1f + WAVE_SCALE * sin(PI.toFloat() * progress)
+}
+
+@Composable
+internal fun rememberTemplateRevealElapsed(
+    bandalartId: Long,
+    enabled: Boolean,
+): () -> Float {
+    val elapsed =
+        remember(bandalartId, enabled) {
+            Animatable(if (shouldPlayTemplateReveal(enabled)) 0f else TEMPLATE_REVEAL_MILLIS.toFloat())
+        }
+    LaunchedEffect(elapsed, enabled) {
+        if (enabled && elapsed.value < TEMPLATE_REVEAL_MILLIS) {
+            elapsed.animateTo(
+                TEMPLATE_REVEAL_MILLIS.toFloat(),
+                tween(TEMPLATE_REVEAL_MILLIS, easing = LinearEasing),
+            )
+        }
+    }
+    return remember(elapsed, enabled) {
+        { if (enabled) elapsed.value else TEMPLATE_REVEAL_MILLIS.toFloat() }
+    }
+}
+
+internal fun shouldPlayTemplateReveal(enabled: Boolean): Boolean = enabled
+
+/** 5x5 반다라트 표에서 가운데 메인 셀(2, 2)로부터의 링 거리(0~2). */
+internal fun templateBoardDistance(
+    boardRow: Int,
+    boardCol: Int,
+): Int = max(abs(boardRow - BOARD_CENTER_INDEX), abs(boardCol - BOARD_CENTER_INDEX))
+
+internal fun templateRevealAlpha(
+    elapsedMillis: Float,
+    distance: Int,
+): Float = EaseOutCubic.transform(phase(elapsedMillis, TEMPLATE_REVEAL_STEP_MILLIS * distance, TEMPLATE_REVEAL_CELL_MILLIS * 0.6f))
+
+internal fun templateRevealScale(
+    elapsedMillis: Float,
+    distance: Int,
+): Float {
+    val progress = phase(elapsedMillis, TEMPLATE_REVEAL_STEP_MILLIS * distance, TEMPLATE_REVEAL_CELL_MILLIS)
+    val eased = EaseOutBack.transform(progress)
+    return TEMPLATE_REVEAL_START_SCALE + (1f - TEMPLATE_REVEAL_START_SCALE) * eased
 }
 
 /** 누른 자리([origin])에서 [accent]가 퍼진 뒤 완료색으로 가라앉는 태스크 셀 배경. */
