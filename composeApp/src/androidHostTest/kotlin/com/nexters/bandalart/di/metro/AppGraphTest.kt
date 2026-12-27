@@ -23,6 +23,7 @@ import com.nexters.bandalart.core.common.NoOpExitDialogHost
 import com.nexters.bandalart.core.common.NoOpRewardedAdGateway
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
+import com.nexters.bandalart.core.navigation.OnboardingReplayScreen
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.onboarding.OnboardingScreen
 import com.nexters.bandalart.feature.splash.SplashScreen
@@ -96,6 +97,8 @@ class AppGraphTest {
         assertNotNull(appGraph.circuit.ui(SplashScreen))
         assertNotNull(appGraph.circuit.presenter(OnboardingScreen, FakeNavigator(OnboardingScreen)))
         assertNotNull(appGraph.circuit.ui(OnboardingScreen))
+        assertNotNull(appGraph.circuit.presenter(OnboardingReplayScreen, FakeNavigator(OnboardingReplayScreen)))
+        assertNotNull(appGraph.circuit.ui(OnboardingReplayScreen))
         val completeScreen =
             CompleteScreen(
                 bandalartId = 42L,

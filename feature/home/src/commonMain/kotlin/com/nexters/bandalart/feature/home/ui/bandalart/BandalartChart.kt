@@ -43,6 +43,7 @@ import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.CellType
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartChartData
 import com.nexters.bandalart.feature.home.HomeScreen
+import com.nexters.bandalart.feature.home.isReduceMotionEnabled
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,6 +58,8 @@ fun BandalartChart(
     modifier: Modifier = Modifier,
     maxBoardSize: Dp = Dp.Infinity,
 ) {
+    // 표를 모두 채우면 곧바로 완료 화면용 이미지를 찍으므로, 효과 도중 모습이 찍히지 않게 최종 상태로 그린다.
+    val completionMotionEnabled = !isReduceMotionEnabled() && !bandalartCellData.isCompleted
     BoxWithConstraints {
         val paddedMaxWidth = remember(maxWidth, maxBoardSize) { min(maxWidth - (15.dp * 2), maxBoardSize) }
         val cellTextScale = cellTextScaleFor(paddedMaxWidth)
@@ -99,6 +102,7 @@ fun BandalartChart(
                                 cols = subCellList[index].colCnt,
                                 tooltipTaskCellId = tooltipTaskCellId,
                                 onTaskCompletionTooltipDismissed = onTaskCompletionTooltipDismissed,
+                                completionMotionEnabled = completionMotionEnabled,
                                 onHomeUiAction = onHomeUiAction,
                             )
                         }

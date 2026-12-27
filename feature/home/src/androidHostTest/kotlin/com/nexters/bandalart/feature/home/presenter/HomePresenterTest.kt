@@ -21,6 +21,7 @@ import com.nexters.bandalart.core.domain.entity.BandalartEntity
 import com.nexters.bandalart.core.domain.widget.BandalartWidgetLaunchTarget
 import com.nexters.bandalart.core.domain.widget.BufferedBandalartWidgetLaunchTarget
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
+import com.nexters.bandalart.core.navigation.OnboardingReplayScreen
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.model.CellType
 import com.slack.circuit.test.FakeNavigator
@@ -63,6 +64,65 @@ class HomePresenterTest {
                     CloudBackupScreen(entryPoint = CloudBackupScreen.EntryPoint.SETTINGS),
                     navigator.awaitNextScreen(),
                 )
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun onboardingReplayOpensFromSettings() =
+        runTest {
+            val repository =
+                FakeBandalartRepository(
+                    initialBandalarts = listOf(bandalart(1L)),
+                    recentBandalartId = 1L,
+                )
+            val navigator = FakeNavigator(HomeScreen)
+            val presenter =
+                HomePresenter(
+                    navigator = navigator,
+                    bandalartRepository = repository,
+                    bandalartSlotRepository = FakeBandalartSlotRepository(),
+                    inAppUpdateRepository = FakeInAppUpdateRepository(),
+                    settingsRepository = FakeSettingsRepository(),
+                )
+
+            presenter.test {
+                var state = awaitItem()
+                while (state.bandalartData?.id != 1L) state = awaitItem()
+
+                state.eventSink(HomeScreen.Event.OpenOnboardingReplay)
+
+                assertEquals(OnboardingReplayScreen, navigator.awaitNextScreen())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun liquidGlassSettingIsStoredAndReflectedInState() =
+        runTest {
+            val repository =
+                FakeBandalartRepository(
+                    initialBandalarts = listOf(bandalart(1L)),
+                    recentBandalartId = 1L,
+                )
+            val navigator = FakeNavigator(HomeScreen)
+            val presenter =
+                HomePresenter(
+                    navigator = navigator,
+                    bandalartRepository = repository,
+                    bandalartSlotRepository = FakeBandalartSlotRepository(),
+                    inAppUpdateRepository = FakeInAppUpdateRepository(),
+                    settingsRepository = FakeSettingsRepository(),
+                )
+
+            presenter.test {
+                var state = awaitItem()
+                while (state.bandalartData?.id != 1L) state = awaitItem()
+
+                state.eventSink(HomeScreen.Event.SetLiquidGlassEnabled(false))
+                while (state.liquidGlassEnabled) state = awaitItem()
+
+                assertEquals(false, state.liquidGlassEnabled)
                 cancelAndIgnoreRemainingEvents()
             }
         }

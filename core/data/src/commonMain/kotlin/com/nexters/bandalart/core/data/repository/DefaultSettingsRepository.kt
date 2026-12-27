@@ -35,6 +35,7 @@ class DefaultSettingsRepository(
     override val deadlineReminderTime: Flow<LocalTime> =
         bandalartDataStore.deadlineReminderMinuteOfDay.map(DeadlineReminderTime::fromMinuteOfDay)
     override val weeklyReviewReminderEnabled: Flow<Boolean> = bandalartDataStore.weeklyReviewReminderEnabled
+    override val liquidGlassEnabled: Flow<Boolean> = bandalartDataStore.liquidGlassEnabled
     override val taskCompletionTooltipDismissed: Flow<Boolean> =
         bandalartDataStore.taskCompletionTooltipDismissed
     override val routineSettingsTooltipDismissed: Flow<Boolean> =
@@ -59,6 +60,10 @@ class DefaultSettingsRepository(
 
     override suspend fun setWeeklyReviewReminderEnabled(enabled: Boolean) {
         bandalartDataStore.setWeeklyReviewReminderEnabled(enabled)
+    }
+
+    override suspend fun setLiquidGlassEnabled(enabled: Boolean) {
+        bandalartDataStore.setLiquidGlassEnabled(enabled)
     }
 
     override suspend fun dismissTaskCompletionTooltip() {

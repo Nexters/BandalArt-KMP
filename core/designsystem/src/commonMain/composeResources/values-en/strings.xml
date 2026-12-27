@@ -21,6 +21,11 @@
     <string name="onboarding_template_study">Study plan</string>
     <string name="onboarding_template_money">Money habits</string>
     <string name="onboarding_template_travel">Travel planning</string>
+    <string name="onboarding_template_new_year">New Year goals</string>
+    <string name="onboarding_template_eating">Healthy eating</string>
+    <string name="onboarding_template_reading">Reading habit</string>
+    <string name="onboarding_template_home">Home organizing</string>
+    <string name="onboarding_template_routine">Daily routine</string>
     <string name="onboarding_start">Get Started</string>
     <string name="onboarding_record_title">See your small steps\nadd up</string>
     <string name="onboarding_record_message">Days and tasks you complete are recorded.\nLook back on your consistency at a glance.</string>
@@ -87,6 +92,9 @@
     <string name="settings_theme_dark">Dark mode</string>
     <string name="settings_cloud_backup_body">Back up data or restore from a backup</string>
     <string name="settings_app_info">App info</string>
+    <string name="settings_liquid_glass">Liquid Glass effect</string>
+    <string name="settings_liquid_glass_body">Turn off to show buttons and sheets as solid surfaces</string>
+    <string name="settings_onboarding_replay">View onboarding again</string>
     <string name="settings_contact">Contact us</string>
     <string name="settings_contact_subject">[BandalArt Support]</string>
     <string name="settings_contact_body">Please describe your inquiry.\n\n---\nApp version: %1$s\nOperating system: %2$s</string>

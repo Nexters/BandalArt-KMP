@@ -53,10 +53,11 @@ import com.slack.circuit.foundation.NavigableCircuitContent
 fun BandalartApp(appGraph: AppGraph) {
     key(appGraph) {
         val themeMode by appGraph.settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+        val liquidGlassEnabled by appGraph.settingsRepository.liquidGlassEnabled.collectAsState(initial = true)
         val isDarkTheme = themeMode.isDarkTheme(isSystemInDarkTheme())
 
         JindongProvider {
-            BandalartTheme(darkTheme = isDarkTheme) {
+            BandalartTheme(darkTheme = isDarkTheme, liquidGlassEnabled = liquidGlassEnabled) {
                 SystemBarAppearance(isDarkTheme)
                 val snackbarHostState = remember { SnackbarHostState() }
                 val backStack = rememberSaveableBackStack(root = SplashScreen)

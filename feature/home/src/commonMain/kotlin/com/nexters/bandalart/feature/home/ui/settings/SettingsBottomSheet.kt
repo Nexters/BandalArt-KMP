@@ -62,6 +62,7 @@ import bandalart.core.designsystem.generated.resources.backup_title
 import bandalart.core.designsystem.generated.resources.clear_description
 import bandalart.core.designsystem.generated.resources.ic_cloud_download
 import bandalart.core.designsystem.generated.resources.ic_notifications_outlined
+import bandalart.core.designsystem.generated.resources.ic_replay
 import bandalart.core.designsystem.generated.resources.settings_app_info
 import bandalart.core.designsystem.generated.resources.settings_appearance
 import bandalart.core.designsystem.generated.resources.settings_cloud_backup_body
@@ -75,6 +76,9 @@ import bandalart.core.designsystem.generated.resources.settings_deadline_reminde
 import bandalart.core.designsystem.generated.resources.settings_deadline_reminder_overflow
 import bandalart.core.designsystem.generated.resources.settings_deadline_reminder_section
 import bandalart.core.designsystem.generated.resources.settings_contact
+import bandalart.core.designsystem.generated.resources.settings_liquid_glass
+import bandalart.core.designsystem.generated.resources.settings_liquid_glass_body
+import bandalart.core.designsystem.generated.resources.settings_onboarding_replay
 import bandalart.core.designsystem.generated.resources.settings_privacy_options
 import bandalart.core.designsystem.generated.resources.settings_theme_dark
 import bandalart.core.designsystem.generated.resources.settings_theme_light
@@ -104,8 +108,10 @@ import org.jetbrains.compose.resources.vectorResource
 import zone.ien.hig.adaptive.AdaptiveIconButton
 import zone.ien.hig.adaptive.AdaptiveSwitch
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
+import zone.ien.hig.adaptive.Theme
+import zone.ien.hig.adaptive.currentTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalAdaptiveApi::class)
 @Composable
 internal fun SettingsBottomSheet(
     themeMode: ThemeMode,
@@ -114,6 +120,7 @@ internal fun SettingsBottomSheet(
     deadlineNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus,
     deadlineReminderSchedulingHealth: DeadlineReminderSchedulingHealth,
     weeklyReviewReminderEnabled: Boolean,
+    liquidGlassEnabled: Boolean,
     weeklyReviewNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus,
     appVersion: String,
     onHomeUiAction: (HomeScreen.Event) -> Unit,
@@ -199,6 +206,14 @@ internal fun SettingsBottomSheet(
                         )
                     }
                 }
+                // Liquid Glass는 iOS(Cupertino)에서만 그리므로 Android에는 설정을 보이지 않는다.
+                if (currentTheme == Theme.Cupertino) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    LiquidGlassRow(
+                        enabled = liquidGlassEnabled,
+                        onToggle = { enabled -> onHomeUiAction(HomeScreen.Event.SetLiquidGlassEnabled(enabled)) },
+                    )
+                }
                 Spacer(modifier = Modifier.height(28.dp))
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant,
@@ -274,6 +289,9 @@ internal fun SettingsBottomSheet(
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
                 SettingsSectionTitle(text = stringResource(Res.string.settings_app_info))
+                SettingsOnboardingReplayRow(
+                    onClick = { onHomeUiAction(HomeScreen.Event.OpenOnboardingReplay) },
+                )
                 SettingsContactRow(
                     onClick = { onHomeUiAction(HomeScreen.Event.ContactSupport) },
                 )
@@ -421,6 +439,44 @@ private fun WeeklyReviewReminderRow(
 
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
+private fun LiquidGlassRow(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onToggle(!enabled) }
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.settings_liquid_glass),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 15.sp,
+                fontFamily = pretendardFontFamily(),
+                fontWeight = FontWeight.W600,
+            )
+            Text(
+                text = stringResource(Res.string.settings_liquid_glass_body),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                fontFamily = pretendardFontFamily(),
+                lineHeight = 18.sp,
+                modifier = Modifier.padding(top = 4.dp, end = 12.dp),
+            )
+        }
+        AdaptiveSwitch(
+            checked = enabled,
+            onCheckedChange = onToggle,
+        )
+    }
+}
+
+@OptIn(ExperimentalAdaptiveApi::class)
+@Composable
 private fun DeadlineReminderRow(
     enabled: Boolean,
     authorizationStatus: DeadlineNotificationAuthorizationStatus,
@@ -491,6 +547,43 @@ private fun SettingsPrivacyOptionsRow(onClick: () -> Unit) {
         Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = stringResource(Res.string.settings_privacy_options),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 15.sp,
+            fontFamily = pretendardFontFamily(),
+            fontWeight = FontWeight.W600,
+            letterSpacing = (-0.3).sp,
+            lineHeight = 21.sp,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun SettingsOnboardingReplayRow(onClick: () -> Unit) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = vectorResource(Res.drawable.ic_replay),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Text(
+            text = stringResource(Res.string.settings_onboarding_replay),
             color = MaterialTheme.colorScheme.onSurface,
             fontSize = 15.sp,
             fontFamily = pretendardFontFamily(),

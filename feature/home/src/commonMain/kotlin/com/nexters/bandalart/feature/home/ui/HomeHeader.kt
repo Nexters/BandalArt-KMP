@@ -43,7 +43,9 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -54,8 +56,11 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,6 +98,7 @@ import com.skydoves.balloon.rememberBalloonState
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
+import kotlin.math.roundToInt
 
 @Composable
 fun HomeHeader(
@@ -107,6 +113,11 @@ fun HomeHeader(
     completionStreak: Int = 0,
     dropDownMenuBackdrop: Backdrop? = null,
 ) {
+    val completionRatioMotion =
+        rememberCompletionRatioMotion(
+            bandalartId = bandalartData.id,
+            completionRatio = bandalartData.completionRatio,
+        )
     Column(modifier.padding(horizontal = 16.dp)) {
         if (compact) {
             // 휴대폰 가로처럼 높이가 낮은 화면에서는 이모지와 제목을 한 줄에 둔다.
@@ -158,8 +169,15 @@ fun HomeHeader(
                 items =
                     buildList {
                         add {
+                            val shownRatio by remember(completionRatioMotion) {
+                                derivedStateOf { completionRatioMotion.ratio.roundToInt() }
+                            }
+                            // 숫자가 올라가는 동안에도 스크린 리더에는 최종 달성률만 알린다.
+                            val finalText =
+                                stringResource(Res.string.home_complete_ratio, bandalartData.completionRatio)
                             Text(
-                                text = stringResource(Res.string.home_complete_ratio, bandalartData.completionRatio),
+                                text = stringResource(Res.string.home_complete_ratio, shownRatio),
+                                modifier = Modifier.clearAndSetSemantics { text = AnnotatedString(finalText) },
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.W500,
@@ -227,7 +245,7 @@ fun HomeHeader(
         }
         Spacer(modifier = Modifier.height(8.dp))
         CompletionRatioProgressBar(
-            completionRatio = bandalartData.completionRatio,
+            motion = completionRatioMotion,
             progressColor = bandalartData.mainColor.toColor(),
         )
         if (!compact) {

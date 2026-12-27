@@ -171,6 +171,7 @@ class DefaultDeadlineReminderReconcilerTest {
         override val deadlineReminderEnabled = MutableStateFlow(false)
         override val deadlineReminderTime = MutableStateFlow(DeadlineReminderTime.Default)
         override val weeklyReviewReminderEnabled = MutableStateFlow(false)
+        override val liquidGlassEnabled: Flow<Boolean> = MutableStateFlow(true)
         override val taskCompletionTooltipDismissed: Flow<Boolean> = MutableStateFlow(false)
         override val routineSettingsTooltipDismissed: Flow<Boolean> = MutableStateFlow(false)
         override val widgetGuideShown: Flow<Boolean> = MutableStateFlow(false)
@@ -182,6 +183,8 @@ class DefaultDeadlineReminderReconcilerTest {
         override suspend fun setDeadlineReminderEnabled(enabled: Boolean) {
             deadlineReminderEnabled.value = enabled
         }
+
+        override suspend fun setLiquidGlassEnabled(enabled: Boolean) = Unit
 
         override suspend fun setWeeklyReviewReminderEnabled(enabled: Boolean) {
             weeklyReviewReminderEnabled.value = enabled

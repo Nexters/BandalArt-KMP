@@ -44,6 +44,7 @@ class BandalartDataStore(
         private const val DEADLINE_REMINDER_ENABLED = "deadline_reminder_enabled"
         private const val DEADLINE_REMINDER_MINUTE_OF_DAY = "deadline_reminder_minute_of_day"
         private const val WEEKLY_REVIEW_REMINDER_ENABLED = "weekly_review_reminder_enabled"
+        private const val LIQUID_GLASS_ENABLED = "liquid_glass_enabled"
         private const val TASK_COMPLETION_TOOLTIP_DISMISSED_V1 = "task_completion_tooltip_dismissed_v1"
         private const val ROUTINE_SETTINGS_TOOLTIP_DISMISSED_V1 = "routine_settings_tooltip_dismissed_v1"
         private const val WIDGET_GUIDE_SHOWN_V1 = "widget_guide_shown_v1"
@@ -64,6 +65,7 @@ class BandalartDataStore(
     private val deadlineReminderEnabledKey = booleanPreferencesKey(DEADLINE_REMINDER_ENABLED)
     private val deadlineReminderMinuteOfDayKey = intPreferencesKey(DEADLINE_REMINDER_MINUTE_OF_DAY)
     private val weeklyReviewReminderEnabledKey = booleanPreferencesKey(WEEKLY_REVIEW_REMINDER_ENABLED)
+    private val liquidGlassEnabledKey = booleanPreferencesKey(LIQUID_GLASS_ENABLED)
     private val taskCompletionTooltipDismissedKey =
         booleanPreferencesKey(TASK_COMPLETION_TOOLTIP_DISMISSED_V1)
     private val routineSettingsTooltipDismissedKey =
@@ -253,6 +255,15 @@ class BandalartDataStore(
                 else
                     throw exception
             }.map { preferences -> preferences[weeklyReviewReminderEnabledKey] ?: false }
+
+    val liquidGlassEnabled =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException)
+                    emit(emptyPreferences())
+                else
+                    throw exception
+            }.map { preferences -> preferences[liquidGlassEnabledKey] ?: true }
 
     val taskCompletionTooltipDismissed =
         dataStore.data
@@ -486,6 +497,12 @@ class BandalartDataStore(
     suspend fun setWeeklyReviewReminderEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[weeklyReviewReminderEnabledKey] = enabled
+        }
+    }
+
+    suspend fun setLiquidGlassEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[liquidGlassEnabledKey] = enabled
         }
     }
 

@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import zone.ien.hig.LocalCupertinoReduceTransparency
 import zone.ien.hig.adaptive.AdaptiveTheme
 import zone.ien.hig.adaptive.CupertinoThemeSpec
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
@@ -58,6 +59,7 @@ private val LightColorScheme =
 @Composable
 fun BandalartTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    liquidGlassEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colorScheme =
@@ -68,6 +70,8 @@ fun BandalartTheme(
 
     CompositionLocalProvider(
         LocalDensity provides Density(density = LocalDensity.current.density, fontScale = 1f),
+        // 꺼짐이면 hig 컴포넌트를 불투명하게 그린다. 켜짐이면 null로 두어 시스템 "투명도 줄이기"를 그대로 따른다.
+        LocalCupertinoReduceTransparency provides if (liquidGlassEnabled) null else true,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

@@ -21,6 +21,11 @@
     <string name="onboarding_template_study">学習計画</string>
     <string name="onboarding_template_money">お金の習慣</string>
     <string name="onboarding_template_travel">旅行の準備</string>
+    <string name="onboarding_template_new_year">新年の目標</string>
+    <string name="onboarding_template_eating">健康的な食習慣</string>
+    <string name="onboarding_template_reading">読書習慣</string>
+    <string name="onboarding_template_home">家の片づけ</string>
+    <string name="onboarding_template_routine">毎日のルーティン</string>
     <string name="onboarding_start">始める</string>
     <string name="onboarding_record_title">小さな実践が積み重なるのを\n確認しましょう</string>
     <string name="onboarding_record_message">完了した日とタスクが記録に残ります。\n自分の継続をひと目で振り返りましょう。</string>
@@ -87,6 +92,9 @@
     <string name="settings_theme_dark">ダークモード</string>
     <string name="settings_cloud_backup_body">データをバックアップ、またはバックアップから復元します</string>
     <string name="settings_app_info">アプリ情報</string>
+    <string name="settings_liquid_glass">Liquid Glass効果</string>
+    <string name="settings_liquid_glass_body">オフにするとボタンやシートを不透明で表示します</string>
+    <string name="settings_onboarding_replay">オンボーディングをもう一度見る</string>
     <string name="settings_contact">お問い合わせ</string>
     <string name="settings_contact_subject">[BandalArt お問い合わせ]</string>
     <string name="settings_contact_body">お問い合わせ内容をご記入ください。\n\n---\nアプリバージョン: %1$s\nオペレーティングシステム: %2$s</string>

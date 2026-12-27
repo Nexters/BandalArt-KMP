@@ -60,6 +60,7 @@ import com.nexters.bandalart.core.domain.widget.BufferedBandalartWidgetLaunchTar
 import com.nexters.bandalart.core.domain.widget.HomeWidgetSupport
 import com.nexters.bandalart.core.domain.widget.UnsupportedHomeWidgetSupport
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
+import com.nexters.bandalart.core.navigation.OnboardingReplayScreen
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.mapper.toUiModel
@@ -140,6 +141,7 @@ class HomePresenter(
             initial = DeadlineReminderTime.Default,
         )
         val weeklyReviewReminderEnabled by settingsRepository.weeklyReviewReminderEnabled.collectAsState(initial = false)
+        val liquidGlassEnabled by settingsRepository.liquidGlassEnabled.collectAsState(initial = true)
         val taskCompletionTooltipDismissed by
             settingsRepository.taskCompletionTooltipDismissed.collectAsState(initial = true)
         val routineSettingsTooltipDismissed by
@@ -1097,6 +1099,7 @@ class HomePresenter(
             deadlineReminderSchedulingHealth = deadlineReminderSchedulingHealth,
             deadlinePermissionRequestId = deadlinePermissionRequestId,
             weeklyReviewReminderEnabled = weeklyReviewReminderEnabled,
+            liquidGlassEnabled = liquidGlassEnabled,
             weeklyReviewNotificationAuthorizationStatus = weeklyReviewNotificationAuthorizationStatus,
             showRoutineSettingsTooltip =
                 !routineSettingsTooltipDismissed &&
@@ -1155,6 +1158,10 @@ class HomePresenter(
                 HomeScreen.Event.OpenCloudBackup -> {
                     bottomSheet = null
                     navigator.goTo(CloudBackupScreen(entryPoint = CloudBackupScreen.EntryPoint.SETTINGS))
+                }
+                HomeScreen.Event.OpenOnboardingReplay -> {
+                    bottomSheet = null
+                    navigator.goTo(OnboardingReplayScreen)
                 }
                 HomeScreen.Event.OpenEmoji -> {
                     if (!isUpdatingBandalartEmoji) openEmoji()
@@ -1329,6 +1336,9 @@ class HomePresenter(
                 }
                 is HomeScreen.Event.SelectThemeMode -> {
                     scope.launch { settingsRepository.setThemeMode(event.themeMode) }
+                }
+                is HomeScreen.Event.SetLiquidGlassEnabled -> {
+                    scope.launch { settingsRepository.setLiquidGlassEnabled(event.enabled) }
                 }
 
                 is HomeScreen.Event.SetDeadlineReminderEnabled -> {
