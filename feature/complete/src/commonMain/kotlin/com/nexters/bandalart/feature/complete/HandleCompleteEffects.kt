@@ -21,7 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.save_bandalart_image
 import com.nexters.bandalart.core.common.ImageHandlerProvider
-import multiplatform.network.cmptoast.showToast
+import com.nexters.bandalart.core.ui.showPlatformToast
 import org.jetbrains.compose.resources.getString
 
 @Composable
@@ -33,7 +33,7 @@ internal fun HandleCompleteEffects(
         when (val sideEffect = state.sideEffect) {
             is CompleteScreen.SideEffect.SaveImage -> {
                 imageHandlerProvider.saveUriToGallery(sideEffect.imageUri)
-                showToast(getString(Res.string.save_bandalart_image))
+                showPlatformToast(getString(Res.string.save_bandalart_image))
             }
 
             is CompleteScreen.SideEffect.ShareImage -> {

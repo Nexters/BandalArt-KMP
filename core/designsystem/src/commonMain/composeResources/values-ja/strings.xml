@@ -223,6 +223,7 @@
     <string name="rewarded_ad_unavailable">広告を読み込めなかったため、広告なしで続けます。</string>
     <string name="rewarded_slot_error">バンダラートのスロットを更新できませんでした。もう一度お試しください。</string>
     <string name="save_bandalart_image">バンダラートがギャラリーに保存されました。</string>
+    <string name="save_bandalart_image_failed">画像を保存できませんでした。もう一度お試しください。</string>
     <string name="delete_bandalart">バンダラートが削除されました。</string>
 
     <!-- image descrption -->

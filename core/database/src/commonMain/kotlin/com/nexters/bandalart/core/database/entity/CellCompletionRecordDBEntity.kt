@@ -16,10 +16,10 @@
 
 package com.nexters.bandalart.core.database.entity
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.Index
-import androidx.room.PrimaryKey
+import androidx.room3.ColumnInfo
+import androidx.room3.Entity
+import androidx.room3.Index
+import androidx.room3.PrimaryKey
 
 // 반다라트 삭제나 백업 복원 뒤에도 완료 이력을 남기기 위해 외래 키를 두지 않는다.
 @Entity(

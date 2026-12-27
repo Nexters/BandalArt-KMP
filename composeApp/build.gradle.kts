@@ -8,6 +8,7 @@ plugins {
     id("bandalart.kmp.android")
     id("bandalart.kmp.compose")
     id("bandalart.kmp.ios")
+    id("bandalart.kmp.web")
     id("bandalart.kmp.firebase")
     alias(libs.plugins.metro)
 }
@@ -89,21 +90,20 @@ kotlin {
             implementation(projects.feature.onboarding)
             implementation(projects.feature.splash)
 
-            implementation(libs.androidx.datastore)
-            implementation(libs.androidx.datastore.preferences)
+            implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.androidx.room.runtime)
-            implementation(libs.androidx.sqlite.bundled)
 
             implementation(libs.circuit.foundation)
             implementation(libs.circuit.runtime.presenter)
             implementation(libs.circuit.runtime.ui)
             implementation(libs.circuitx.effects)
 
-            implementation(libs.cmptoast)
-            implementation(libs.jindong.compose)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.napier)
+        }
+        webMain.dependencies {
+            implementation(libs.androidx.navigationevent.compose)
         }
         getByName("commonMain").kotlin.srcDir(generatedBackupConfigDirectory)
     }

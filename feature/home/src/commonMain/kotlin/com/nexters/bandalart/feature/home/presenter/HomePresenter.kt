@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import com.nexters.bandalart.core.common.Language
+import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.common.RewardedAdResult
 import com.nexters.bandalart.core.domain.ads.AdTrackingPermission
 import com.nexters.bandalart.core.domain.ads.NoOpAdTrackingPermission
@@ -111,6 +112,7 @@ class HomePresenter(
     private val homeWidgetSupport: HomeWidgetSupport = UnsupportedHomeWidgetSupport,
     private val adTrackingPermission: AdTrackingPermission = NoOpAdTrackingPermission,
     private val userActionTracker: UserActionTracker = NoOpUserActionTracker,
+    private val platformFeatures: PlatformFeatures = PlatformFeatures(),
 ) : Presenter<HomeScreen.State> {
     @Composable
     override fun present(): HomeScreen.State {
@@ -448,7 +450,7 @@ class HomePresenter(
                 }
             if (
                 rewardedCreateCoordinator.slotsResolved(
-                    canCreate = bandalartList.size < maxSlots,
+                    canCreate = !platformFeatures.isAdRequiredForExtraSlot || bandalartList.size < maxSlots,
                     currentCount = bandalartList.size,
                 )
             ) {
@@ -610,8 +612,16 @@ class HomePresenter(
             val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.Cell ?: return
             val maxLength =
                 when (language) {
-                    Language.KOREAN, Language.JAPANESE -> 15
-                    Language.ENGLISH -> 24
+                    Language.KOREAN,
+                    Language.JAPANESE,
+                    Language.CHINESE_TRADITIONAL,
+                    Language.CHINESE_SIMPLIFIED,
+                    -> 15
+                    Language.ENGLISH,
+                    Language.SPANISH,
+                    Language.GERMAN,
+                    Language.FRENCH,
+                    -> 24
                 }
             val validatedTitle =
                 title.takeIf { it.length <= maxLength } ?: currentSheet.cellData.title.orEmpty()

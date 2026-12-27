@@ -23,8 +23,8 @@
 | 의존성 | 웹 지원 | 대응 |
 | --- | --- | --- |
 | Circuit, Metro, Coil, Compottie, compose-hig, capsule, balloon, Supabase, Ktor | 있음 | 그대로 사용 |
-| Room 2.7.2, sqlite-bundled 2.5.0 | 없음 | `room3` 전환 또는 웹 전용 저장소 구현 |
-| DataStore 1.1.4 | 없음 | wasm을 지원하는 1.2.0 이상 또는 localStorage 구현 |
+| Room 2.7.2, sqlite-bundled 2.5.0 | 없음 | 세 플랫폼 모두 [Room 3로 이전](ROOM3_MIGRATION_STRATEGY.md) |
+| DataStore 1.1.4 | 없음 | 1.3.0으로 올리고 웹은 localStorage 저장소 사용 |
 | Firebase Crashlytics 2.1.0 | 없음 | 웹에서는 제외 |
 | Firebase Analytics 2.1.0 | js만 | 웹에서는 제외 |
 | cmptoast, landscapist-coil3 | wasm만 (최신 버전도 js 없음) | 사용처가 적으므로 직접 구현 또는 Coil로 교체 |
@@ -33,6 +33,8 @@
 웹 지원 여부는 Maven에 배포된 Gradle 모듈 메타데이터로 확인했다. 실제 컴파일 결과는 단계별로 확인한다.
 
 ## 정책 대조
+
+Google Play·App Store와 비교한 전체 허용 범위는 [플랫폼별 기능 허용 범위 가이드](PLATFORM_FEATURE_POLICY_GUIDE.md)를 따른다.
 
 | 현재 기능 | 정책 | 대응 |
 | --- | --- | --- |

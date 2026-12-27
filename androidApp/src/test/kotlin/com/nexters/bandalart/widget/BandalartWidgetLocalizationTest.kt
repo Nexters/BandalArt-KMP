@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test
 
 class BandalartWidgetLocalizationTest {
     @Test
-    fun `widget resources cover Korean English and Japanese`() {
+    fun `widget resources cover all eight supported languages`() {
         val requiredKeys =
             setOf(
                 "app_name",
@@ -32,6 +32,8 @@ class BandalartWidgetLocalizationTest {
                 "bandalart_widget_name",
                 "bandalart_widget_description",
                 "bandalart_widget_loading",
+                "bandalart_widget_preview_title",
+                "bandalart_widget_preview_ratio",
                 "bandalart_widget_unconfigured",
                 "bandalart_widget_deleted",
                 "bandalart_widget_completion_ratio",
@@ -50,18 +52,33 @@ class BandalartWidgetLocalizationTest {
                 "bandalart_widget_config_unnamed_subgoal",
                 "bandalart_widget_config_saving",
                 "bandalart_widget_config_save",
+                "exit_dialog_title",
+                "exit_dialog_confirm",
+                "exit_dialog_cancel",
+                "exit_dialog_ad_label",
             )
 
-        val translations =
-            listOf("values", "values-en", "values-ja").associateWith { directory ->
-                resourceStrings(directory)
-            }
+        val directories =
+            listOf(
+                "values",
+                "values-en",
+                "values-ja",
+                "values-b+zh+Hant",
+                "values-b+zh+Hans",
+                "values-es",
+                "values-de",
+                "values-fr",
+            )
+        val translations = directories.associateWith(::resourceStrings)
         translations.forEach { (directory, strings) ->
-            assertTrue(strings.keys.containsAll(requiredKeys), "$directory is missing widget translations")
+            assertEquals(requiredKeys, strings.keys, "$directory keys mismatch")
             assertTrue(requiredKeys.all { strings.getValue(it).isNotBlank() }, "$directory has blank widget translations")
+            assertTrue(strings.getValue("bandalart_widget_completion_ratio").contains("%1\$d%%"), "$directory ratio format mismatch")
+            assertTrue(strings.getValue("bandalart_widget_remaining_tasks").contains("%1\$d"), "$directory remaining format mismatch")
+            assertTrue(strings.getValue("bandalart_widget_streak").contains("%1\$d"), "$directory streak format mismatch")
         }
         assertEquals(
-            3,
+            8,
             translations.values
                 .map { it.getValue("bandalart_widget_unconfigured") }
                 .toSet()

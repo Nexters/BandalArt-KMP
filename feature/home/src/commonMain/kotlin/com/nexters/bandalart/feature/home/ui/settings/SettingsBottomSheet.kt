@@ -99,6 +99,7 @@ import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.domain.entity.ThemeMode
 import com.nexters.bandalart.core.domain.notification.DeadlineNotificationAuthorizationStatus
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderSchedulingHealth
+import com.nexters.bandalart.core.ui.LocalPlatformFeatures
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartActionAlertDialog
 import com.nexters.bandalart.feature.home.ui.bottomSheetContentWindowInsets
@@ -128,6 +129,7 @@ internal fun SettingsBottomSheet(
     isPrivacyOptionsVisible: Boolean = false,
     onOpenPrivacyOptions: () -> Unit = {},
 ) {
+    val platformFeatures = LocalPlatformFeatures.current
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showDeadlineReminderConfirmation by remember { mutableStateOf(false) }
     var showDeadlineReminderTimePicker by remember { mutableStateOf(false) }
@@ -193,17 +195,19 @@ internal fun SettingsBottomSheet(
                         .padding(bottom = 24.dp),
             ) {
                 SettingsHeader(onCloseClick = { onHomeUiAction(HomeScreen.Event.DismissBottomSheet) })
-                SettingsSectionTitle(text = stringResource(Res.string.settings_appearance))
-                Column(
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ThemeMode.entries.forEach { mode ->
-                        ThemeModeRow(
-                            mode = mode,
-                            selected = mode == themeMode,
-                            onClick = { onHomeUiAction(HomeScreen.Event.SelectThemeMode(mode)) },
-                        )
+                if (platformFeatures.isThemeSelectable) {
+                    SettingsSectionTitle(text = stringResource(Res.string.settings_appearance))
+                    Column(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ThemeMode.entries.forEach { mode ->
+                            ThemeModeRow(
+                                mode = mode,
+                                selected = mode == themeMode,
+                                onClick = { onHomeUiAction(HomeScreen.Event.SelectThemeMode(mode)) },
+                            )
+                        }
                     }
                 }
                 // Liquid Glass는 iOS(Cupertino)에서만 그리므로 Android에는 설정을 보이지 않는다.
@@ -214,11 +218,13 @@ internal fun SettingsBottomSheet(
                         onToggle = { enabled -> onHomeUiAction(HomeScreen.Event.SetLiquidGlassEnabled(enabled)) },
                     )
                 }
-                Spacer(modifier = Modifier.height(28.dp))
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
+                if (platformFeatures.isThemeSelectable) {
+                    Spacer(modifier = Modifier.height(28.dp))
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
                 if (deadlineNotificationAuthorizationStatus != DeadlineNotificationAuthorizationStatus.UNSUPPORTED) {
                     // 앱 설정이 켜져 있어도 권한을 아직 묻지 않았으면(재설치·복원, 권한 회수) 예약이 모두 취소된 상태라 꺼짐으로 보여 준다.
                     // 사용자가 다시 켜면 확인 팝업과 권한 요청을 거친다.
@@ -281,20 +287,24 @@ internal fun SettingsBottomSheet(
                     color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
-                SettingsCloudBackupRow(
-                    onClick = { onHomeUiAction(HomeScreen.Event.OpenCloudBackup) },
-                )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
+                if (platformFeatures.isCloudBackupVisible) {
+                    SettingsCloudBackupRow(
+                        onClick = { onHomeUiAction(HomeScreen.Event.OpenCloudBackup) },
+                    )
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
                 SettingsSectionTitle(text = stringResource(Res.string.settings_app_info))
                 SettingsOnboardingReplayRow(
                     onClick = { onHomeUiAction(HomeScreen.Event.OpenOnboardingReplay) },
                 )
-                SettingsContactRow(
-                    onClick = { onHomeUiAction(HomeScreen.Event.ContactSupport) },
-                )
+                if (platformFeatures.isContactVisible) {
+                    SettingsContactRow(
+                        onClick = { onHomeUiAction(HomeScreen.Event.ContactSupport) },
+                    )
+                }
                 if (isPrivacyOptionsVisible) {
                     SettingsPrivacyOptionsRow(onClick = onOpenPrivacyOptions)
                 }

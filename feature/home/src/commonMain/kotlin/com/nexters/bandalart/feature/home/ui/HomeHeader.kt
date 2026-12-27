@@ -53,14 +53,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,11 +65,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -106,10 +100,6 @@ import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartCellData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartData
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartDropDownMenu
 import com.nexters.bandalart.feature.home.HomeScreen
-import com.skydoves.balloon.ArrowPositionRules
-import com.skydoves.balloon.Balloon
-import com.skydoves.balloon.rememberBalloonBuilder
-import com.skydoves.balloon.rememberBalloonState
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -559,48 +549,11 @@ private fun RoutineSettingsTooltip(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val backgroundColor = MaterialTheme.colorScheme.inverseSurface
-    val contentColor = MaterialTheme.colorScheme.inverseOnSurface
-    val style =
-        rememberBalloonBuilder(key = backgroundColor) {
-            setArrowSize(10.dp)
-            setArrowPositionRules(ArrowPositionRules.ALIGN_ANCHOR)
-            setBackgroundColor(backgroundColor)
-            setCornerRadius(8.dp)
-            setPadding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 10.dp)
-            setMargin(8.dp)
-            setMaxWidth(280.dp)
-            setDismissWhenClicked(true)
-            setDismissWhenTouchOutside(true)
-            setDismissWhenBackPressed(true)
-            setAutoDismissDuration(0L)
-        }
-    val balloonState = rememberBalloonState(style = style, key = anchorKey)
-    val currentOnDismiss by rememberUpdatedState(onDismiss)
-
-    DisposableEffect(balloonState) {
-        balloonState.onDismiss = { currentOnDismiss() }
-        onDispose {
-            balloonState.dismiss()
-            balloonState.onDismiss = null
-        }
-    }
-    LaunchedEffect(balloonState) {
-        withFrameNanos { }
-        balloonState.showAlignBottom()
-    }
-
-    Balloon(
-        state = balloonState,
-        key = anchorKey,
-        balloonContent = {
-            Text(
-                text = stringResource(Res.string.home_routine_settings_tooltip),
-                color = contentColor,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        },
+    HomeBalloonTooltip(
+        anchorKey = anchorKey,
+        text = stringResource(Res.string.home_routine_settings_tooltip),
+        alignTop = false,
+        onDismiss = onDismiss,
         content = content,
     )
 }

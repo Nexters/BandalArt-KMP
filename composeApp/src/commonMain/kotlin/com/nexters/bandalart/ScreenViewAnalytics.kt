@@ -26,11 +26,6 @@ import com.nexters.bandalart.feature.onboarding.OnboardingScreen
 import com.nexters.bandalart.feature.splash.SplashScreen
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuitx.effects.ImpressionEffect
-import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.analytics.FirebaseAnalyticsEvents
-import dev.gitlive.firebase.analytics.FirebaseAnalyticsParam
-import dev.gitlive.firebase.analytics.analytics
-import dev.gitlive.firebase.analytics.logEvent
 
 internal data class AnalyticsScreen(
     val name: String,
@@ -54,9 +49,6 @@ internal fun Screen.analyticsScreen(): AnalyticsScreen? =
 internal fun TrackScreenView(screen: Screen) {
     val analyticsScreen = screen.analyticsScreen() ?: return
     ImpressionEffect(analyticsScreen.name) {
-        Firebase.analytics.logEvent(FirebaseAnalyticsEvents.SCREEN_VIEW) {
-            param(FirebaseAnalyticsParam.SCREEN_NAME, analyticsScreen.name)
-            param(FirebaseAnalyticsParam.SCREEN_CLASS, analyticsScreen.className)
-        }
+        logScreenView(analyticsScreen)
     }
 }

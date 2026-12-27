@@ -17,6 +17,8 @@
 - [Circuit Screen과 CommonParcelize 가이드](architecture/circuit/CIRCUIT_SCREEN_PARCELIZE_GUIDE.md)
 - [Compose Multiplatform 마이그레이션 문제 해결](architecture/kmp/COMPOSE_MULTIPLATFORM_MIGRATION_TROUBLESHOOTING.md)
 - [KMP 테스트 소스셋과 Circuit Presenter 테스트 가이드](architecture/kmp/KMP_TESTING_GUIDE.md)
+- [플랫폼별 기능 허용 범위 가이드](architecture/kmp/PLATFORM_FEATURE_POLICY_GUIDE.md)
+- [스토어 번들과 앱인토스 번들 관리 가이드](releases/BUNDLE_MANAGEMENT_GUIDE.md)
 - [Maestro UI 테스트 가이드](testing/MAESTRO_UI_TEST_GUIDE.md)
 - [iPhone Duo 시뮬레이터 테스트 가이드](testing/IPHONE_DUO_SIMULATOR_GUIDE.md)
 - [마감일 알림 정책 가이드](features/notifications/DEADLINE_NOTIFICATION_POLICY_GUIDE.md)
@@ -63,6 +65,9 @@
 - [KMP 정적 분석 지원](architecture/kmp/KMP_STATIC_ANALYSIS_SUPPORT.md)
 - [KMP 테스트 가이드](architecture/kmp/KMP_TESTING_GUIDE.md)
 - [앱인토스 이식 전략](architecture/kmp/APPS_IN_TOSS_PORTING_STRATEGY.md)
+- [앱인토스 화면 공유 전략](architecture/kmp/APPS_IN_TOSS_UI_SHARING_STRATEGY.md)
+- [Room 3 이전 전략](architecture/kmp/ROOM3_MIGRATION_STRATEGY.md)
+- [플랫폼별 기능 허용 범위 가이드](architecture/kmp/PLATFORM_FEATURE_POLICY_GUIDE.md)
 
 ### Metro
 
@@ -112,6 +117,7 @@
 - [완료 기록 히트맵(잔디)](features/home/COMPLETION_HEATMAP_STRATEGY.md)
 - [온보딩 달성 기록 소개와 첫 완료 뒤 위젯 안내](features/home/ONBOARDING_RECORD_INTRO_WIDGET_GUIDE_STRATEGY.md)
 - [반다라트 템플릿 catalog v1](features/templates/BANDALART_TEMPLATE_CATALOG_V1_STRATEGY.md)
+- [앱 다국어 지원 8개 언어 확장 전략](features/i18n/LOCALIZATION_EXPANSION_STRATEGY.md)
 - [마감일 알림 정책 가이드](features/notifications/DEADLINE_NOTIFICATION_POLICY_GUIDE.md)
 - [마감일 기반 로컬 알림 조사](features/notifications/LOCAL_DEADLINE_NOTIFICATION_RESEARCH.md)
 - [마감일 기반 로컬 알림 구현 전략](features/notifications/LOCAL_DEADLINE_NOTIFICATION_STRATEGY.md)
@@ -133,6 +139,8 @@
 - [iOS WidgetKit 위젯 MVP](features/widgets/IOS_WIDGETKIT_MVP_STRATEGY.md)
 
 ## Releases
+
+- [스토어 번들과 앱인토스 번들 관리 가이드](releases/BUNDLE_MANAGEMENT_GUIDE.md)
 
 ### Android
 

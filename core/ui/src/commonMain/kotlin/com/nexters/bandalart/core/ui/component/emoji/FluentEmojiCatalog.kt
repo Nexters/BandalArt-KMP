@@ -59,8 +59,14 @@ internal data class FluentEmojiItem(
     fun displayName(language: Language): String =
         when (language) {
             Language.KOREAN -> koreanAliases.firstOrNull() ?: koreanName
-            Language.ENGLISH -> cldrName
             Language.JAPANESE -> japaneseName
+            Language.ENGLISH,
+            Language.CHINESE_TRADITIONAL,
+            Language.CHINESE_SIMPLIFIED,
+            Language.SPANISH,
+            Language.GERMAN,
+            Language.FRENCH,
+            -> cldrName
         }
 }
 

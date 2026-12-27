@@ -16,7 +16,7 @@
 
 package com.nexters.bandalart.di.metro
 
-import com.nexters.bandalart.FirebaseUserActionTracker
+import com.nexters.bandalart.createPlatformUserActionTracker
 import com.nexters.bandalart.core.data.backup.BackupApiConfig
 import com.nexters.bandalart.core.data.backup.BackupLocalDataSource
 import com.nexters.bandalart.core.data.backup.BackupRemoteDataSource
@@ -77,7 +77,7 @@ import kotlin.time.Instant
 @BindingContainer
 object RepositoryBindings {
     @Provides
-    fun provideUserActionTracker(): UserActionTracker = FirebaseUserActionTracker
+    fun provideUserActionTracker(): UserActionTracker = createPlatformUserActionTracker()
 
     @Provides
     @SingleIn(AppScope::class)

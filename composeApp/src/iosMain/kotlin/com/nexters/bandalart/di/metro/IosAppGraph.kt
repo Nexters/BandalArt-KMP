@@ -27,6 +27,7 @@ import com.nexters.bandalart.core.common.AppVersionProvider
 import com.nexters.bandalart.core.common.ImageHandlerProvider
 import com.nexters.bandalart.core.common.NoOpExitDialogHost
 import com.nexters.bandalart.core.common.IosSupportMailLauncher
+import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.data.backup.BackupApiConfig
 import com.nexters.bandalart.core.database.BandalartDatabaseFactory
 import com.nexters.bandalart.core.datastore.BandalartDataStoreFactory
@@ -41,6 +42,7 @@ private class IosPlatformBindings(
     adsBridge: IosAdsBridge,
     deviceBackupKeyBridge: IosDeviceBackupKeyBridge,
 ) : PlatformBindings {
+    override val platformFeatures = PlatformFeatures()
     override val databaseFactory = BandalartDatabaseFactory()
     override val dataStoreFactory = BandalartDataStoreFactory()
     override val appVersionProvider = AppVersionProvider()

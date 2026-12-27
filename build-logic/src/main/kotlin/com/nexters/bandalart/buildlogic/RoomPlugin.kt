@@ -6,7 +6,6 @@ import com.nexters.bandalart.buildlogic.configure.kotlin
 import com.nexters.bandalart.buildlogic.configure.kspKmp
 import com.nexters.bandalart.buildlogic.configure.libs
 import com.nexters.bandalart.buildlogic.configure.room
-import org.gradle.kotlin.dsl.dependencies
 
 internal class RoomPlugin : BuildLogicPlugin(
     {
@@ -16,14 +15,12 @@ internal class RoomPlugin : BuildLogicPlugin(
             with(sourceSets) {
                 commonMain.dependencies {
                     implementation(libs.androidx.room.runtime)
-                    implementation(libs.androidx.sqlite.bundled)
+                    implementation(libs.androidx.sqlite.async)
                 }
             }
         }
 
-        dependencies {
-            kspKmp(libs.androidx.room.compiler)
-        }
+        kspKmp(libs.androidx.room.compiler)
 
         room {
             schemaDirectory("$projectDir/schemas")

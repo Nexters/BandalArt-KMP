@@ -220,7 +220,8 @@
     <string name="rewarded_ad_unavailable">The ad could not be loaded, so we’ll continue without it.</string>
     <string name="rewarded_slot_error">Couldn’t update your Bandalart slots. Please try again.</string>
     <string name="save_bandalart_image">Bandalart has been saved to the gallery.</string>
-    <string name="delete_bandalart">New Bandalart created.</string>
+    <string name="save_bandalart_image_failed">Couldn't save the image. Please try again.</string>
+    <string name="delete_bandalart">Bandalart deleted.</string>
 
     <!-- image descrption -->
     <string name="empty_emoji_description">Empty Emoji Icon</string>

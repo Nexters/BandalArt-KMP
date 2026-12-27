@@ -1,5 +1,6 @@
 plugins {
     id("bandalart.kmp.feature")
+    id("bandalart.kmp.web")
     id("bandalart.kotlin.serialization")
     id("org.jetbrains.kotlin.plugin.parcelize")
     alias(libs.plugins.metro)
@@ -18,6 +19,16 @@ kotlin {
     }
 
     sourceSets {
+        androidMain.dependencies {
+            implementation(libs.landscapist.coil3)
+            implementation(libs.landscapist.placeholder)
+        }
+
+        iosMain.dependencies {
+            implementation(libs.landscapist.coil3)
+            implementation(libs.landscapist.placeholder)
+        }
+
         commonMain.dependencies {
             implementation(projects.core.common)
             implementation(projects.core.designsystem)
@@ -32,16 +43,11 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
 
             implementation(libs.coil3.compose)
-            implementation(libs.landscapist.coil3)
             implementation(libs.compose.hig)
             implementation(libs.compose.hig.adaptive)
-            implementation(libs.landscapist.placeholder)
 
             implementation(libs.uri.kmp)
             implementation(libs.napier)
-            implementation(libs.cmptoast)
-            implementation(libs.jindong.core)
-            implementation(libs.jindong.compose)
         }
 
         androidHostTest.dependencies {

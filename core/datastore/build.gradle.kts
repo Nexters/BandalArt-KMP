@@ -3,14 +3,14 @@ plugins {
     id("bandalart.kmp")
     id("bandalart.kmp.android")
     id("bandalart.kmp.ios")
+    id("bandalart.kmp.web")
     id("bandalart.kotlin.serialization")
 }
 
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.androidx.datastore)
-            implementation(libs.androidx.datastore.preferences)
+            implementation(libs.androidx.datastore.preferences.core)
         }
 
         androidHostTest.dependencies {

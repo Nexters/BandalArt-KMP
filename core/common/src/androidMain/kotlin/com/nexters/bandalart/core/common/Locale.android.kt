@@ -21,16 +21,13 @@ import java.util.Locale as JavaLocale
 class AndroidLocale : Locale {
     override val language: Language
         get() =
-            JavaLocale
-                .getDefault()
-                .language
-                .let {
-                    when (it) {
-                        "ko" -> Language.KOREAN
-                        "ja" -> Language.JAPANESE
-                        else -> Language.ENGLISH
-                    }
-                }
+            JavaLocale.getDefault().let { locale ->
+                Language.fromLocale(
+                    language = locale.language,
+                    script = locale.script,
+                    region = locale.country,
+                )
+            }
 }
 
 actual fun getLocale(): Locale = AndroidLocale()

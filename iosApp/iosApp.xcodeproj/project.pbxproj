@@ -44,6 +44,11 @@
 		847E3CEF2D6DAD8300588455 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		847E3CF12D6DAE2500588455 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		847E3CF22D6DAE2900588455 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		847E3CF32D6DAE3000588455 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		847E3CF42D6DAE3000588455 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		847E3CF52D6DAE3000588455 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		847E3CF62D6DAE3000588455 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		847E3CF72D6DAE3000588455 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		F30000012F30000000000001 /* BandalartWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BandalartWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -207,6 +212,11 @@
 				Base,
 				ja,
 				ko,
+				"zh-Hant",
+				"zh-Hans",
+				es,
+				de,
+				fr,
 			);
 			mainGroup = 226F384D2D5A407D00A1512E;
 			minimizedProjectReferenceProxies = 1;
@@ -338,6 +348,11 @@
 				847E3CEF2D6DAD8300588455 /* en */,
 				847E3CF12D6DAE2500588455 /* ja */,
 				847E3CF22D6DAE2900588455 /* ko */,
+				847E3CF32D6DAE3000588455 /* zh-Hant */,
+				847E3CF42D6DAE3000588455 /* zh-Hans */,
+				847E3CF52D6DAE3000588455 /* es */,
+				847E3CF62D6DAE3000588455 /* de */,
+				847E3CF72D6DAE3000588455 /* fr */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

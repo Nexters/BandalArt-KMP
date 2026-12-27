@@ -16,21 +16,21 @@
 
 package com.nexters.bandalart.core.database
 
-import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
+import androidx.room3.RoomDatabase
+import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
-import androidx.sqlite.execSQL
+import androidx.sqlite.async.executeSQL
 
 val BANDALART_MIGRATION_1_2 =
     object : Migration(1, 2) {
-        override fun migrate(connection: SQLiteConnection) {
-            connection.execSQL(
+        override suspend fun migrate(connection: SQLiteConnection) {
+            connection.executeSQL(
                 "ALTER TABLE `bandalarts` ADD COLUMN `dailyResetEnabled` INTEGER NOT NULL DEFAULT 0",
             )
-            connection.execSQL(
+            connection.executeSQL(
                 "ALTER TABLE `bandalarts` ADD COLUMN `lastDailyResetDate` TEXT DEFAULT NULL",
             )
-            connection.execSQL(
+            connection.executeSQL(
                 "ALTER TABLE `bandalarts` ADD COLUMN `completionResetSyncPending` INTEGER NOT NULL DEFAULT 0",
             )
         }
@@ -38,8 +38,8 @@ val BANDALART_MIGRATION_1_2 =
 
 val BANDALART_MIGRATION_2_3 =
     object : Migration(2, 3) {
-        override fun migrate(connection: SQLiteConnection) {
-            connection.execSQL(
+        override suspend fun migrate(connection: SQLiteConnection) {
+            connection.executeSQL(
                 "CREATE TABLE IF NOT EXISTS `cell_completion_records` (" +
                     "`id` INTEGER PRIMARY KEY AUTOINCREMENT, " +
                     "`bandalartId` INTEGER NOT NULL, " +
@@ -47,11 +47,11 @@ val BANDALART_MIGRATION_2_3 =
                     "`completedDate` TEXT NOT NULL, " +
                     "`completedAt` INTEGER NOT NULL)",
             )
-            connection.execSQL(
+            connection.executeSQL(
                 "CREATE UNIQUE INDEX IF NOT EXISTS `index_cell_completion_records_cellId_completedDate` " +
                     "ON `cell_completion_records` (`cellId`, `completedDate`)",
             )
-            connection.execSQL(
+            connection.executeSQL(
                 "CREATE INDEX IF NOT EXISTS `index_cell_completion_records_completedDate` " +
                     "ON `cell_completion_records` (`completedDate`)",
             )

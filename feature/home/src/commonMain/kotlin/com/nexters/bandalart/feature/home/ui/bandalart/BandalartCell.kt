@@ -32,25 +32,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -68,10 +61,7 @@ import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.CellType
 import com.nexters.bandalart.feature.home.HomeScreen
-import com.skydoves.balloon.ArrowPositionRules
-import com.skydoves.balloon.Balloon
-import com.skydoves.balloon.rememberBalloonBuilder
-import com.skydoves.balloon.rememberBalloonState
+import com.nexters.bandalart.feature.home.ui.HomeBalloonTooltip
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -168,49 +158,12 @@ private fun TaskCompletionTooltip(
     modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
-    val backgroundColor = MaterialTheme.colorScheme.inverseSurface
-    val contentColor = MaterialTheme.colorScheme.inverseOnSurface
-    val style =
-        rememberBalloonBuilder(key = backgroundColor) {
-            setArrowSize(10.dp)
-            setArrowPositionRules(ArrowPositionRules.ALIGN_ANCHOR)
-            setBackgroundColor(backgroundColor)
-            setCornerRadius(8.dp)
-            setPadding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 10.dp)
-            setMargin(8.dp)
-            setMaxWidth(280.dp)
-            setDismissWhenClicked(true)
-            setDismissWhenTouchOutside(true)
-            setDismissWhenBackPressed(true)
-            setAutoDismissDuration(0L)
-        }
-    val balloonState = rememberBalloonState(style = style, key = anchorKey)
-    val currentOnDismiss by rememberUpdatedState(onDismiss)
-
-    DisposableEffect(balloonState) {
-        balloonState.onDismiss = { currentOnDismiss() }
-        onDispose {
-            balloonState.dismiss()
-            balloonState.onDismiss = null
-        }
-    }
-    LaunchedEffect(balloonState) {
-        withFrameNanos { }
-        balloonState.showAlignTop()
-    }
-
-    Balloon(
-        state = balloonState,
+    HomeBalloonTooltip(
+        anchorKey = anchorKey,
+        text = stringResource(Res.string.home_task_completion_tooltip),
+        alignTop = true,
+        onDismiss = onDismiss,
         modifier = modifier,
-        key = anchorKey,
-        balloonContent = {
-            Text(
-                text = stringResource(Res.string.home_task_completion_tooltip),
-                color = contentColor,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        },
         content = content,
     )
 }

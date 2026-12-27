@@ -119,6 +119,18 @@ class HomePresenterEditTest {
                 expectNoEvents()
                 assertEquals("기존 목표", state.cellSheet().cellData.title)
 
+                state.eventSink(HomeScreen.Event.UpdateCellTitle("目".repeat(16), Language.CHINESE_TRADITIONAL))
+                expectNoEvents()
+                assertEquals("기존 목표", state.cellSheet().cellData.title)
+
+                state.eventSink(HomeScreen.Event.UpdateCellTitle("a".repeat(25), Language.GERMAN))
+                expectNoEvents()
+                assertEquals("기존 목표", state.cellSheet().cellData.title)
+
+                state.eventSink(HomeScreen.Event.UpdateCellTitle("a".repeat(24), Language.SPANISH))
+                state = awaitItem()
+                assertEquals("a".repeat(24), state.cellSheet().cellData.title)
+
                 state.eventSink(HomeScreen.Event.UpdateCellTitle("  새 목표  ", Language.KOREAN))
                 state.eventSink(HomeScreen.Event.UpdateDescription("새 설명"))
                 state.eventSink(HomeScreen.Event.OpenDatePicker)

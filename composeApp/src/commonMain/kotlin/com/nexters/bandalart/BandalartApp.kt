@@ -38,13 +38,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.domain.entity.ThemeMode
+import com.nexters.bandalart.core.ui.LocalPlatformFeatures
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
+import com.nexters.bandalart.core.ui.PlatformHapticProvider
 import com.nexters.bandalart.core.ui.component.emoji.preloadFluentEmojiCatalog
 import com.nexters.bandalart.di.metro.AppGraph
 import com.nexters.bandalart.feature.splash.SplashScreen
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.ui.BandalartSnackbar
-import io.github.compose.jindong.JindongProvider
 import com.slack.circuit.backstack.rememberSaveableBackStack
 import com.slack.circuit.foundation.CircuitCompositionLocals
 import com.slack.circuit.foundation.NavigableCircuitContent
@@ -54,9 +55,9 @@ fun BandalartApp(appGraph: AppGraph) {
     key(appGraph) {
         val themeMode by appGraph.settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
         val liquidGlassEnabled by appGraph.settingsRepository.liquidGlassEnabled.collectAsState(initial = true)
-        val isDarkTheme = themeMode.isDarkTheme(isSystemInDarkTheme())
+        val isDarkTheme = appGraph.platformFeatures.isThemeSelectable && themeMode.isDarkTheme(isSystemInDarkTheme())
 
-        JindongProvider {
+        PlatformHapticProvider {
             BandalartTheme(darkTheme = isDarkTheme, liquidGlassEnabled = liquidGlassEnabled) {
                 SystemBarAppearance(isDarkTheme)
                 val snackbarHostState = remember { SnackbarHostState() }
@@ -83,7 +84,10 @@ fun BandalartApp(appGraph: AppGraph) {
                 }
 
                 CircuitCompositionLocals(appGraph.circuit) {
-                    CompositionLocalProvider(LocalShowSnackbar provides showSnackbar) {
+                    CompositionLocalProvider(
+                        LocalShowSnackbar provides showSnackbar,
+                        LocalPlatformFeatures provides appGraph.platformFeatures,
+                    ) {
                         Scaffold(
                             modifier = Modifier.enableTestTagsAsResourceId(),
                             snackbarHost = {

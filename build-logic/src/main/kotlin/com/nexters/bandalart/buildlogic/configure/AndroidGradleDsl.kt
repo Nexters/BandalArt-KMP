@@ -1,6 +1,6 @@
 package com.nexters.bandalart.buildlogic.configure
 
-import androidx.room.gradle.RoomExtension
+import androidx.room3.gradle.RoomExtension
 import com.android.build.api.dsl.CommonExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project

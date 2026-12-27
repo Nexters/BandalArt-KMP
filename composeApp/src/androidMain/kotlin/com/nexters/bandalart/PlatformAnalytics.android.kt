@@ -19,6 +19,8 @@ package com.nexters.bandalart
 import com.nexters.bandalart.core.domain.analytics.UserAction
 import com.nexters.bandalart.core.domain.analytics.UserActionTracker
 import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.analytics.FirebaseAnalyticsEvents
+import dev.gitlive.firebase.analytics.FirebaseAnalyticsParam
 import dev.gitlive.firebase.analytics.analytics
 import dev.gitlive.firebase.analytics.logEvent
 
@@ -27,5 +29,14 @@ internal object FirebaseUserActionTracker : UserActionTracker {
         Firebase.analytics.logEvent(action.name) {
             action.params.forEach { (key, value) -> param(key, value) }
         }
+    }
+}
+
+internal actual fun createPlatformUserActionTracker(): UserActionTracker = FirebaseUserActionTracker
+
+internal actual fun logScreenView(analyticsScreen: AnalyticsScreen) {
+    Firebase.analytics.logEvent(FirebaseAnalyticsEvents.SCREEN_VIEW) {
+        param(FirebaseAnalyticsParam.SCREEN_NAME, analyticsScreen.name)
+        param(FirebaseAnalyticsParam.SCREEN_CLASS, analyticsScreen.className)
     }
 }
