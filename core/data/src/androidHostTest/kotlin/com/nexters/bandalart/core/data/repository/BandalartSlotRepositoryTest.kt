@@ -44,31 +44,31 @@ class BandalartSlotRepositoryTest {
     @Test
     fun expansionUsesTheFreeSlotCountAsTheMinimumForNewUsers() =
         runTest {
-            coEvery { dataStore.expandMaxBandalartSlots(3) } returns 4
+            coEvery { dataStore.expandMaxBandalartSlots(1) } returns 2
 
-            assertEquals(4, repository.expandMaxBandalartSlots(currentBandalartCount = 2))
+            assertEquals(2, repository.expandMaxBandalartSlots(currentBandalartCount = 0))
 
-            coVerify(exactly = 1) { dataStore.expandMaxBandalartSlots(3) }
+            coVerify(exactly = 1) { dataStore.expandMaxBandalartSlots(1) }
         }
 
     @Test
     fun rewardedCreationStateIsMappedFromDataStore() =
         runTest {
-            coEvery { dataStore.prepareRewardedCreation(42L, 3, "study_plan_v1") } returns
-                StoredPendingRewardedCreation(42L, 4, false, "study_plan_v1")
+            coEvery { dataStore.prepareRewardedCreation(42L, 1, "study_plan_v1") } returns
+                StoredPendingRewardedCreation(42L, 2, false, "study_plan_v1")
             coEvery { dataStore.grantRewardedCreation(42L) } returns
-                StoredPendingRewardedCreation(42L, 4, true, "study_plan_v1")
+                StoredPendingRewardedCreation(42L, 2, true, "study_plan_v1")
 
             assertEquals(
-                PendingRewardedCreation(42L, 4, false, BandalartTemplateId.STUDY_PLAN_V1),
+                PendingRewardedCreation(42L, 2, false, BandalartTemplateId.STUDY_PLAN_V1),
                 repository.prepareRewardedCreation(
                     requestId = 42L,
-                    currentBandalartCount = 2,
+                    currentBandalartCount = 1,
                     templateId = BandalartTemplateId.STUDY_PLAN_V1,
                 ),
             )
             assertEquals(
-                PendingRewardedCreation(42L, 4, true, BandalartTemplateId.STUDY_PLAN_V1),
+                PendingRewardedCreation(42L, 2, true, BandalartTemplateId.STUDY_PLAN_V1),
                 repository.grantRewardedCreation(42L),
             )
         }
