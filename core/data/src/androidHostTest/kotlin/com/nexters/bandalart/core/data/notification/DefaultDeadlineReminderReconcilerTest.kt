@@ -175,6 +175,8 @@ class DefaultDeadlineReminderReconcilerTest {
         override val taskCompletionTooltipDismissed: Flow<Boolean> = MutableStateFlow(false)
         override val routineSettingsTooltipDismissed: Flow<Boolean> = MutableStateFlow(false)
         override val widgetGuideShown: Flow<Boolean> = MutableStateFlow(false)
+        override val firstStreakGuideShown: Flow<Boolean> = MutableStateFlow(false)
+        override val firstRoutineCompletionGuideShown: Flow<Boolean> = MutableStateFlow(false)
 
         override suspend fun setThemeMode(themeMode: ThemeMode) = Unit
 
@@ -199,5 +201,9 @@ class DefaultDeadlineReminderReconcilerTest {
         override suspend fun dismissRoutineSettingsTooltip() = Unit
 
         override suspend fun markWidgetGuideShown() = Unit
+
+        override suspend fun markFirstStreakGuideShown() = Unit
+
+        override suspend fun markFirstRoutineCompletionGuideShown() = Unit
     }
 }

@@ -59,6 +59,10 @@
     <string name="home_empty_title">메인목표를 입력해주세요</string>
     <string name="home_complete_ratio">달성률 %1$d%</string>
     <string name="home_completion_streak">🔥 %1$d일 연속</string>
+    <string name="home_completion_streak_empty">오늘 첫 기록</string>
+    <string name="home_daily_reset_badge">매일 반복</string>
+    <string name="home_first_streak_guide">오늘 첫 기록! 내일도 하나 완료하면 연속 기록이 쌓여요</string>
+    <string name="home_first_routine_completion_guide">오늘 완료! 내일 다시 체크할 수 있어요</string>
     <string name="home_complete">달성 완료!</string>
 
     <!-- BandalartChart.kt -->

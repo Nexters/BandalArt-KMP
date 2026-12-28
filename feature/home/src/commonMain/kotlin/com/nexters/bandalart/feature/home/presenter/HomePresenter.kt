@@ -155,6 +155,10 @@ class HomePresenter(
         val routineSettingsTooltipDismissed by
             settingsRepository.routineSettingsTooltipDismissed.collectAsState(initial = true)
         val widgetGuideShown by settingsRepository.widgetGuideShown.collectAsState(initial = true)
+        val firstStreakGuideShown by
+            settingsRepository.firstStreakGuideShown.collectAsState(initial = true)
+        val firstRoutineCompletionGuideShown by
+            settingsRepository.firstRoutineCompletionGuideShown.collectAsState(initial = true)
         // 완료 축하 화면에 다녀와도 첫 완료 기록이 남도록 retained로 둔다.
         var isWidgetGuidePending by rememberRetained { mutableStateOf(false) }
         // 홈에 처음 들어왔을 때 한 번만 광고 추적 권한과 광고 동의 확인을 시작한다.
@@ -178,6 +182,8 @@ class HomePresenter(
         var reminderToEnableAfterSettings by rememberRetained { mutableStateOf<NotificationReminder?>(null) }
         var isTaskCompletionTooltipDismissalRequested by remember { mutableStateOf(false) }
         var isRoutineSettingsTooltipDismissalRequested by remember { mutableStateOf(false) }
+        var isFirstStreakGuideRequested by remember { mutableStateOf(false) }
+        var isFirstRoutineCompletionGuideRequested by remember { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
         val recentEmojiSaveJobs = remember { mutableListOf<kotlinx.coroutines.Job>() }
         val selectionLoadGeneration = remember { longArrayOf(0L) }
@@ -219,6 +225,27 @@ class HomePresenter(
                 effect = newEffect
             } else {
                 pendingEffects.addLast(newEffect)
+            }
+        }
+
+        fun handleTaskCompletionGuides(
+            isDailyResetEnabled: Boolean,
+            previousStreak: Int,
+        ) {
+            if (previousStreak == 0 && !firstStreakGuideShown && !isFirstStreakGuideRequested) {
+                isFirstStreakGuideRequested = true
+                emitEffect(HomeScreen.Effect.ShowFirstStreakGuideSnackbar)
+                scope.launch { settingsRepository.markFirstStreakGuideShown() }
+                return
+            }
+            if (
+                isDailyResetEnabled &&
+                !firstRoutineCompletionGuideShown &&
+                !isFirstRoutineCompletionGuideRequested
+            ) {
+                isFirstRoutineCompletionGuideRequested = true
+                emitEffect(HomeScreen.Effect.ShowFirstRoutineCompletionGuideSnackbar)
+                scope.launch { settingsRepository.markFirstRoutineCompletionGuideShown() }
             }
         }
 
@@ -707,15 +734,24 @@ class HomePresenter(
                 )
         }
 
+        fun updateDailyResetDraft(enabled: Boolean) {
+            val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.Cell ?: return
+            bottomSheet =
+                currentSheet.copy(
+                    bandalartData = currentSheet.bandalartData.copy(dailyResetEnabled = enabled),
+                )
+        }
+
         suspend fun saveCell() {
             val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.Cell ?: return
             val currentBandalart = currentSheet.bandalartData
             val currentCell = currentSheet.cellData
             val title = currentCell.title?.trim()
             val dueDate = currentCell.dueDate?.ifEmpty { null }
+            val previousStreak = completionStreak
 
             when (currentSheet.cellType) {
-                CellType.MAIN ->
+                CellType.MAIN -> {
                     bandalartRepository.updateBandalartMainCell(
                         bandalartId = currentBandalart.id,
                         cellId = currentCell.id,
@@ -729,6 +765,13 @@ class HomePresenter(
                                 subColor = currentBandalart.subColor,
                             ),
                     )
+                    if (currentBandalart.dailyResetEnabled != currentSheet.initialBandalartData.dailyResetEnabled) {
+                        bandalartRepository.setDailyResetEnabled(
+                            bandalartId = currentBandalart.id,
+                            enabled = currentBandalart.dailyResetEnabled,
+                        )
+                    }
+                }
 
                 CellType.SUB ->
                     bandalartRepository.updateBandalartSubCell(
@@ -762,6 +805,10 @@ class HomePresenter(
             ) {
                 userActionTracker.track(UserAction.CompleteTask(UserAction.TaskSource.CELL_SHEET))
                 requestWidgetGuide()
+                handleTaskCompletionGuides(
+                    isDailyResetEnabled = currentBandalart.dailyResetEnabled,
+                    previousStreak = previousStreak,
+                )
             }
             bottomSheet = null
         }
@@ -773,6 +820,7 @@ class HomePresenter(
             dismissTaskCompletionTooltip()
             if (!togglingTaskCellIds.add(currentCell.id)) return
             val updatedCompletion = !currentCell.isCompleted
+            val previousStreak = completionStreak
 
             try {
                 runCatching {
@@ -811,7 +859,13 @@ class HomePresenter(
                             refreshedCell.isCompleted == updatedCompletion
                         ) {
                             emitEffect(HomeScreen.Effect.PlayTaskCompletionHaptic(currentCell.id))
-                            if (updatedCompletion) requestWidgetGuide()
+                            if (updatedCompletion) {
+                                requestWidgetGuide()
+                                handleTaskCompletionGuides(
+                                    isDailyResetEnabled = refreshedBandalart.bandalartData.dailyResetEnabled,
+                                    previousStreak = previousStreak,
+                                )
+                            }
                         }
                     }
                 }.onFailure { exception ->
@@ -1323,6 +1377,9 @@ class HomePresenter(
                         mainColor = event.mainColor,
                         subColor = event.subColor,
                     )
+
+                is HomeScreen.Event.UpdateDailyResetDraft ->
+                    updateDailyResetDraft(event.enabled)
 
                 HomeScreen.Event.OpenDatePicker -> {
                     val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.Cell

@@ -115,6 +115,7 @@
 - [넓은 화면 반다라트 표 레이아웃](features/home/WIDE_SCREEN_BOARD_LAYOUT_STRATEGY.md)
 - [연속 달성과 위젯 진행률](features/home/COMPLETION_STREAK_WIDGET_PROGRESS_STRATEGY.md)
 - [완료 기록 히트맵(잔디)](features/home/COMPLETION_HEATMAP_STRATEGY.md)
+- [스트릭 및 매일 반복(루틴) 목표 기능 인지 개선](features/routines/STREAK_ROUTINE_DISCOVERABILITY_STRATEGY.md)
 - [온보딩 달성 기록 소개와 첫 완료 뒤 위젯 안내](features/home/ONBOARDING_RECORD_INTRO_WIDGET_GUIDE_STRATEGY.md)
 - [반다라트 템플릿 catalog v1](features/templates/BANDALART_TEMPLATE_CATALOG_V1_STRATEGY.md)
 - [앱 다국어 지원 8개 언어 확장 전략](features/i18n/LOCALIZATION_EXPANSION_STRATEGY.md)

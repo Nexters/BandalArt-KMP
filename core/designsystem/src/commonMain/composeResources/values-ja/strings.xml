@@ -59,6 +59,10 @@
     <string name="home_empty_title">メイン目標を入力してください</string>
     <string name="home_complete_ratio">達成率 %1$d%</string>
     <string name="home_completion_streak">🔥 %1$d日連続</string>
+    <string name="home_completion_streak_empty">今日の初記録</string>
+    <string name="home_daily_reset_badge">毎日くり返し</string>
+    <string name="home_first_streak_guide">今日の初記録！明日も1つ達成すると連続記録が続きます</string>
+    <string name="home_first_routine_completion_guide">今日は完了！明日またチェックできます</string>
     <string name="home_complete">達成完了！</string>
 
     <!-- BandalartChart.kt -->

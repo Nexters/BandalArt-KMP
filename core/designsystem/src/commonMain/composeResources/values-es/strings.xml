@@ -59,6 +59,10 @@
     <string name="home_empty_title">Ingresa tu meta principal</string>
     <string name="home_complete_ratio">Progreso %1$d%</string>
     <string name="home_completion_streak">🔥 Racha de %1$d días</string>
+    <string name="home_completion_streak_empty">Primer registro</string>
+    <string name="home_daily_reset_badge">Repetición diaria</string>
+    <string name="home_first_streak_guide">¡Primer registro hoy! Completa una tarea mañana para crear tu racha</string>
+    <string name="home_first_routine_completion_guide">¡Listo por hoy! Podrás volver a marcarlo mañana</string>
     <string name="home_complete">¡Todo completado!</string>
 
     <!-- BandalartChart.kt -->

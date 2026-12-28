@@ -61,7 +61,11 @@ interface BandalartDao {
 
     /** 반다라트 생성 (메인 셀 1개, 서브 셀 4개, 각 서브 셀당 하위 셀 5개) */
     @Transaction
-    suspend fun createBandalartTree(template: CreateBandalartDto? = null): Long {
+    suspend fun createBandalartTree(
+        template: CreateBandalartDto? = null,
+        today: String? = null,
+    ): Long {
+        val dailyResetEnabled = template?.dailyResetEnabled == true
         // 1. 기본 반다라트 생성
         val bandalartId =
             createBandalart(
@@ -70,6 +74,8 @@ interface BandalartDao {
                     subColor = "#111827",
                     profileEmoji = template?.profileEmoji,
                     title = template?.title,
+                    dailyResetEnabled = dailyResetEnabled,
+                    lastDailyResetDate = if (dailyResetEnabled) today else null,
                 ),
             )
 
@@ -118,6 +124,7 @@ interface BandalartDao {
     suspend fun applyTemplateToBandalart(
         bandalartId: Long,
         template: CreateBandalartDto,
+        today: String? = null,
     ): Boolean {
         val bandalart = findBandalart(bandalartId) ?: return false
         val mainCell = findBandalartMainCell(bandalartId)?.cell ?: return false
@@ -129,6 +136,8 @@ interface BandalartDao {
                 profileEmoji = template.profileEmoji,
                 isCompleted = false,
                 completionRatio = 0,
+                dailyResetEnabled = template.dailyResetEnabled,
+                lastDailyResetDate = if (template.dailyResetEnabled) today else null,
             ),
         )
         updateCell(

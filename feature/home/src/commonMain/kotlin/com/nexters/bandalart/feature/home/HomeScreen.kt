@@ -156,6 +156,10 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
 
         data object ShowCompletionResetNoChangesSnackbar : Effect
 
+        data object ShowFirstStreakGuideSnackbar : Effect
+
+        data object ShowFirstRoutineCompletionGuideSnackbar : Effect
+
         data object ShowMainGoalToast : Effect
 
         data object OpenSupportMail : Effect
@@ -251,6 +255,10 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         data class UpdateThemeColor(
             val mainColor: String,
             val subColor: String,
+        ) : Event
+
+        data class UpdateDailyResetDraft(
+            val enabled: Boolean,
         ) : Event
 
         data object OpenDatePicker : Event

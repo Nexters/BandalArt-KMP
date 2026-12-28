@@ -76,4 +76,25 @@ class BandalartTemplateCatalogTest {
         }
         assertEquals(null, BandalartTemplateId.fromStoredValue("unknown_v1"))
     }
+
+    @Test
+    fun habitTemplatesEnableDailyResetByDefaultAcrossAllLanguages() {
+        val expectedRoutineIds =
+            setOf(
+                BandalartTemplateId.DAILY_ROUTINE_V1,
+                BandalartTemplateId.WORKOUT_HABIT_V1,
+                BandalartTemplateId.READING_HABIT_V1,
+                BandalartTemplateId.HEALTHY_EATING_V1,
+            )
+
+        BandalartTemplateLanguage.entries.forEach { language ->
+            val routineIds =
+                BandalartTemplateCatalog
+                    .templates(language)
+                    .filter { it.dailyResetEnabled }
+                    .map { it.id }
+                    .toSet()
+            assertEquals(expectedRoutineIds, routineIds, "$language routine template IDs mismatch")
+        }
+    }
 }

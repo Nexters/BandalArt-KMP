@@ -31,6 +31,8 @@ class FakeSettingsRepository(
     initialTaskCompletionTooltipDismissed: Boolean = false,
     initialRoutineSettingsTooltipDismissed: Boolean = false,
     initialWidgetGuideShown: Boolean = false,
+    initialFirstStreakGuideShown: Boolean = true,
+    initialFirstRoutineCompletionGuideShown: Boolean = true,
     private val beforeRecentEmojiSave: suspend (String) -> Unit = {},
 ) : SettingsRepository {
     private val themeModeState = MutableStateFlow(initialThemeMode)
@@ -43,6 +45,9 @@ class FakeSettingsRepository(
     private val routineSettingsTooltipDismissedState =
         MutableStateFlow(initialRoutineSettingsTooltipDismissed)
     private val widgetGuideShownState = MutableStateFlow(initialWidgetGuideShown)
+    private val firstStreakGuideShownState = MutableStateFlow(initialFirstStreakGuideShown)
+    private val firstRoutineCompletionGuideShownState =
+        MutableStateFlow(initialFirstRoutineCompletionGuideShown)
 
     override val themeMode = themeModeState.asStateFlow()
     override val recentEmojis = recentEmojisState.asStateFlow()
@@ -53,6 +58,8 @@ class FakeSettingsRepository(
     override val taskCompletionTooltipDismissed = taskCompletionTooltipDismissedState.asStateFlow()
     override val routineSettingsTooltipDismissed = routineSettingsTooltipDismissedState.asStateFlow()
     override val widgetGuideShown = widgetGuideShownState.asStateFlow()
+    override val firstStreakGuideShown = firstStreakGuideShownState.asStateFlow()
+    override val firstRoutineCompletionGuideShown = firstRoutineCompletionGuideShownState.asStateFlow()
 
     val savedThemeModes = mutableListOf<ThemeMode>()
     val savedRecentEmojis = mutableListOf<String>()
@@ -61,6 +68,10 @@ class FakeSettingsRepository(
     var routineSettingsTooltipDismissals = 0
         private set
     var widgetGuideShownMarks = 0
+        private set
+    var firstStreakGuideShownMarks = 0
+        private set
+    var firstRoutineCompletionGuideShownMarks = 0
         private set
 
     override suspend fun setThemeMode(themeMode: ThemeMode) {
@@ -105,5 +116,15 @@ class FakeSettingsRepository(
     override suspend fun markWidgetGuideShown() {
         widgetGuideShownMarks += 1
         widgetGuideShownState.value = true
+    }
+
+    override suspend fun markFirstStreakGuideShown() {
+        firstStreakGuideShownMarks += 1
+        firstStreakGuideShownState.value = true
+    }
+
+    override suspend fun markFirstRoutineCompletionGuideShown() {
+        firstRoutineCompletionGuideShownMarks += 1
+        firstRoutineCompletionGuideShownState.value = true
     }
 }

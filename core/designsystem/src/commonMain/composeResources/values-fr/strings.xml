@@ -59,6 +59,10 @@
     <string name="home_empty_title">Saisissez votre objectif principal</string>
     <string name="home_complete_ratio">Progression %1$d%</string>
     <string name="home_completion_streak">🔥 Série de %1$d jours</string>
+    <string name="home_completion_streak_empty">Premier suivi</string>
+    <string name="home_daily_reset_badge">Chaque jour</string>
+    <string name="home_first_streak_guide">Premier suivi aujourd’hui ! Complétez une tâche demain pour lancer votre série</string>
+    <string name="home_first_routine_completion_guide">Fait pour aujourd’hui ! Vous pourrez le recocher demain</string>
     <string name="home_complete">Objectifs atteints !</string>
 
     <!-- BandalartChart.kt -->

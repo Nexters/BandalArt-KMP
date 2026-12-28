@@ -48,6 +48,8 @@ class BandalartDataStore(
         private const val TASK_COMPLETION_TOOLTIP_DISMISSED_V1 = "task_completion_tooltip_dismissed_v1"
         private const val ROUTINE_SETTINGS_TOOLTIP_DISMISSED_V1 = "routine_settings_tooltip_dismissed_v1"
         private const val WIDGET_GUIDE_SHOWN_V1 = "widget_guide_shown_v1"
+        private const val FIRST_STREAK_GUIDE_SHOWN_V1 = "first_streak_guide_shown_v1"
+        private const val FIRST_ROUTINE_COMPLETION_GUIDE_SHOWN_V1 = "first_routine_completion_guide_shown_v1"
         private const val ONBOARDING_RECORD_INTRO_SHOWN_V1 = "onboarding_record_intro_shown_v1"
         private const val MAX_BANDALART_SLOTS = "max_bandalart_slots"
         private const val PENDING_REWARDED_REQUEST_ID = "pending_rewarded_request_id"
@@ -73,6 +75,9 @@ class BandalartDataStore(
     private val routineSettingsTooltipDismissedKey =
         booleanPreferencesKey(ROUTINE_SETTINGS_TOOLTIP_DISMISSED_V1)
     private val widgetGuideShownKey = booleanPreferencesKey(WIDGET_GUIDE_SHOWN_V1)
+    private val firstStreakGuideShownKey = booleanPreferencesKey(FIRST_STREAK_GUIDE_SHOWN_V1)
+    private val firstRoutineCompletionGuideShownKey =
+        booleanPreferencesKey(FIRST_ROUTINE_COMPLETION_GUIDE_SHOWN_V1)
     private val onboardingRecordIntroShownKey = booleanPreferencesKey(ONBOARDING_RECORD_INTRO_SHOWN_V1)
     private val maxBandalartSlotsKey = intPreferencesKey(MAX_BANDALART_SLOTS)
     private val pendingRewardedRequestIdKey = longPreferencesKey(PENDING_REWARDED_REQUEST_ID)
@@ -292,6 +297,24 @@ class BandalartDataStore(
                 else
                     throw exception
             }.map { preferences -> preferences[widgetGuideShownKey] ?: false }
+
+    val firstStreakGuideShown =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException)
+                    emit(emptyPreferences())
+                else
+                    throw exception
+            }.map { preferences -> preferences[firstStreakGuideShownKey] ?: false }
+
+    val firstRoutineCompletionGuideShown =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException)
+                    emit(emptyPreferences())
+                else
+                    throw exception
+            }.map { preferences -> preferences[firstRoutineCompletionGuideShownKey] ?: false }
 
     val recentBandalartId =
         dataStore.data
@@ -525,6 +548,18 @@ class BandalartDataStore(
     suspend fun markWidgetGuideShown() {
         dataStore.edit { preferences ->
             preferences[widgetGuideShownKey] = true
+        }
+    }
+
+    suspend fun markFirstStreakGuideShown() {
+        dataStore.edit { preferences ->
+            preferences[firstStreakGuideShownKey] = true
+        }
+    }
+
+    suspend fun markFirstRoutineCompletionGuideShown() {
+        dataStore.edit { preferences ->
+            preferences[firstRoutineCompletionGuideShownKey] = true
         }
     }
 

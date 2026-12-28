@@ -30,6 +30,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -79,12 +81,15 @@ import bandalart.core.designsystem.generated.resources.empty_emoji_description
 import bandalart.core.designsystem.generated.resources.home_complete
 import bandalart.core.designsystem.generated.resources.home_complete_ratio
 import bandalart.core.designsystem.generated.resources.home_completion_streak
+import bandalart.core.designsystem.generated.resources.home_completion_streak_empty
+import bandalart.core.designsystem.generated.resources.home_daily_reset_badge
 import bandalart.core.designsystem.generated.resources.home_empty_title
 import bandalart.core.designsystem.generated.resources.home_routine_settings_tooltip
 import bandalart.core.designsystem.generated.resources.ic_edit
 import bandalart.core.designsystem.generated.resources.ic_empty_emoji
 import bandalart.core.designsystem.generated.resources.ic_option
 import bandalart.core.designsystem.generated.resources.option_description
+import bandalart.core.designsystem.generated.resources.routine_settings_title
 import bandalart.core.designsystem.generated.resources.settings_weekly_review_open
 import com.nexters.bandalart.core.common.extension.toColor
 import com.nexters.bandalart.core.common.extension.toFormatDate
@@ -234,52 +239,104 @@ fun HomeHeader(
                                 )
                             }
                         }
-                        if (completionStreak > 0) {
-                            add {
-                                val streakDescription =
+                        add {
+                            val streakDescription =
+                                if (completionStreak > 0) {
                                     stringResource(Res.string.home_completion_streak, completionStreak)
-                                AnimatedContent(
-                                    targetState = completionStreak,
-                                    transitionSpec = {
-                                        if (animateStreak) {
-                                            (
-                                                slideInVertically(
-                                                    tween(STREAK_ROLL_MILLIS, easing = LinearOutSlowInEasing),
-                                                ) { it / 2 } + fadeIn(tween(STREAK_FADE_IN_MILLIS))
-                                            ) togetherWith
-                                                (
-                                                    slideOutVertically(
-                                                        tween(STREAK_ROLL_MILLIS, easing = LinearOutSlowInEasing),
-                                                    ) { -it / 2 } + fadeOut(tween(STREAK_FADE_OUT_MILLIS))
-                                                )
-                                        } else {
-                                            EnterTransition.None togetherWith ExitTransition.None
-                                        }
-                                    },
-                                    modifier =
-                                        Modifier
-                                            .clickable(
-                                                onClickLabel = stringResource(Res.string.settings_weekly_review_open),
-                                                role = Role.Button,
-                                                onClick = { onHomeUiAction(HomeScreen.Event.OpenWeeklyReview) },
-                                            ).clearAndSetSemantics {
-                                                text = AnnotatedString(streakDescription)
-                                            },
-                                    label = "completionStreakRoll",
-                                ) { shownStreak ->
-                                    Text(
-                                        text = stringResource(Res.string.home_completion_streak, shownStreak),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.W500,
-                                        modifier = Modifier.padding(vertical = 4.dp),
-                                        letterSpacing = (-0.24).sp,
-                                    )
+                                } else {
+                                    stringResource(Res.string.home_completion_streak_empty)
                                 }
+                            AnimatedContent(
+                                targetState = completionStreak,
+                                transitionSpec = {
+                                    if (animateStreak) {
+                                        (
+                                            slideInVertically(
+                                                tween(STREAK_ROLL_MILLIS, easing = LinearOutSlowInEasing),
+                                            ) { it / 2 } + fadeIn(tween(STREAK_FADE_IN_MILLIS))
+                                        ) togetherWith
+                                            (
+                                                slideOutVertically(
+                                                    tween(STREAK_ROLL_MILLIS, easing = LinearOutSlowInEasing),
+                                                ) { -it / 2 } + fadeOut(tween(STREAK_FADE_OUT_MILLIS))
+                                            )
+                                    } else {
+                                        EnterTransition.None togetherWith ExitTransition.None
+                                    }
+                                },
+                                modifier =
+                                    Modifier
+                                        .clickable(
+                                            onClickLabel = stringResource(Res.string.settings_weekly_review_open),
+                                            role = Role.Button,
+                                            onClick = { onHomeUiAction(HomeScreen.Event.OpenWeeklyReview) },
+                                        ).clearAndSetSemantics {
+                                            text = AnnotatedString(streakDescription)
+                                        },
+                                label = "completionStreakRoll",
+                            ) { shownStreak ->
+                                Text(
+                                    text =
+                                        if (shownStreak > 0) {
+                                            stringResource(Res.string.home_completion_streak, shownStreak)
+                                        } else {
+                                            stringResource(Res.string.home_completion_streak_empty)
+                                        },
+                                    color =
+                                        if (shownStreak > 0) {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        } else {
+                                            MaterialTheme.colorScheme.outline
+                                        },
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.W500,
+                                    modifier = Modifier.padding(vertical = 4.dp),
+                                    letterSpacing = (-0.24).sp,
+                                )
                             }
                         }
                     },
             )
+            if (bandalartData.dailyResetEnabled) {
+                val dailyResetLabel = stringResource(Res.string.home_daily_reset_badge)
+                Box(
+                    modifier =
+                        Modifier
+                            .padding(end = if (bandalartData.isCompleted) 6.dp else 0.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                                shape = RoundedCornerShape(24.dp),
+                            ).clickable(
+                                onClickLabel = stringResource(Res.string.routine_settings_title),
+                                role = Role.Button,
+                                onClick = { onHomeUiAction(HomeScreen.Event.OpenRoutineSettings) },
+                            ).clearAndSetSemantics {
+                                text = AnnotatedString(dailyResetLabel)
+                            },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(12.dp),
+                        )
+                        Text(
+                            text = dailyResetLabel,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.W600,
+                            modifier = Modifier.padding(start = 2.dp),
+                            letterSpacing = (-0.2).sp,
+                        )
+                    }
+                }
+            }
             if (bandalartData.isCompleted) {
                 Box(
                     modifier

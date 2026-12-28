@@ -51,6 +51,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -79,6 +80,9 @@ import bandalart.core.designsystem.generated.resources.edit_description
 import bandalart.core.designsystem.generated.resources.empty_emoji_description
 import bandalart.core.designsystem.generated.resources.ic_edit
 import bandalart.core.designsystem.generated.resources.ic_empty_emoji
+import bandalart.core.designsystem.generated.resources.routine_settings_daily_reset_description
+import bandalart.core.designsystem.generated.resources.routine_settings_daily_reset_title
+import bandalart.core.designsystem.generated.resources.routine_settings_title
 import com.nexters.bandalart.core.ui.component.BandalartSheetContent
 import com.nexters.bandalart.core.ui.component.bandalartSheetContainerColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetBackgroundColor
@@ -366,6 +370,59 @@ fun BandalartBottomSheet(
                                 modifier = Modifier.fillMaxWidth(),
                                 thickness = 1.dp,
                                 color = MaterialTheme.colorScheme.outline,
+                            )
+                        }
+                        if (cellType == CellType.MAIN) {
+                            Spacer(modifier = Modifier.height(28.dp))
+                            BottomSheetSubTitleText(text = stringResource(Res.string.routine_settings_title))
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                BottomSheetContentText(
+                                    modifier =
+                                        Modifier
+                                            .align(Alignment.CenterStart)
+                                            .padding(end = 68.dp),
+                                    text = stringResource(Res.string.routine_settings_daily_reset_title),
+                                )
+                                AdaptiveWidget(
+                                    material = {
+                                        Switch(
+                                            checked = bottomSheetData.bandalartData.dailyResetEnabled,
+                                            onCheckedChange = { enabled ->
+                                                onHomeUiAction(HomeScreen.Event.UpdateDailyResetDraft(enabled))
+                                            },
+                                            colors =
+                                                SwitchDefaults.colors(
+                                                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                                    uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+                                                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                                    checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                                ),
+                                            modifier =
+                                                Modifier
+                                                    .align(Alignment.CenterEnd)
+                                                    .width(52.dp)
+                                                    .height(28.dp),
+                                        )
+                                    },
+                                    cupertino = {
+                                        CupertinoSwitch(
+                                            checked = bottomSheetData.bandalartData.dailyResetEnabled,
+                                            onCheckedChange = { enabled ->
+                                                onHomeUiAction(HomeScreen.Event.UpdateDailyResetDraft(enabled))
+                                            },
+                                            modifier = Modifier.align(Alignment.CenterEnd),
+                                        )
+                                    },
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(Res.string.routine_settings_daily_reset_description),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (cellType == CellType.TASK) {

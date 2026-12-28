@@ -63,7 +63,11 @@ class DefaultBandalartRepository(
     override suspend fun createBandalart(templateId: BandalartTemplateId?): BandalartEntity {
         val templateLanguage = BandalartTemplateLanguage.fromLanguageTag(localeProvider().language.languageTag)
         val template = templateId?.let { BandalartTemplateCatalog.find(it, templateLanguage) }
-        val bandalartId = bandalartDao.createBandalartTree(template?.toCreateDto())
+        val bandalartId =
+            bandalartDao.createBandalartTree(
+                template = template?.toCreateDto(),
+                today = dailyResetDateProvider.today().toString(),
+            )
         return bandalartDao.getBandalart(bandalartId).toEntity().also {
             deadlineReminderReconciler.reconcileAll()
         }
@@ -75,7 +79,12 @@ class DefaultBandalartRepository(
     ): BandalartEntity? {
         val templateLanguage = BandalartTemplateLanguage.fromLanguageTag(localeProvider().language.languageTag)
         val template = BandalartTemplateCatalog.find(templateId, templateLanguage)
-        val applied = bandalartDao.applyTemplateToBandalart(bandalartId, template.toCreateDto())
+        val applied =
+            bandalartDao.applyTemplateToBandalart(
+                bandalartId = bandalartId,
+                template = template.toCreateDto(),
+                today = dailyResetDateProvider.today().toString(),
+            )
         if (!applied) return null
         return bandalartDao.getBandalart(bandalartId).toEntity().also {
             deadlineReminderReconciler.reconcileAll()
@@ -298,4 +307,5 @@ private fun com.nexters.bandalart.core.domain.template.BandalartTemplate.toCreat
                     tasks = subGoal.tasks,
                 )
             },
+        dailyResetEnabled = dailyResetEnabled,
     )
