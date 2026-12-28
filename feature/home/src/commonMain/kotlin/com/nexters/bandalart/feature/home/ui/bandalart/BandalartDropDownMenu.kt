@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.action_delete
 import bandalart.core.designsystem.generated.resources.action_save
@@ -49,7 +48,6 @@ import bandalart.core.designsystem.generated.resources.ic_trash
 import bandalart.core.designsystem.generated.resources.routine_settings_title
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.Error
-import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.ui.component.bandalartMenuContainerColor
 import com.nexters.bandalart.core.ui.component.rememberBandalartMenuBackdrop
 import com.nexters.bandalart.feature.home.HomeScreen
@@ -112,14 +110,12 @@ fun BandalartDropDownMenu(
                             Text(
                                 text = stringResource(Res.string.action_save),
                                 color = MaterialTheme.colorScheme.onSurface,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.W500,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.W500),
                                 modifier =
                                     Modifier
                                         .fillMaxHeight()
                                         .padding(start = 13.dp)
                                         .align(CenterVertically),
-                                fontFamily = pretendardFontFamily(),
                             )
                         }
                     },
@@ -147,14 +143,12 @@ fun BandalartDropDownMenu(
                             Text(
                                 text = stringResource(Res.string.routine_settings_title),
                                 color = MaterialTheme.colorScheme.onSurface,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.W500,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.W500),
                                 modifier =
                                     Modifier
                                         .fillMaxHeight()
                                         .padding(start = 13.dp)
                                         .align(CenterVertically),
-                                fontFamily = pretendardFontFamily(),
                             )
                         }
                     },
@@ -182,14 +176,12 @@ fun BandalartDropDownMenu(
                             Text(
                                 text = stringResource(Res.string.action_delete),
                                 color = Error,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.W500,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.W500),
                                 modifier =
                                     Modifier
                                         .fillMaxHeight()
                                         .padding(start = 13.dp)
                                         .align(CenterVertically),
-                                fontFamily = pretendardFontFamily(),
                             )
                         }
                     },
@@ -218,7 +210,10 @@ fun BandalartDropDownMenu(
                         )
                     },
                 ) {
-                    Text(text = stringResource(Res.string.action_save), fontFamily = pretendardFontFamily())
+                    Text(
+                        text = stringResource(Res.string.action_save),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.W500),
+                    )
                 }
                 MenuAction(
                     onClick = { onAction(HomeScreen.Event.OpenRoutineSettings) },
@@ -230,7 +225,10 @@ fun BandalartDropDownMenu(
                         )
                     },
                 ) {
-                    Text(text = stringResource(Res.string.routine_settings_title), fontFamily = pretendardFontFamily())
+                    Text(
+                        text = stringResource(Res.string.routine_settings_title),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.W500),
+                    )
                 }
                 MenuAction(
                     onClick = { onAction(HomeScreen.Event.OpenBandalartDeleteDialog) },
@@ -244,7 +242,10 @@ fun BandalartDropDownMenu(
                         )
                     },
                 ) {
-                    Text(text = stringResource(Res.string.action_delete), fontFamily = pretendardFontFamily())
+                    Text(
+                        text = stringResource(Res.string.action_delete),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.W500),
+                    )
                 }
             }
         },

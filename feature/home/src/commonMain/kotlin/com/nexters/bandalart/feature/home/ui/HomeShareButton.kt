@@ -16,7 +16,14 @@
 
 package com.nexters.bandalart.feature.home.ui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOutBack
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -26,9 +33,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,8 +47,8 @@ import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.action_share
 import bandalart.core.designsystem.generated.resources.ic_share
 import bandalart.core.designsystem.generated.resources.share_description
-import com.nexters.bandalart.core.common.extension.clickableSingle
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.nexters.bandalart.core.common.extension.rememberSingleClick
 import zone.ien.hig.CupertinoLiquidButton
@@ -59,13 +70,36 @@ fun HomeShareButton(
 ) {
     AdaptiveWidget(
         material = {
+            val reduceMotion = isReduceMotionEnabled()
+            val interactionSource = remember { MutableInteractionSource() }
+            val isPressed by interactionSource.collectIsPressedAsState()
+            val pressScale = remember { Animatable(1f) }
+
+            LaunchedEffect(isPressed, reduceMotion) {
+                if (reduceMotion) {
+                    pressScale.snapTo(1f)
+                } else if (isPressed) {
+                    pressScale.animateTo(SHARE_BUTTON_PRESS_SCALE, tween(SHARE_BUTTON_PRESS_MILLIS))
+                } else {
+                    pressScale.animateTo(1f, tween(SHARE_BUTTON_RELEASE_MILLIS, easing = EaseOutBack))
+                }
+            }
+
             Box(
                 modifier =
                     modifier
                         .wrapContentSize()
-                        .clip(RoundedCornerShape(18.dp))
+                        .graphicsLayer {
+                            val scale = if (reduceMotion) 1f else pressScale.value
+                            scaleX = scale
+                            scaleY = scale
+                        }.clip(RoundedCornerShape(18.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickableSingle { onShareButtonClick() },
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = LocalIndication.current,
+                            onClick = rememberSingleClick(onShareButtonClick),
+                        ),
                 contentAlignment = Alignment.Center,
             ) {
                 HomeShareLabel(modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 20.dp, bottom = 8.dp))
@@ -104,6 +138,10 @@ private fun HomeShareLabel(modifier: Modifier = Modifier) {
         )
     }
 }
+
+private const val SHARE_BUTTON_PRESS_SCALE = 0.95f
+private const val SHARE_BUTTON_PRESS_MILLIS = 80
+private const val SHARE_BUTTON_RELEASE_MILLIS = 260
 
 // @ComponentPreview
 @Preview
