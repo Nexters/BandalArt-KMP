@@ -44,6 +44,7 @@ import bandalart.core.designsystem.generated.resources.action_share
 import bandalart.core.designsystem.generated.resources.complete_title
 import com.eygraber.uri.Uri
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.InAppReviewGateway
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.ui.LocalPlatformFeatures
@@ -68,10 +69,12 @@ internal fun Complete(
     state: CompleteScreen.State,
     modifier: Modifier,
     imageHandlerProvider: ImageHandlerProvider,
+    inAppReviewGateway: InAppReviewGateway,
 ) {
     HandleCompleteEffects(
         state = state,
         imageHandlerProvider = imageHandlerProvider,
+        inAppReviewGateway = inAppReviewGateway,
     )
 
     PlatformTaskCompletionHaptic(

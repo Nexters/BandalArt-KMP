@@ -21,6 +21,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.nexters.bandalart.FirebaseUserActionTracker
 import com.nexters.bandalart.core.common.NoOpBannerAdHost
 import com.nexters.bandalart.core.common.NoOpExitDialogHost
+import com.nexters.bandalart.core.common.NoOpInAppReviewGateway
 import com.nexters.bandalart.core.common.NoOpRewardedAdGateway
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
@@ -72,12 +73,14 @@ class AppGraphTest {
         assertSame(NoOpBannerAdHost, appGraph.bannerAdHost)
         assertSame(NoOpExitDialogHost, appGraph.exitDialogHost)
         assertSame(appGraph.imageHandlerProvider, appGraph.imageHandlerProvider)
+        assertSame(NoOpInAppReviewGateway, appGraph.inAppReviewGateway)
         assertSame(appGraph.supportMailLauncher, appGraph.supportMailLauncher)
         assertSame(appGraph.rewardedAdGateway, appGraph.rewardedAdGateway)
         assertSame(appGraph.bandalartRepository, appGraph.bandalartRepository)
         assertSame(appGraph.bandalartWidgetRepository, appGraph.bandalartWidgetRepository)
         assertSame(appGraph.bandalartWidgetLaunchTarget, appGraph.bandalartWidgetLaunchTarget)
         assertSame(appGraph.bandalartSlotRepository, appGraph.bandalartSlotRepository)
+        assertSame(appGraph.inAppReviewRepository, appGraph.inAppReviewRepository)
         assertSame(appGraph.inAppUpdateRepository, appGraph.inAppUpdateRepository)
         assertSame(appGraph.onboardingRepository, appGraph.onboardingRepository)
         assertSame(appGraph.settingsRepository, appGraph.settingsRepository)

@@ -128,6 +128,7 @@
 - [설정 bottom sheet typography](features/settings/SETTINGS_BOTTOM_SHEET_TYPOGRAPHY_STRATEGY.md)
 - [설정 theme](features/settings/SETTINGS_THEME_STRATEGY.md)
 - [foreground 인앱 업데이트](features/updates/IN_APP_UPDATE_FOREGROUND_STRATEGY.md)
+- [인앱 리뷰 요청 전략](features/reviews/IN_APP_REVIEW_STRATEGY.md)
 
 ### Widgets
 

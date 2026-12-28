@@ -35,6 +35,7 @@ import com.nexters.bandalart.di.metro.installAndroidDeadlineReminderInfrastructu
 import com.nexters.bandalart.di.metro.observeAndroidWidgetStateChanges
 import com.nexters.bandalart.di.metro.reconcileAndroidDeadlineReminders
 import com.nexters.bandalart.di.metro.recordRewardedCreation
+import com.nexters.bandalart.review.AndroidInAppReviewGateway
 import com.nexters.bandalart.widget.BandalartGlanceWidget
 import com.nexters.bandalart.widget.BandalartWidgetProcessLifecycleObserver
 import com.nexters.bandalart.widget.BandalartWidgetRefreshRunner
@@ -66,6 +67,7 @@ class BandalartApplication : Application() {
         super.onCreate()
 
         val rewardedAdGateway = DelegatingRewardedAdGateway()
+        val inAppReviewGateway = AndroidInAppReviewGateway(this)
         val bannerAdHost = AndroidBannerAdHost(adsInitializer::awaitInitialized)
         val exitDialogHost = AndroidExitDialogHost(adsInitializer::awaitInitialized)
         appGraph =
@@ -75,6 +77,7 @@ class BandalartApplication : Application() {
                 exitDialogHost = exitDialogHost,
                 adPrivacyOptionsHost = adConsentManager,
                 rewardedAdGateway = rewardedAdGateway,
+                inAppReviewGateway = inAppReviewGateway,
                 backupApiConfig =
                     BackupApiConfig(
                         url = BuildConfig.SUPABASE_URL,

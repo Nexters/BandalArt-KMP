@@ -54,6 +54,8 @@ class BandalartDataStore(
         private const val PENDING_REWARDED_TARGET_SLOTS = "pending_rewarded_target_slots"
         private const val PENDING_REWARDED_GRANTED = "pending_rewarded_granted"
         private const val PENDING_REWARDED_TEMPLATE_ID = "pending_rewarded_template_id"
+        private const val IN_APP_REVIEW_LAST_REQUESTED_AT_MS = "in_app_review_last_requested_at_ms"
+        private const val IN_APP_REVIEW_LAST_REQUESTED_APP_VERSION = "in_app_review_last_requested_app_version"
         private const val MAX_RECENT_EMOJIS = 12
     }
 
@@ -77,6 +79,8 @@ class BandalartDataStore(
     private val pendingRewardedTargetSlotsKey = intPreferencesKey(PENDING_REWARDED_TARGET_SLOTS)
     private val pendingRewardedGrantedKey = booleanPreferencesKey(PENDING_REWARDED_GRANTED)
     private val pendingRewardedTemplateIdKey = stringPreferencesKey(PENDING_REWARDED_TEMPLATE_ID)
+    private val inAppReviewLastRequestedAtKey = longPreferencesKey(IN_APP_REVIEW_LAST_REQUESTED_AT_MS)
+    private val inAppReviewLastRequestedAppVersionKey = stringPreferencesKey(IN_APP_REVIEW_LAST_REQUESTED_APP_VERSION)
 
     suspend fun resolveMaxBandalartSlots(minimumSlots: Int): Int {
         var resolvedSlots = minimumSlots
@@ -534,6 +538,36 @@ class BandalartDataStore(
                 (listOf(emoji) + currentEmojis.filterNot { it == emoji })
                     .take(MAX_RECENT_EMOJIS)
             preferences[recentEmojisKey] = Json.encodeToString(updatedEmojis)
+        }
+    }
+
+    suspend fun getInAppReviewLastRequestedAtEpochMillis(): Long? =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }.first()[inAppReviewLastRequestedAtKey]
+
+    suspend fun getInAppReviewLastRequestedAppVersion(): String? =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }.first()[inAppReviewLastRequestedAppVersionKey]
+
+    suspend fun recordInAppReviewRequested(
+        requestedAtEpochMillis: Long,
+        appVersion: String,
+    ) {
+        dataStore.edit { preferences ->
+            preferences[inAppReviewLastRequestedAtKey] = requestedAtEpochMillis
+            preferences[inAppReviewLastRequestedAppVersionKey] = appVersion
         }
     }
 }

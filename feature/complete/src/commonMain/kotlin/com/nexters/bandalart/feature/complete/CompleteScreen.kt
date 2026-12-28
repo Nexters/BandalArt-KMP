@@ -46,6 +46,8 @@ data class CompleteScreen(
         data class ShareImage(
             val imageUri: Uri
         ) : SideEffect
+
+        data object RequestInAppReview : SideEffect
     }
 
     sealed interface Event : CircuitUiEvent {
@@ -57,6 +59,10 @@ data class CompleteScreen(
 
         data class ShareBandalart(
             val imageUri: Uri
+        ) : Event
+
+        data class InAppReviewAttempted(
+            val launched: Boolean
         ) : Event
 
         data object ClearSideEffect : Event

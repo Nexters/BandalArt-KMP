@@ -25,6 +25,7 @@ import com.nexters.bandalart.backup.BackupBuildConfig
 import com.nexters.bandalart.backup.IosDeviceBackupKeyBridge
 import com.nexters.bandalart.core.common.AppVersionProvider
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.IosInAppReviewGateway
 import com.nexters.bandalart.core.common.NoOpExitDialogHost
 import com.nexters.bandalart.core.common.IosSupportMailLauncher
 import com.nexters.bandalart.core.common.PlatformFeatures
@@ -50,6 +51,7 @@ private class IosPlatformBindings(
     override val exitDialogHost = NoOpExitDialogHost
     override val adPrivacyOptionsHost = IosAdPrivacyOptionsHost(adsBridge)
     override val imageHandlerProvider = ImageHandlerProvider()
+    override val inAppReviewGateway = IosInAppReviewGateway()
     override val supportMailLauncher = IosSupportMailLauncher()
     override val rewardedAdGateway = IosRewardedAdGateway(adsBridge)
     override val deadlineReminderScheduler = IosDeadlineReminderScheduler()

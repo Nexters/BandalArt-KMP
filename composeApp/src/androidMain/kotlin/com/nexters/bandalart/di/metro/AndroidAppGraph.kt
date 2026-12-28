@@ -26,6 +26,8 @@ import com.nexters.bandalart.core.common.AdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.ExitDialogHost
 import com.nexters.bandalart.core.common.NoOpAdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.InAppReviewGateway
+import com.nexters.bandalart.core.common.NoOpInAppReviewGateway
 import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.common.RewardedAdGateway
 import com.nexters.bandalart.core.database.BandalartDatabaseFactory
@@ -58,6 +60,7 @@ private class AndroidPlatformBindings(
     override val exitDialogHost: ExitDialogHost,
     override val adPrivacyOptionsHost: AdPrivacyOptionsHost,
     override val rewardedAdGateway: RewardedAdGateway,
+    override val inAppReviewGateway: InAppReviewGateway,
     override val backupApiConfig: BackupApiConfig,
 ) : PlatformBindings {
     override val platformFeatures = PlatformFeatures()
@@ -84,6 +87,7 @@ fun createAndroidAppGraph(
     bannerAdHost: BannerAdHost,
     exitDialogHost: ExitDialogHost,
     rewardedAdGateway: RewardedAdGateway,
+    inAppReviewGateway: InAppReviewGateway = NoOpInAppReviewGateway,
     adPrivacyOptionsHost: AdPrivacyOptionsHost = NoOpAdPrivacyOptionsHost,
     backupApiConfig: BackupApiConfig = BackupApiConfig(url = "", publishableKey = ""),
 ): AppGraph =
@@ -94,6 +98,7 @@ fun createAndroidAppGraph(
             exitDialogHost,
             adPrivacyOptionsHost,
             rewardedAdGateway,
+            inAppReviewGateway,
             backupApiConfig,
         ),
     )
