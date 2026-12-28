@@ -1,5 +1,6 @@
-# actionlint 1.7.7은 GitHub-hosted 프리뷰 이미지 라벨 xcode-27을 모른다.
-# https://github.com/actions/runner-images/issues/14404
+# actionlint 1.7.7은 최신 GitHub-hosted 라벨을 모른다.
+# https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#choosing-github-hosted-runners
 self-hosted-runner:
     labels:
         - xcode-27
+        - macos-26
