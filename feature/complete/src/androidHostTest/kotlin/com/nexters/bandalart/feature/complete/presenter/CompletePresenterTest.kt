@@ -18,9 +18,14 @@ package com.nexters.bandalart.feature.complete.presenter
 
 import com.eygraber.uri.Uri
 import com.nexters.bandalart.core.domain.analytics.UserAction
+import com.nexters.bandalart.core.domain.policy.IN_APP_REVIEW_COOLDOWN_MILLIS
+import com.nexters.bandalart.core.domain.policy.InAppReviewHistory
+import com.nexters.bandalart.core.domain.repository.InAppReviewRepository
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -104,4 +109,121 @@ class CompletePresenterTest {
                 assertEquals(screen, navigator.awaitPop().poppedScreen)
             }
         }
+
+    @Test
+    fun eligibleCompletionRequestsInAppReviewAfterDelayAndRecordsOnLaunch() =
+        runTest {
+            val reviewRepository = FakeInAppReviewRepository()
+            val now = 1_700_000_000_000L
+            val presenter =
+                CompletePresenter(
+                    navigator = FakeNavigator(screen),
+                    screen = screen,
+                    bandalartRepository = RecordingBandalartRepository(),
+                    inAppReviewRepository = reviewRepository,
+                    currentAppVersion = { "2.10.1" },
+                    nowEpochMillis = { now },
+                    inAppReviewDelayMillis = 1_800L,
+                )
+
+            presenter.test {
+                val initial = awaitItem()
+                assertNull(initial.sideEffect)
+
+                advanceTimeBy(1_800L)
+                runCurrent()
+                val reviewState = awaitItem()
+                assertEquals(CompleteScreen.SideEffect.RequestInAppReview, reviewState.sideEffect)
+
+                reviewState.eventSink(CompleteScreen.Event.InAppReviewAttempted(launched = true))
+                reviewState.eventSink(CompleteScreen.Event.ClearSideEffect)
+                assertNull(awaitItem().sideEffect)
+                runCurrent()
+
+                assertEquals(
+                    InAppReviewHistory(
+                        lastRequestedAtEpochMillis = now,
+                        lastRequestedAppVersion = "2.10.1",
+                    ),
+                    reviewRepository.history,
+                )
+            }
+        }
+
+    @Test
+    fun cooldownBlockedCompletionDoesNotRequestInAppReview() =
+        runTest {
+            val now = 1_700_000_000_000L
+            val reviewRepository =
+                FakeInAppReviewRepository(
+                    history =
+                        InAppReviewHistory(
+                            lastRequestedAtEpochMillis = now - IN_APP_REVIEW_COOLDOWN_MILLIS + 1_000L,
+                            lastRequestedAppVersion = "2.10.0",
+                        ),
+                )
+            val presenter =
+                CompletePresenter(
+                    navigator = FakeNavigator(screen),
+                    screen = screen,
+                    bandalartRepository = RecordingBandalartRepository(),
+                    inAppReviewRepository = reviewRepository,
+                    currentAppVersion = { "2.10.1" },
+                    nowEpochMillis = { now },
+                    inAppReviewDelayMillis = 1_800L,
+                )
+
+            presenter.test {
+                assertNull(awaitItem().sideEffect)
+
+                advanceTimeBy(2_000L)
+                runCurrent()
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun unlaunchedAttemptDoesNotRecordCooldownHistory() =
+        runTest {
+            val reviewRepository = FakeInAppReviewRepository()
+            val presenter =
+                CompletePresenter(
+                    navigator = FakeNavigator(screen),
+                    screen = screen,
+                    bandalartRepository = RecordingBandalartRepository(),
+                    inAppReviewRepository = reviewRepository,
+                    currentAppVersion = { "2.10.1" },
+                    nowEpochMillis = { 1_700_000_000_000L },
+                    inAppReviewDelayMillis = 0L,
+                )
+
+            presenter.test {
+                awaitItem()
+                runCurrent()
+                val reviewState = awaitItem()
+                assertEquals(CompleteScreen.SideEffect.RequestInAppReview, reviewState.sideEffect)
+
+                reviewState.eventSink(CompleteScreen.Event.InAppReviewAttempted(launched = false))
+                runCurrent()
+
+                assertEquals(InAppReviewHistory(), reviewRepository.history)
+            }
+        }
+}
+
+private class FakeInAppReviewRepository(
+    var history: InAppReviewHistory = InAppReviewHistory(),
+) : InAppReviewRepository {
+    override suspend fun getInAppReviewHistory(): InAppReviewHistory = history
+
+    override suspend fun recordInAppReviewRequested(
+        requestedAtEpochMillis: Long,
+        appVersion: String,
+    ) {
+        history =
+            InAppReviewHistory(
+                lastRequestedAtEpochMillis = requestedAtEpochMillis,
+                lastRequestedAppVersion = appVersion,
+            )
+    }
 }

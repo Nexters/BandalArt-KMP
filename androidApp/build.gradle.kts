@@ -133,6 +133,8 @@ dependencies {
     implementation(libs.androidx.splash)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.app.update)
+    implementation(libs.play.review)
+    implementation(libs.play.review.ktx)
 
     implementation(libs.firebase.common)
     implementation(libs.firebase.performance)

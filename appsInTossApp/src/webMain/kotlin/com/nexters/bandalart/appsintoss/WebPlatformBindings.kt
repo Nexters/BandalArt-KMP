@@ -23,6 +23,7 @@ import com.nexters.bandalart.core.common.ImageHandlerProvider
 import com.nexters.bandalart.core.common.NoOpAdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.NoOpBannerAdHost
 import com.nexters.bandalart.core.common.NoOpExitDialogHost
+import com.nexters.bandalart.core.common.NoOpInAppReviewGateway
 import com.nexters.bandalart.core.common.NoOpRewardedAdGateway
 import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.data.backup.BackupApiConfig
@@ -70,6 +71,7 @@ internal class WebPlatformBindings(
         ImageHandlerProvider { base64, fileName ->
             savePng(base64 = base64, fileName = fileName)
         }
+    override val inAppReviewGateway = NoOpInAppReviewGateway
     override val supportMailLauncher = WebSupportMailLauncher(client, scope)
     override val rewardedAdGateway = NoOpRewardedAdGateway
     override val deadlineReminderScheduler = NoOpDeadlineReminderScheduler

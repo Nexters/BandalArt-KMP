@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.save_bandalart_image
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.InAppReviewGateway
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
 import org.jetbrains.compose.resources.getString
 
@@ -28,6 +29,7 @@ import org.jetbrains.compose.resources.getString
 internal fun HandleCompleteEffects(
     state: CompleteScreen.State,
     imageHandlerProvider: ImageHandlerProvider,
+    inAppReviewGateway: InAppReviewGateway,
 ) {
     val showSnackbar = LocalShowSnackbar.current
     LaunchedEffect(state.sideEffect) {
@@ -39,6 +41,11 @@ internal fun HandleCompleteEffects(
 
             is CompleteScreen.SideEffect.ShareImage -> {
                 imageHandlerProvider.shareImage(sideEffect.imageUri)
+            }
+
+            CompleteScreen.SideEffect.RequestInAppReview -> {
+                val launched = inAppReviewGateway.requestReview()
+                state.eventSink(CompleteScreen.Event.InAppReviewAttempted(launched))
             }
 
             null -> Unit
