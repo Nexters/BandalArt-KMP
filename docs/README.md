@@ -167,6 +167,7 @@
 
 ### Automation
 
+- [BandalArt 배포 플로우 가이드](releases/automation/RELEASE_DEPLOYMENT_FLOW_GUIDE.md)
 - [Fastlane CD 파일 가이드](releases/automation/FASTLANE_CD_FILE_GUIDE.md)
 - [Fastlane Android/iOS CD 복구](releases/automation/FASTLANE_CD_RECOVERY_STRATEGY.md)
 - [Google Play 스크린샷 업로드 자동화](releases/automation/PLAY_SCREENSHOT_UPLOAD_AUTOMATION_STRATEGY.md)
