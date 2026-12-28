@@ -62,6 +62,8 @@ import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.bandalart_create_direct_guide
 import bandalart.core.designsystem.generated.resources.create_bandalart
 import bandalart.core.designsystem.generated.resources.delete_bandalart
+import bandalart.core.designsystem.generated.resources.home_first_routine_completion_guide
+import bandalart.core.designsystem.generated.resources.home_first_streak_guide
 import bandalart.core.designsystem.generated.resources.rewarded_ad_unavailable
 import bandalart.core.designsystem.generated.resources.rewarded_slot_error
 import bandalart.core.designsystem.generated.resources.routine_settings_reset_complete
@@ -325,6 +327,14 @@ private fun HandleHomeEffects(
 
             HomeScreen.Effect.ShowCompletionResetNoChangesSnackbar -> {
                 showSnackbar(getString(Res.string.routine_settings_reset_no_changes))
+            }
+
+            HomeScreen.Effect.ShowFirstStreakGuideSnackbar -> {
+                showSnackbar(getString(Res.string.home_first_streak_guide))
+            }
+
+            HomeScreen.Effect.ShowFirstRoutineCompletionGuideSnackbar -> {
+                showSnackbar(getString(Res.string.home_first_routine_completion_guide))
             }
 
             HomeScreen.Effect.ShowMainGoalToast -> {

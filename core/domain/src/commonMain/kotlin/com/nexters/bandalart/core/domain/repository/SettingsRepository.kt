@@ -33,6 +33,8 @@ interface SettingsRepository {
     val taskCompletionTooltipDismissed: Flow<Boolean>
     val routineSettingsTooltipDismissed: Flow<Boolean>
     val widgetGuideShown: Flow<Boolean>
+    val firstStreakGuideShown: Flow<Boolean>
+    val firstRoutineCompletionGuideShown: Flow<Boolean>
 
     suspend fun setThemeMode(themeMode: ThemeMode)
 
@@ -51,4 +53,8 @@ interface SettingsRepository {
     suspend fun dismissRoutineSettingsTooltip()
 
     suspend fun markWidgetGuideShown()
+
+    suspend fun markFirstStreakGuideShown()
+
+    suspend fun markFirstRoutineCompletionGuideShown()
 }

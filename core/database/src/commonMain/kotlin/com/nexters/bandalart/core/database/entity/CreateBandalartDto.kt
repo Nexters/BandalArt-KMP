@@ -20,6 +20,7 @@ data class CreateBandalartDto(
     val title: String? = null,
     val profileEmoji: String? = null,
     val subGoals: List<CreateBandalartSubGoalDto> = emptyList(),
+    val dailyResetEnabled: Boolean = false,
 )
 
 data class CreateBandalartSubGoalDto(

@@ -18,17 +18,18 @@ package com.nexters.bandalart.core.domain.template
 
 enum class BandalartTemplateId(
     val storedValue: String,
+    val defaultDailyResetEnabled: Boolean = false,
 ) {
     JOB_PREPARATION_V1("job_preparation_v1"),
-    WORKOUT_HABIT_V1("workout_habit_v1"),
+    WORKOUT_HABIT_V1("workout_habit_v1", defaultDailyResetEnabled = true),
     STUDY_PLAN_V1("study_plan_v1"),
     MONEY_HABIT_V1("money_habit_v1"),
     TRAVEL_PLAN_V1("travel_plan_v1"),
     NEW_YEAR_GOALS_V1("new_year_goals_v1"),
-    HEALTHY_EATING_V1("healthy_eating_v1"),
-    READING_HABIT_V1("reading_habit_v1"),
+    HEALTHY_EATING_V1("healthy_eating_v1", defaultDailyResetEnabled = true),
+    READING_HABIT_V1("reading_habit_v1", defaultDailyResetEnabled = true),
     HOME_ORGANIZING_V1("home_organizing_v1"),
-    DAILY_ROUTINE_V1("daily_routine_v1"),
+    DAILY_ROUTINE_V1("daily_routine_v1", defaultDailyResetEnabled = true),
     ;
 
     companion object {
@@ -62,6 +63,7 @@ data class BandalartTemplate(
     val summary: String,
     val profileEmoji: String,
     val subGoals: List<BandalartTemplateSubGoal>,
+    val dailyResetEnabled: Boolean = id.defaultDailyResetEnabled,
 )
 
 data class BandalartTemplateSubGoal(
