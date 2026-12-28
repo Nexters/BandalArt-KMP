@@ -29,8 +29,11 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.nexters.bandalart.core.designsystem.theme.bandalartOverlayTextStyle
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import com.skydoves.balloon.ArrowPositionRules
 import com.skydoves.balloon.Balloon
+import com.skydoves.balloon.BalloonAnimation
 import com.skydoves.balloon.rememberBalloonBuilder
 import com.skydoves.balloon.rememberBalloonState
 
@@ -45,8 +48,9 @@ internal actual fun HomeBalloonTooltip(
 ) {
     val backgroundColor = MaterialTheme.colorScheme.inverseSurface
     val contentColor = MaterialTheme.colorScheme.inverseOnSurface
+    val reduceMotion = isReduceMotionEnabled()
     val style =
-        rememberBalloonBuilder(key = backgroundColor) {
+        rememberBalloonBuilder(key = backgroundColor to reduceMotion) {
             setArrowSize(10.dp)
             setArrowPositionRules(ArrowPositionRules.ALIGN_ANCHOR)
             setBackgroundColor(backgroundColor)
@@ -54,6 +58,7 @@ internal actual fun HomeBalloonTooltip(
             setPadding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 10.dp)
             setMargin(8.dp)
             setMaxWidth(280.dp)
+            setBalloonAnimation(if (reduceMotion) BalloonAnimation.NONE else BalloonAnimation.OVERSHOOT)
             setDismissWhenClicked(true)
             setDismissWhenTouchOutside(true)
             setDismissWhenBackPressed(true)
@@ -86,7 +91,7 @@ internal actual fun HomeBalloonTooltip(
             Text(
                 text = text,
                 color = contentColor,
-                style = MaterialTheme.typography.bodyMedium,
+                style = bandalartOverlayTextStyle(),
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         },

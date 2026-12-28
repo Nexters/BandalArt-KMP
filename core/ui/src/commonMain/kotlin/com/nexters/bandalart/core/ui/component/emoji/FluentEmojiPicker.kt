@@ -16,6 +16,9 @@
 
 package com.nexters.bandalart.core.ui.component.emoji
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOutBack
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
@@ -58,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -67,6 +71,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -103,6 +108,7 @@ import bandalart.core.designsystem.generated.resources.emoji_picker_reset
 import bandalart.core.designsystem.generated.resources.emoji_picker_search_placeholder
 import com.nexters.bandalart.core.common.getLocale
 import com.nexters.bandalart.core.ui.component.bandalartSheetBackgroundColor
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
@@ -110,6 +116,9 @@ import org.jetbrains.compose.resources.vectorResource
 
 private const val PICKER_COLUMN_COUNT = 6
 private const val PICKER_VISIBLE_ROW_COUNT = 4
+private const val EMOJI_PRESS_SCALE = 0.86f
+private const val EMOJI_PRESS_MILLIS = 80
+private const val EMOJI_BOUNCE_MILLIS = 240
 private val PICKER_CELL_SPACING = 8.dp
 private val CATEGORY_TAB_SPACING = 4.dp
 
@@ -235,6 +244,8 @@ fun FluentEmojiPicker(
                 query = searchQuery,
             )
         }
+    val reduceMotion = isReduceMotionEnabled()
+    var selectionGeneration by remember { mutableIntStateOf(0) }
     val gridState = rememberLazyGridState()
     val previousHasRecentEmojis = remember { mutableStateOf(hasRecentEmojis) }
     val horizontalPadding = if (expanded) 23.dp else 8.dp
@@ -311,11 +322,14 @@ fun FluentEmojiPicker(
                 FluentEmojiGrid(
                     items = pickerItems,
                     selectedEmoji = selectedEmoji,
+                    selectionGeneration = selectionGeneration,
+                    reduceMotion = reduceMotion,
                     gridState = gridState,
                     horizontalPadding = horizontalPadding,
                     onEmojiClick = { unicode ->
                         if (selectedEmoji != unicode) {
                             selectedEmoji = unicode
+                            selectionGeneration += 1
                             onEmojiSelect(unicode)
                         }
                     },
@@ -344,6 +358,8 @@ fun FluentEmojiPicker(
 private fun FluentEmojiGrid(
     items: List<FluentEmojiItem>,
     selectedEmoji: String?,
+    selectionGeneration: Int,
+    reduceMotion: Boolean,
     gridState: LazyGridState,
     horizontalPadding: Dp,
     onEmojiClick: (String) -> Unit,
@@ -370,6 +386,8 @@ private fun FluentEmojiGrid(
             FluentEmojiPickerCell(
                 item = item,
                 selected = selectedEmoji == item.unicode,
+                selectionGeneration = selectionGeneration,
+                reduceMotion = reduceMotion,
                 onClick = { onEmojiClick(item.unicode) },
             )
         }
@@ -529,12 +547,32 @@ private fun EmojiCategoryRow(
 private fun FluentEmojiPickerCell(
     item: FluentEmojiItem,
     selected: Boolean,
+    selectionGeneration: Int,
+    reduceMotion: Boolean,
     onClick: () -> Unit,
 ) {
     val contentDescription = item.displayName(getLocale().language)
+    val cellScale = remember(item.unicode) { Animatable(1f) }
+
+    LaunchedEffect(selected, selectionGeneration, reduceMotion) {
+        if (selected && selectionGeneration > 0 && !reduceMotion) {
+            cellScale.snapTo(1f)
+            cellScale.animateTo(EMOJI_PRESS_SCALE, tween(EMOJI_PRESS_MILLIS))
+            cellScale.animateTo(1f, tween(EMOJI_BOUNCE_MILLIS, easing = EaseOutBack))
+        } else {
+            cellScale.snapTo(1f)
+        }
+    }
 
     Card(
-        modifier = Modifier.aspectRatio(1f),
+        modifier =
+            Modifier
+                .aspectRatio(1f)
+                .graphicsLayer {
+                    val scale = if (reduceMotion) 1f else cellScale.value
+                    scaleX = scale
+                    scaleY = scale
+                },
         shape = RoundedCornerShape(12.dp),
         border =
             if (selected) {

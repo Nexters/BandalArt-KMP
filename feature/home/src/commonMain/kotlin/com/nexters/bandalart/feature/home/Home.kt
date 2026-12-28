@@ -16,6 +16,10 @@
 
 package com.nexters.bandalart.feature.home
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOutBack
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,12 +35,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,11 +56,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
@@ -86,9 +97,11 @@ import com.nexters.bandalart.core.common.SupportMailOpenResult
 import com.nexters.bandalart.core.common.extension.captureToGraphicsLayer
 import com.nexters.bandalart.core.common.openWithClipboardFallback
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
+import com.nexters.bandalart.core.designsystem.theme.bandalartOverlayTextStyle
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
 import com.nexters.bandalart.core.ui.PlatformTaskCompletionHaptic
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartChartData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartData
@@ -618,7 +631,7 @@ internal fun HomeContent(
                             }
                         }
 
-                        SnackbarHost(
+                        UpdateSnackbarHost(
                             hostState = updateSnackbarHostState,
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
@@ -736,12 +749,91 @@ private fun ShortWideHomeContent(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        SnackbarHost(
+        UpdateSnackbarHost(
             hostState = updateSnackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
 }
+
+@Composable
+private fun UpdateSnackbarHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
+    SnackbarHost(
+        hostState = hostState,
+        modifier = modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+        snackbar = { data -> UpdateSnackbar(data = data) },
+    )
+}
+
+@Composable
+private fun UpdateSnackbar(
+    data: SnackbarData,
+    modifier: Modifier = Modifier,
+) {
+    val overlayStyle = bandalartOverlayTextStyle()
+    val reduceMotion = isReduceMotionEnabled()
+    val entranceProgress = remember { Animatable(if (reduceMotion) 1f else 0f) }
+
+    LaunchedEffect(data, reduceMotion) {
+        if (reduceMotion) {
+            entranceProgress.snapTo(1f)
+        } else {
+            entranceProgress.snapTo(0f)
+            entranceProgress.animateTo(1f, tween(UPDATE_SNACKBAR_ENTRANCE_MILLIS, easing = EaseOutBack))
+        }
+    }
+
+    Surface(
+        modifier =
+            modifier
+                .widthIn(min = 120.dp, max = 360.dp)
+                .graphicsLayer {
+                    val progress = if (reduceMotion) 1f else entranceProgress.value
+                    val scale = UPDATE_SNACKBAR_START_SCALE + (1f - UPDATE_SNACKBAR_START_SCALE) * progress
+                    scaleX = scale
+                    scaleY = scale
+                    translationY = UPDATE_SNACKBAR_SLIDE_DISTANCE.toPx() * (1f - progress)
+                    alpha = progress.coerceIn(0f, 1f)
+                },
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.94f),
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        shadowElevation = 8.dp,
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.12f)),
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 20.dp, top = 8.dp, end = if (data.visuals.actionLabel != null) 8.dp else 20.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = data.visuals.message,
+                color = MaterialTheme.colorScheme.inverseOnSurface,
+                style = overlayStyle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).padding(vertical = 4.dp),
+            )
+            data.visuals.actionLabel?.let { actionLabel ->
+                Spacer(modifier = Modifier.width(8.dp))
+                TextButton(onClick = { data.performAction() }) {
+                    Text(
+                        text = actionLabel,
+                        color = MaterialTheme.colorScheme.inversePrimary,
+                        style = overlayStyle.copy(fontWeight = FontWeight.W700),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val UPDATE_SNACKBAR_ENTRANCE_MILLIS = 320
+private const val UPDATE_SNACKBAR_START_SCALE = 0.90f
+private val UPDATE_SNACKBAR_SLIDE_DISTANCE = 18.dp
 
 @Composable
 internal fun Modifier.captureBandalartToGraphicsLayer(graphicsLayer: GraphicsLayer): Modifier =
