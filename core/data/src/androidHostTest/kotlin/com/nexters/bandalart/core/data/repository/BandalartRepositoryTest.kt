@@ -163,6 +163,11 @@ class DefaultBandalartRepositoryTest {
                     bandalartDataStore = mockBandalartDataStore,
                     bandalartDao = mockBandalartDao,
                     dailyResetDateProvider = DailyResetDateProvider { fixedToday },
+                    localeProvider = {
+                        object : Locale {
+                            override val language = Language.KOREAN
+                        }
+                    },
                 )
             val template = BandalartTemplateCatalog.find(BandalartTemplateId.DAILY_ROUTINE_V1)
             val expectedDto =
