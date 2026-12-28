@@ -194,3 +194,13 @@ fun Modifier.captureToGraphicsLayer(
     }
     this@drawWithContent.drawContent()
 }
+
+fun Modifier.recordOnlyToGraphicsLayer(
+    graphicsLayer: GraphicsLayer,
+    captureBackgroundColor: Color,
+) = this.drawWithContent {
+    graphicsLayer.record {
+        drawRect(captureBackgroundColor)
+        this@drawWithContent.drawContent()
+    }
+}

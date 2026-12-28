@@ -95,6 +95,7 @@ import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartList
 import com.nexters.bandalart.feature.home.ui.HomeHeader
 import com.nexters.bandalart.feature.home.ui.HomeShareButton
+import com.nexters.bandalart.feature.home.ui.OffscreenStoryShareCapture
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.nexters.bandalart.feature.home.ui.HOME_TOP_BAR_HEIGHT
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
@@ -147,7 +148,7 @@ internal fun Home(
     adPrivacyOptionsHost: AdPrivacyOptionsHost,
 ) {
     val isPrivacyOptionsRequired by adPrivacyOptionsHost.isRequired.collectAsState()
-    val homeGraphicsLayer = rememberGraphicsLayer()
+    val storyShareGraphicsLayer = rememberGraphicsLayer()
     val completeGraphicsLayer = rememberGraphicsLayer()
     // iOS 홈 콘텐츠 기록. Liquid Glass 상단 바·공유 버튼과 다이얼로그 면이 이 기록을 비춘다.
     val glassBackdrop = rememberDefaultBackdrop()
@@ -212,7 +213,7 @@ internal fun Home(
 
     HandleHomeEffects(
         state = state,
-        homeGraphicsLayer = homeGraphicsLayer,
+        storyShareGraphicsLayer = storyShareGraphicsLayer,
         completeGraphicsLayer = completeGraphicsLayer,
         imageHandlerProvider = imageHandlerProvider,
         appVersion = appVersion,
@@ -250,6 +251,18 @@ internal fun Home(
         )
     }
 
+    if (state.imageRequest == HomeScreen.ImageRequest.Share &&
+        state.bandalartData != null &&
+        state.bandalartCellData != null
+    ) {
+        OffscreenStoryShareCapture(
+            bandalartData = state.bandalartData,
+            bandalartCellData = state.bandalartCellData,
+            completionStreak = state.completionStreak,
+            graphicsLayer = storyShareGraphicsLayer,
+        )
+    }
+
     HomeContent(
         bandalartListSize = state.bandalartList.size,
         bandalartData = state.bandalartData,
@@ -261,7 +274,6 @@ internal fun Home(
         templateRevealEnabled = state.templateRevealBandalartId == state.bandalartData?.id && state.imageRequest == null,
         isBannerCreativeVisible = state.isBannerCreativeVisible(),
         eventSink = state.eventSink,
-        homeGraphicsLayer = homeGraphicsLayer,
         completeGraphicsLayer = completeGraphicsLayer,
         updateSnackbarHostState = updateSnackbarHostState,
         bannerAdHost = bannerAdHost,
@@ -273,7 +285,7 @@ internal fun Home(
 @Composable
 private fun HandleHomeEffects(
     state: HomeScreen.State,
-    homeGraphicsLayer: GraphicsLayer,
+    storyShareGraphicsLayer: GraphicsLayer,
     completeGraphicsLayer: GraphicsLayer,
     imageHandlerProvider: ImageHandlerProvider,
     appVersion: String,
@@ -365,7 +377,11 @@ private fun HandleHomeEffects(
 
         when (request) {
             HomeScreen.ImageRequest.Share -> {
-                imageHandlerProvider.externalShareForBitmap(homeGraphicsLayer.toImageBitmap())
+                if (state.bandalartData != null && state.bandalartCellData != null) {
+                    // 오프스크린 9:16 스토리 카드의 컴포지션과 draw 기록이 완료된 뒤 비트맵을 추출한다.
+                    withFrameNanos { }
+                    imageHandlerProvider.externalShareForBitmap(storyShareGraphicsLayer.toImageBitmap())
+                }
                 state.eventSink(HomeScreen.Event.ImageRequestHandled)
             }
 
@@ -403,7 +419,6 @@ internal fun HomeContent(
     templateRevealEnabled: Boolean = false,
     isBannerCreativeVisible: Boolean,
     eventSink: (HomeScreen.Event) -> Unit,
-    homeGraphicsLayer: GraphicsLayer,
     completeGraphicsLayer: GraphicsLayer,
     updateSnackbarHostState: SnackbarHostState,
     bannerAdHost: BannerAdHost,
@@ -432,7 +447,6 @@ internal fun HomeContent(
                     templateRevealEnabled = templateRevealEnabled,
                     isBannerCreativeVisible = isBannerCreativeVisible,
                     eventSink = eventSink,
-                    homeGraphicsLayer = homeGraphicsLayer,
                     completeGraphicsLayer = completeGraphicsLayer,
                     updateSnackbarHostState = updateSnackbarHostState,
                     bannerAdHost = bannerAdHost,
@@ -546,7 +560,6 @@ internal fun HomeContent(
                                     ) {
                                         Box {
                                             Row(
-                                                modifier = Modifier.captureBandalartToGraphicsLayer(homeGraphicsLayer),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 // 표 상자 안쪽 좌측 여백만큼 정보 열 시작에도 여백을 줘 좌우 여백을 맞춘다.
@@ -581,11 +594,7 @@ internal fun HomeContent(
                                             viewportHeight - topBarHeight - headerHeight - shareButtonHeight - 16.dp - 32.dp,
                                             MIN_SINGLE_COLUMN_BOARD_SIZE,
                                         )
-                                    Column(
-                                        modifier =
-                                            Modifier
-                                                .captureBandalartToGraphicsLayer(homeGraphicsLayer),
-                                    ) {
+                                    Column {
                                         header(Modifier)
                                         chart(boardSize)
                                         Spacer(modifier = Modifier.height(16.dp))
@@ -648,7 +657,6 @@ private fun ShortWideHomeContent(
     templateRevealEnabled: Boolean = false,
     isBannerCreativeVisible: Boolean,
     eventSink: (HomeScreen.Event) -> Unit,
-    homeGraphicsLayer: GraphicsLayer,
     completeGraphicsLayer: GraphicsLayer,
     updateSnackbarHostState: SnackbarHostState,
     bannerAdHost: BannerAdHost,
@@ -660,12 +668,8 @@ private fun ShortWideHomeContent(
         )
     val infoWidth = viewportWidth - boardSize - BOARD_HORIZONTAL_PADDING
     Box(modifier = Modifier.fillMaxSize()) {
-        // 공유 이미지에는 정보 열과 표만 들어가도록 상단 바·공유 버튼·광고는 캡처 영역 밖에 겹쳐 둔다.
         Row(
-            modifier =
-                Modifier
-                    .fillMaxHeight()
-                    .captureBandalartToGraphicsLayer(homeGraphicsLayer),
+            modifier = Modifier.fillMaxHeight(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -772,7 +776,6 @@ private fun HomeScreenPreview() {
             showTaskCompletionTooltip = false,
             isBannerCreativeVisible = true,
             eventSink = {},
-            homeGraphicsLayer = rememberGraphicsLayer(),
             completeGraphicsLayer = rememberGraphicsLayer(),
             updateSnackbarHostState = remember { SnackbarHostState() },
             bannerAdHost = com.nexters.bandalart.core.common.NoOpBannerAdHost,
