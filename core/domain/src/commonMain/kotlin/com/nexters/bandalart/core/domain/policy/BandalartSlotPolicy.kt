@@ -16,7 +16,7 @@
 
 package com.nexters.bandalart.core.domain.policy
 
-const val FREE_BANDALART_SLOT_COUNT = 3
+const val FREE_BANDALART_SLOT_COUNT = 1
 
 fun resolveMaxBandalartSlots(currentBandalartCount: Int): Int = maxOf(FREE_BANDALART_SLOT_COUNT, currentBandalartCount)
 
