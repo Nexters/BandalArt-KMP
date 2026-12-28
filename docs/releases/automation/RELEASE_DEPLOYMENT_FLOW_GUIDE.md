@@ -9,6 +9,10 @@ BandalArt는 **Google Play(Android)**, **App Store(iOS)**, **앱인토스(Web)**
 
 ## 1. 전체 배포 지도
 
+![반다라트 배포 흐름: Android/iOS 바이너리, 스토어 등록정보, 앱인토스의 독립 배포 경로](diagrams/release-deployment-flow.svg)
+
+정적 SVG는 모바일에서도 전체 흐름을 볼 수 있도록 세로로 구성했다. [편집용 HTML 원본](diagrams/release-deployment-flow.html)은 네트워크 없이 렌더링할 수 있다. 아래 Mermaid는 연결과 세부 실행 조건을 함께 확인하는 소스다.
+
 ```mermaid
 flowchart TD
     Main["main 브랜치 (PR 머지 완료)"]
