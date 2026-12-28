@@ -115,6 +115,57 @@ jobs:
         steps:
             -   uses: actions/checkout@v7
 
+            # Keep the complete release validation on this required macOS job.
+            # A separate runner allocation can stall otherwise green PRs.
+            -   name: Setup Ruby
+                uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1
+                with:
+                    bundler-cache: true
+
+            -   name: Install pinned actionlint
+                run: |
+                    set -euo pipefail
+                    case "$(uname -m)" in
+                        arm64)
+                            ACTIONLINT_ARCHIVE=actionlint_1.7.7_darwin_arm64.tar.gz
+                            ACTIONLINT_SHA256=2693315b9093aeacb4ebd91a993fea54fc215057bf0da2659056b4bc033873db
+                            ;;
+                        x86_64)
+                            ACTIONLINT_ARCHIVE=actionlint_1.7.7_darwin_amd64.tar.gz
+                            ACTIONLINT_SHA256=28e5de5a05fc558474f638323d736d822fff183d2d492f0aecb2b73cc44584f5
+                            ;;
+                        *)
+                            echo "Unsupported runner architecture" >&2
+                            exit 1
+                            ;;
+                    esac
+                    curl --fail --silent --show-error --location \
+                        "https://github.com/rhysd/actionlint/releases/download/v1.7.7/$ACTIONLINT_ARCHIVE" \
+                        --output "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE"
+                    printf '%s  %s\n' \
+                        "$ACTIONLINT_SHA256" \
+                        "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" | shasum -a 256 --check
+                    tar -xzf "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" -C "$RUNNER_TEMP" actionlint
+
+            -   name: Run release CD validation
+                run: |
+                    "$RUNNER_TEMP/actionlint" \
+                        .github/workflows/android-ci.yml \
+                        .github/workflows/ios-cache-seed.yml \
+                        .github/workflows/play-store-screenshots.yml \
+                        .github/workflows/release-cd.yml
+                    bundle exec ruby fastlane/test/app_store_connect_builds_test.rb
+                    bundle exec ruby fastlane/test/plist_file_test.rb
+                    bundle exec ruby fastlane/test/provisioning_profile_test.rb
+                    bundle exec ruby fastlane/test/signing_configuration_test.rb
+                    bundle exec ruby fastlane/test/testflight_test_ads_test.rb
+                    bundle exec ruby fastlane/test/ios_ci_cache_test.rb
+                    bundle exec ruby fastlane/test/android_update_priority_test.rb
+                    python3 -m unittest scripts.tests.test_play_release_scripts
+                    python3 -m unittest scripts.tests.test_play_screenshot_upload
+                    bundle exec fastlane lanes
+                    xmllint --noout iosApp/iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme
+
             -   name: Setup JDK 21
                 uses: actions/setup-java@v5
                 with:
@@ -423,66 +474,6 @@ jobs:
                         ${{ env.IOS_DERIVED_DATA_PATH }}/Build/Products/Debug-iphonesimulator/IosWidgetShared.framework
                     key: ${{ steps.kmp-framework-cache.outputs.cache-primary-key }}
 
-    release_cd:
-        name: Release CD validation
-        runs-on: xcode-27
-        timeout-minutes: 15
-        env:
-            DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
-        if: ${{ !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'skip-ci') }}
-
-        steps:
-            -   uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-
-            -   name: Setup Ruby
-                uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1
-                with:
-                    bundler-cache: true
-
-            -   name: Install pinned actionlint
-                run: |
-                    set -euo pipefail
-                    case "$(uname -m)" in
-                        arm64)
-                            ACTIONLINT_ARCHIVE=actionlint_1.7.7_darwin_arm64.tar.gz
-                            ACTIONLINT_SHA256=2693315b9093aeacb4ebd91a993fea54fc215057bf0da2659056b4bc033873db
-                            ;;
-                        x86_64)
-                            ACTIONLINT_ARCHIVE=actionlint_1.7.7_darwin_amd64.tar.gz
-                            ACTIONLINT_SHA256=28e5de5a05fc558474f638323d736d822fff183d2d492f0aecb2b73cc44584f5
-                            ;;
-                        *)
-                            echo "Unsupported runner architecture" >&2
-                            exit 1
-                            ;;
-                    esac
-                    curl --fail --silent --show-error --location \
-                        "https://github.com/rhysd/actionlint/releases/download/v1.7.7/$ACTIONLINT_ARCHIVE" \
-                        --output "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE"
-                    printf '%s  %s\n' \
-                        "$ACTIONLINT_SHA256" \
-                        "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" | shasum -a 256 --check
-                    tar -xzf "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" -C "$RUNNER_TEMP" actionlint
-
-            -   name: Run release CD validation
-                run: |
-                    "$RUNNER_TEMP/actionlint" \
-                        .github/workflows/android-ci.yml \
-                        .github/workflows/ios-cache-seed.yml \
-                        .github/workflows/play-store-screenshots.yml \
-                        .github/workflows/release-cd.yml
-                    bundle exec ruby fastlane/test/app_store_connect_builds_test.rb
-                    bundle exec ruby fastlane/test/plist_file_test.rb
-                    bundle exec ruby fastlane/test/provisioning_profile_test.rb
-                    bundle exec ruby fastlane/test/signing_configuration_test.rb
-                    bundle exec ruby fastlane/test/testflight_test_ads_test.rb
-                    bundle exec ruby fastlane/test/ios_ci_cache_test.rb
-                    bundle exec ruby fastlane/test/android_update_priority_test.rb
-                    python3 -m unittest scripts.tests.test_play_release_scripts
-                    python3 -m unittest scripts.tests.test_play_screenshot_upload
-                    bundle exec fastlane lanes
-                    xmllint --noout iosApp/iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme
-
     ci-build:
         name: ci-build
         runs-on: ubuntu-latest
@@ -493,7 +484,6 @@ jobs:
             - unit_tests
             - android
             - ios
-            - release_cd
 
         steps:
             -   name: Verify required jobs
@@ -502,15 +492,14 @@ jobs:
                     UNIT_TESTS_RESULT: ${{ needs.unit_tests.result }}
                     ANDROID_RESULT: ${{ needs.android.result }}
                     IOS_RESULT: ${{ needs.ios.result }}
-                    RELEASE_CD_RESULT: ${{ needs.release_cd.result }}
                     CHANGES_RESULT: ${{ needs.changes.result }}
                 run: |
                     test "$CHANGES_RESULT" = "success"
                     test "$QUALITY_RESULT" = "success"
+                    # Includes the full Release CD validation before unit tests.
                     test "$UNIT_TESTS_RESULT" = "success"
                     test "$ANDROID_RESULT" = "success"
                     case "$IOS_RESULT" in
                         success|skipped) ;;
                         *) exit 1 ;;
                     esac
-                    test "$RELEASE_CD_RESULT" = "success"
