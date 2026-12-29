@@ -45,10 +45,13 @@ import platform.UIKit.popoverPresentationController
 
 actual class ImageHandlerProvider {
     @Suppress("TooGenericExceptionCaught")
-    actual fun externalShareForBitmap(bitmap: ImageBitmap) {
+    actual fun externalShareForBitmap(
+        bitmap: ImageBitmap,
+        onShareCompleted: (Boolean) -> Unit,
+    ) {
         try {
             val image = bitmap.toUiImage()
-            shareBitmap(image)
+            shareBitmap(image, onShareCompleted)
         } catch (e: Exception) {
             Napier.e("[externalShareFoBitmap] message: ${e.message}")
         }
@@ -137,13 +140,19 @@ actual class ImageHandlerProvider {
         return cgImage?.let { UIImage.imageWithCGImage(it) }
     }
 
-    private fun shareBitmap(bitmap: UIImage?) {
+    private fun shareBitmap(
+        bitmap: UIImage?,
+        onShareCompleted: (Boolean) -> Unit,
+    ) {
         bitmap ?: return
         val activityViewController =
             UIActivityViewController(
                 activityItems = listOf(bitmap),
                 applicationActivities = null,
             )
+        activityViewController.completionWithItemsHandler = { _, completed, _, _ ->
+            onShareCompleted(completed)
+        }
         presentShareSheet(activityViewController)
     }
 

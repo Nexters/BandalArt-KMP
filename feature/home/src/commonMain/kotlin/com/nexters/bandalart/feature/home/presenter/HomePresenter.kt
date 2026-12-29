@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import com.nexters.bandalart.core.common.AppVersionProvider
 import com.nexters.bandalart.core.common.Language
 import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.common.RewardedAdResult
@@ -54,9 +55,12 @@ import com.nexters.bandalart.core.domain.notification.NoOpWeeklyReviewReminderRe
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewLaunchTarget
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewNotificationAuthorization
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewReminderReconciler
+import com.nexters.bandalart.core.domain.policy.shouldRequestInAppReview
 import com.nexters.bandalart.core.domain.repository.BandalartRepository
 import com.nexters.bandalart.core.domain.repository.BandalartSlotRepository
+import com.nexters.bandalart.core.domain.repository.InAppReviewRepository
 import com.nexters.bandalart.core.domain.repository.InAppUpdateRepository
+import com.nexters.bandalart.core.domain.repository.NoOpInAppReviewRepository
 import com.nexters.bandalart.core.domain.repository.SettingsRepository
 import com.nexters.bandalart.core.domain.template.BandalartTemplateId
 import com.nexters.bandalart.core.domain.widget.BandalartWidgetLaunchTarget
@@ -79,20 +83,24 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import io.github.aakira.napier.Napier
+import kotlin.time.Clock
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-@AssistedInject
+internal const val HOME_SAVE_IN_APP_REVIEW_DELAY_MILLIS = 1_200L
+internal const val HOME_SHARE_IN_APP_REVIEW_DELAY_MILLIS = 600L
+
 @Suppress("LargeClass")
-class HomePresenter(
-    @Assisted private val navigator: Navigator,
+class HomePresenter internal constructor(
+    private val navigator: Navigator,
     private val bandalartRepository: BandalartRepository,
     private val bandalartSlotRepository: BandalartSlotRepository,
     private val inAppUpdateRepository: InAppUpdateRepository,
@@ -113,7 +121,55 @@ class HomePresenter(
     private val adTrackingPermission: AdTrackingPermission = NoOpAdTrackingPermission,
     private val userActionTracker: UserActionTracker = NoOpUserActionTracker,
     private val platformFeatures: PlatformFeatures = PlatformFeatures(),
+    private val inAppReviewRepository: InAppReviewRepository = NoOpInAppReviewRepository,
+    private val currentAppVersion: () -> String = { "" },
+    private val nowEpochMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    private val saveInAppReviewDelayMillis: Long = HOME_SAVE_IN_APP_REVIEW_DELAY_MILLIS,
+    private val shareInAppReviewDelayMillis: Long = HOME_SHARE_IN_APP_REVIEW_DELAY_MILLIS,
 ) : Presenter<HomeScreen.State> {
+    @AssistedInject
+    constructor(
+        @Assisted navigator: Navigator,
+        bandalartRepository: BandalartRepository,
+        bandalartSlotRepository: BandalartSlotRepository,
+        inAppUpdateRepository: InAppUpdateRepository,
+        settingsRepository: SettingsRepository,
+        deadlineNotificationAuthorization: DeadlineNotificationAuthorization,
+        deadlineReminderReconciler: DeadlineReminderReconciler,
+        deadlineReminderScheduler: DeadlineReminderScheduler,
+        deadlineNotificationLaunchTarget: DeadlineNotificationLaunchTarget,
+        bandalartWidgetLaunchTarget: BandalartWidgetLaunchTarget,
+        weeklyReviewNotificationAuthorization: WeeklyReviewNotificationAuthorization,
+        weeklyReviewReminderReconciler: WeeklyReviewReminderReconciler,
+        weeklyReviewLaunchTarget: WeeklyReviewLaunchTarget,
+        homeWidgetSupport: HomeWidgetSupport,
+        adTrackingPermission: AdTrackingPermission,
+        userActionTracker: UserActionTracker,
+        platformFeatures: PlatformFeatures,
+        inAppReviewRepository: InAppReviewRepository,
+        appVersionProvider: AppVersionProvider,
+    ) : this(
+        navigator = navigator,
+        bandalartRepository = bandalartRepository,
+        bandalartSlotRepository = bandalartSlotRepository,
+        inAppUpdateRepository = inAppUpdateRepository,
+        settingsRepository = settingsRepository,
+        deadlineNotificationAuthorization = deadlineNotificationAuthorization,
+        deadlineReminderReconciler = deadlineReminderReconciler,
+        deadlineReminderScheduler = deadlineReminderScheduler,
+        deadlineNotificationLaunchTarget = deadlineNotificationLaunchTarget,
+        bandalartWidgetLaunchTarget = bandalartWidgetLaunchTarget,
+        weeklyReviewNotificationAuthorization = weeklyReviewNotificationAuthorization,
+        weeklyReviewReminderReconciler = weeklyReviewReminderReconciler,
+        weeklyReviewLaunchTarget = weeklyReviewLaunchTarget,
+        homeWidgetSupport = homeWidgetSupport,
+        adTrackingPermission = adTrackingPermission,
+        userActionTracker = userActionTracker,
+        platformFeatures = platformFeatures,
+        inAppReviewRepository = inAppReviewRepository,
+        currentAppVersion = appVersionProvider::getAppVersion,
+    )
+
     @Composable
     override fun present(): HomeScreen.State {
         var bandalartList by remember { mutableStateOf(persistentListOf<BandalartUiModel>()) }
@@ -161,6 +217,9 @@ class HomePresenter(
             settingsRepository.firstRoutineCompletionGuideShown.collectAsState(initial = true)
         // 완료 축하 화면에 다녀와도 첫 완료 기록이 남도록 retained로 둔다.
         var isWidgetGuidePending by rememberRetained { mutableStateOf(false) }
+        // 공유 시트/외부 앱에서 복귀한 직후 인앱 리뷰를 요청하기 위한 플래그.
+        var pendingInAppReviewAfterShare by rememberRetained { mutableStateOf(false) }
+        var pendingInAppReviewJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
         // 홈에 처음 들어왔을 때 한 번만 광고 추적 권한과 광고 동의 확인을 시작한다.
         var isAdConsentHandled by rememberRetained { mutableStateOf(false) }
         val deadlineReminderSchedulingHealth by deadlineReminderReconciler.schedulingHealth.collectAsState()
@@ -226,6 +285,20 @@ class HomePresenter(
             } else {
                 pendingEffects.addLast(newEffect)
             }
+        }
+
+        fun scheduleInAppReview(delayMillis: Long) {
+            pendingInAppReviewJob?.cancel()
+            pendingInAppReviewJob =
+                scope.launch {
+                    if (delayMillis > 0L) delay(delayMillis)
+                    if (bottomSheet != null || dialog != null || imageRequest != null) return@launch
+                    val appVersion = currentAppVersion()
+                    val history = inAppReviewRepository.getInAppReviewHistory()
+                    if (shouldRequestInAppReview(history, appVersion, nowEpochMillis())) {
+                        emitEffect(HomeScreen.Effect.RequestInAppReview)
+                    }
+                }
         }
 
         fun handleTaskCompletionGuides(
@@ -1510,6 +1583,10 @@ class HomePresenter(
                 }
 
                 HomeScreen.Event.DeadlineReminderForegrounded -> {
+                    if (pendingInAppReviewAfterShare) {
+                        pendingInAppReviewAfterShare = false
+                        scheduleInAppReview(shareInAppReviewDelayMillis)
+                    }
                     scope.launch {
                         val isDeadlineGranted = refreshAuthorizationStatus(NotificationReminder.DEADLINE).isGranted()
                         val isWeeklyReviewGranted =
@@ -1573,7 +1650,36 @@ class HomePresenter(
                     imageRequest = HomeScreen.ImageRequest.Save
                 }
 
-                HomeScreen.Event.ImageRequestHandled -> imageRequest = null
+                HomeScreen.Event.ImageRequestHandled -> {
+                    val handledRequest = imageRequest
+                    imageRequest = null
+                    when (handledRequest) {
+                        HomeScreen.ImageRequest.Save -> scheduleInAppReview(saveInAppReviewDelayMillis)
+                        HomeScreen.ImageRequest.Share -> pendingInAppReviewAfterShare = true
+                        is HomeScreen.ImageRequest.Complete, null -> Unit
+                    }
+                }
+
+                is HomeScreen.Event.ShareSheetCompleted -> {
+                    pendingInAppReviewAfterShare = false
+                    if (event.completed) {
+                        scheduleInAppReview(shareInAppReviewDelayMillis)
+                    }
+                }
+
+                is HomeScreen.Event.InAppReviewAttempted -> {
+                    if (event.launched) {
+                        val appVersion = currentAppVersion()
+                        if (appVersion.isNotBlank()) {
+                            scope.launch {
+                                inAppReviewRepository.recordInAppReviewRequested(
+                                    requestedAtEpochMillis = nowEpochMillis(),
+                                    appVersion = appVersion,
+                                )
+                            }
+                        }
+                    }
+                }
                 is HomeScreen.Event.CaptureFinished -> {
                     val request = imageRequest as? HomeScreen.ImageRequest.Complete
                     if (request != null) {

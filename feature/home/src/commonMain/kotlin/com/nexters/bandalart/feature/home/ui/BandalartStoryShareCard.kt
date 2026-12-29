@@ -56,6 +56,7 @@ import bandalart.core.designsystem.generated.resources.home_completion_streak
 import bandalart.core.designsystem.generated.resources.home_empty_title
 import bandalart.core.designsystem.generated.resources.ic_app
 import bandalart.core.designsystem.generated.resources.ic_empty_emoji
+import bandalart.core.designsystem.generated.resources.ic_story_share_qr
 import com.nexters.bandalart.core.common.extension.recordOnlyToGraphicsLayer
 import com.nexters.bandalart.core.common.extension.toColor
 import com.nexters.bandalart.core.common.extension.toFormatDate
@@ -133,7 +134,7 @@ internal fun BandalartStoryShareCard(
                 .background(MaterialTheme.colorScheme.background),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(36.dp))
         Spacer(modifier = Modifier.weight(1f))
 
         Column(
@@ -198,11 +199,16 @@ internal fun BandalartStoryShareCard(
         )
 
         Spacer(modifier = Modifier.weight(1f))
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        StoryShareWatermark()
+        StoryShareWatermark(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+        )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
@@ -274,33 +280,66 @@ private fun StoryShareMetaRow(
 @Composable
 private fun StoryShareWatermark(modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier,
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(26.dp)
+                        .clip(RoundedCornerShape(7.dp))
+                        .background(Color.White),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = vectorResource(Res.drawable.ic_app),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(width = 14.dp, height = 16.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(10.dp))
+            Column {
+                Text(
+                    text = stringResource(Res.string.app_name),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.W700),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = STORY_SHARE_BRAND_TAGLINE,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Box(
             modifier =
                 Modifier
-                    .size(20.dp)
-                    .clip(RoundedCornerShape(6.dp))
+                    .size(STORY_SHARE_QR_SIZE)
+                    .clip(RoundedCornerShape(8.dp))
                     .background(Color.White),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = vectorResource(Res.drawable.ic_app),
+                imageVector = vectorResource(Res.drawable.ic_story_share_qr),
                 contentDescription = null,
                 tint = Color.Unspecified,
-                modifier = Modifier.size(width = 11.dp, height = 13.dp),
+                modifier = Modifier.size(STORY_SHARE_QR_SIZE),
             )
         }
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-            text = stringResource(Res.string.app_name),
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.W600),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
+
+private const val STORY_SHARE_BRAND_TAGLINE = "5×5 Mandalart"
+private val STORY_SHARE_QR_SIZE = 44.dp
 
 @Preview
 @Composable

@@ -90,6 +90,7 @@ import com.nexters.bandalart.core.common.AppVersionProvider
 import com.nexters.bandalart.core.common.AdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.BannerAdHost
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.InAppReviewGateway
 import com.nexters.bandalart.core.common.RewardedAdGateway
 import com.nexters.bandalart.core.common.RewardedAdPurpose
 import com.nexters.bandalart.core.common.RewardedAdResult
@@ -161,6 +162,7 @@ internal fun Home(
     bannerAdHost: BannerAdHost,
     rewardedAdGateway: RewardedAdGateway,
     adPrivacyOptionsHost: AdPrivacyOptionsHost,
+    inAppReviewGateway: InAppReviewGateway,
 ) {
     val isPrivacyOptionsRequired by adPrivacyOptionsHost.isRequired.collectAsState()
     val storyShareGraphicsLayer = rememberGraphicsLayer()
@@ -233,6 +235,7 @@ internal fun Home(
         imageHandlerProvider = imageHandlerProvider,
         appVersion = appVersion,
         supportMailLauncher = supportMailLauncher,
+        inAppReviewGateway = inAppReviewGateway,
     )
 
     CompositionLocalProvider(
@@ -305,8 +308,10 @@ private fun HandleHomeEffects(
     imageHandlerProvider: ImageHandlerProvider,
     appVersion: String,
     supportMailLauncher: SupportMailLauncher,
+    inAppReviewGateway: InAppReviewGateway,
 ) {
     val showSnackbar = LocalShowSnackbar.current
+    val currentEventSink by rememberUpdatedState(state.eventSink)
     val hapticEffect = state.effect as? HomeScreen.Effect.PlayTaskCompletionHaptic
 
     if (hapticEffect != null) {
@@ -384,6 +389,11 @@ private fun HandleHomeEffects(
                 }
             }
 
+            HomeScreen.Effect.RequestInAppReview -> {
+                val launched = inAppReviewGateway.requestReview()
+                state.eventSink(HomeScreen.Event.InAppReviewAttempted(launched))
+            }
+
             is HomeScreen.Effect.PlayTaskCompletionHaptic -> Unit
 
             null -> Unit
@@ -403,7 +413,12 @@ private fun HandleHomeEffects(
                 if (state.bandalartData != null && state.bandalartCellData != null) {
                     // 오프스크린 9:16 스토리 카드의 컴포지션과 draw 기록이 완료된 뒤 비트맵을 추출한다.
                     withFrameNanos { }
-                    imageHandlerProvider.externalShareForBitmap(storyShareGraphicsLayer.toImageBitmap())
+                    imageHandlerProvider.externalShareForBitmap(
+                        bitmap = storyShareGraphicsLayer.toImageBitmap(),
+                        onShareCompleted = { completed ->
+                            currentEventSink(HomeScreen.Event.ShareSheetCompleted(completed))
+                        },
+                    )
                 }
                 state.eventSink(HomeScreen.Event.ImageRequestHandled)
             }

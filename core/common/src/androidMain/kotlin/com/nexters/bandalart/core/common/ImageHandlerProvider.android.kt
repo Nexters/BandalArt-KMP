@@ -42,7 +42,10 @@ actual class ImageHandlerProvider(
     private val contentResolver: ContentResolver get() = context.contentResolver
 
     @Suppress("TooGenericExceptionCaught")
-    actual fun externalShareForBitmap(bitmap: ImageBitmap) {
+    actual fun externalShareForBitmap(
+        bitmap: ImageBitmap,
+        onShareCompleted: (Boolean) -> Unit,
+    ) {
         try {
             val file = File(saveBitmapToDisk(bitmap))
             val androidUri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
