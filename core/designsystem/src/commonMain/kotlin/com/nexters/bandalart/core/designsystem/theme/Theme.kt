@@ -6,10 +6,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import zone.ien.hig.LocalCupertinoReduceTransparency
 import zone.ien.hig.adaptive.AdaptiveTheme
 import zone.ien.hig.adaptive.CupertinoThemeSpec
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
@@ -55,6 +55,12 @@ private val LightColorScheme =
         inverseOnSurface = Gray100,
     )
 
+/**
+ * 앱 설정의 Liquid Glass 켜기/끄기 값.
+ * `staticCompositionLocalOf` 대신 일반 `compositionLocalOf`를 써서 토글 시 유리 표면만 재구성되고 전체 화면이 깜빡이지 않게 한다.
+ */
+val LocalBandalartLiquidGlassEnabled = compositionLocalOf { true }
+
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
 fun BandalartTheme(
@@ -70,8 +76,7 @@ fun BandalartTheme(
 
     CompositionLocalProvider(
         LocalDensity provides Density(density = LocalDensity.current.density, fontScale = 1f),
-        // 꺼짐이면 hig 컴포넌트를 불투명하게 그린다. 켜짐이면 null로 두어 시스템 "투명도 줄이기"를 그대로 따른다.
-        LocalCupertinoReduceTransparency provides if (liquidGlassEnabled) null else true,
+        LocalBandalartLiquidGlassEnabled provides liquidGlassEnabled,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

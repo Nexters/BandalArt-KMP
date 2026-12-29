@@ -87,6 +87,7 @@ compottie = "2.3.3"
 buildkonfig = "0.15.2"
 compose-hig = "27.3.0"
 compose-capsule = "2.1.4"
+haze = "2.3.0"
 jindong = "1.1.0"
 ding = "0.5.1"
 spotless = "7.0.1"
@@ -224,6 +225,8 @@ compottie = { group = "io.github.alexzhirkevich", name = "compottie", version.re
 compose-hig = { group = "zone.ien.hig", name = "hig", version.ref = "compose-hig" }
 compose-hig-adaptive = { group = "zone.ien.hig", name = "hig-adaptive", version.ref = "compose-hig" }
 compose-capsule = { group = "zone.ien.capsule", name = "capsule", version.ref = "compose-capsule" }
+haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
+haze-glass = { group = "dev.chrisbanes.haze", name = "haze-glass", version.ref = "haze" }
 jindong-core = { group = "io.github.compose-jindong", name = "jindong-core", version.ref = "jindong" }
 jindong-compose = { group = "io.github.compose-jindong", name = "jindong-compose", version.ref = "jindong" }
 ding = { group = "io.github.easyhooon", name = "ding", version.ref = "ding" }

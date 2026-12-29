@@ -26,9 +26,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SwitchDefaults
@@ -47,6 +49,8 @@ import bandalart.core.designsystem.generated.resources.routine_settings_daily_re
 import bandalart.core.designsystem.generated.resources.routine_settings_reset_now
 import bandalart.core.designsystem.generated.resources.routine_settings_reset_now_description
 import bandalart.core.designsystem.generated.resources.routine_settings_title
+import com.nexters.bandalart.core.ui.component.BandalartGlassButton
+import com.nexters.bandalart.core.ui.component.BandalartGlassIconButton
 import com.nexters.bandalart.core.ui.component.BandalartSheetContent
 import com.nexters.bandalart.core.ui.component.bandalartSheetContainerColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetWindowInsets
@@ -54,14 +58,11 @@ import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.ui.bottomSheetContentWindowInsets
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.CupertinoLiquidButtonDefaults
-import zone.ien.hig.ExperimentalCupertinoApi
-import zone.ien.hig.adaptive.AdaptiveButton
-import zone.ien.hig.adaptive.AdaptiveIconButton
 import zone.ien.hig.adaptive.AdaptiveSwitch
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalAdaptiveApi::class, ExperimentalCupertinoApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalAdaptiveApi::class)
 @Composable
 internal fun RoutineSettingsBottomSheet(
     state: HomeScreen.BottomSheetState.RoutineSettings,
@@ -142,30 +143,42 @@ internal fun RoutineSettingsBottomSheet(
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
                 Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 20.dp)) {
-                    AdaptiveButton(
-                        onClick = { onAction(HomeScreen.Event.OpenResetCompletionsDialog) },
-                        enabled = state.hasCompletedCells,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(56.dp),
-                        adaptation = {
-                            cupertino {
-                                val primary = MaterialTheme.colorScheme.primary
-                                colors =
-                                    CupertinoLiquidButtonDefaults.glassProminentButtonColors(
-                                        lightTintColor = primary,
-                                        darkTintColor = primary,
-                                    )
-                            }
-                        },
-                    ) {
+                    val resetButtonContent: @Composable () -> Unit = {
                         Text(
                             text = stringResource(Res.string.routine_settings_reset_now),
                             fontFamily = pretendardFontFamily(),
                             fontWeight = FontWeight.W600,
                         )
                     }
+                    AdaptiveWidget(
+                        material = {
+                            Button(
+                                onClick = { onAction(HomeScreen.Event.OpenResetCompletionsDialog) },
+                                enabled = state.hasCompletedCells,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(56.dp),
+                            ) {
+                                resetButtonContent()
+                            }
+                        },
+                        cupertino = {
+                            BandalartGlassButton(
+                                onClick = { onAction(HomeScreen.Event.OpenResetCompletionsDialog) },
+                                enabled = state.hasCompletedCells,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(56.dp),
+                                hazeState = null,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ) {
+                                resetButtonContent()
+                            }
+                        },
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(Res.string.routine_settings_reset_now_description),
@@ -201,12 +214,27 @@ private fun RoutineSettingsHeader(onCloseClick: () -> Unit) {
             letterSpacing = (-0.4).sp,
         )
         Spacer(modifier = Modifier.weight(1f))
-        AdaptiveIconButton(onClick = onCloseClick) {
+        val closeIcon: @Composable () -> Unit = {
             Icon(
                 imageVector = Icons.Default.Clear,
                 contentDescription = stringResource(Res.string.clear_description),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
+        AdaptiveWidget(
+            material = {
+                IconButton(
+                    onClick = onCloseClick,
+                    content = closeIcon,
+                )
+            },
+            cupertino = {
+                BandalartGlassIconButton(
+                    onClick = onCloseClick,
+                    hazeState = null,
+                    content = closeIcon,
+                )
+            },
+        )
     }
 }

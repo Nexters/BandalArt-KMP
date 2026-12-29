@@ -40,6 +40,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -90,6 +91,7 @@ import bandalart.core.designsystem.generated.resources.settings_weekly_review_op
 import bandalart.core.designsystem.generated.resources.settings_weekly_review_reminder
 import bandalart.core.designsystem.generated.resources.settings_weekly_review_reminder_body
 import bandalart.core.designsystem.generated.resources.settings_weekly_review_reminder_dialog_title
+import com.nexters.bandalart.core.ui.component.BandalartGlassIconButton
 import com.nexters.bandalart.core.ui.component.BandalartSheetContent
 import com.nexters.bandalart.core.ui.component.bandalartSheetContainerColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetBackgroundColor
@@ -106,8 +108,8 @@ import com.nexters.bandalart.feature.home.ui.bottomSheetContentWindowInsets
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import zone.ien.hig.adaptive.AdaptiveIconButton
 import zone.ien.hig.adaptive.AdaptiveSwitch
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import zone.ien.hig.adaptive.Theme
 import zone.ien.hig.adaptive.currentTheme
@@ -669,13 +671,28 @@ private fun SettingsHeader(onCloseClick: () -> Unit) {
             lineHeight = 28.sp,
         )
         Spacer(modifier = Modifier.weight(1f))
-        AdaptiveIconButton(onClick = onCloseClick) {
+        val closeIcon: @Composable () -> Unit = {
             Icon(
                 imageVector = Icons.Default.Clear,
                 contentDescription = stringResource(Res.string.clear_description),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
+        AdaptiveWidget(
+            material = {
+                IconButton(
+                    onClick = onCloseClick,
+                    content = closeIcon,
+                )
+            },
+            cupertino = {
+                BandalartGlassIconButton(
+                    onClick = onCloseClick,
+                    hazeState = null,
+                    content = closeIcon,
+                )
+            },
+        )
     }
 }
 

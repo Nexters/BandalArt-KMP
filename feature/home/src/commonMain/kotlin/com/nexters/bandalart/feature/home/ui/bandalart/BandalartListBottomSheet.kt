@@ -40,9 +40,11 @@ import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -71,6 +73,8 @@ import bandalart.core.designsystem.generated.resources.bandalart_list_add
 import bandalart.core.designsystem.generated.resources.bandalart_list_title
 import bandalart.core.designsystem.generated.resources.clear_description
 import bandalart.core.designsystem.generated.resources.home_daily_reset_badge
+import com.nexters.bandalart.core.ui.component.BandalartGlassButton
+import com.nexters.bandalart.core.ui.component.BandalartGlassIconButton
 import com.nexters.bandalart.core.ui.component.BandalartSheetContent
 import com.nexters.bandalart.core.ui.component.bandalartSheetContainerColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetBackgroundColor
@@ -88,9 +92,8 @@ import com.nexters.bandalart.feature.home.ui.bottomSheetContentWindowInsets
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.adaptive.AdaptiveButton
-import zone.ien.hig.adaptive.AdaptiveIconButton
 import zone.ien.hig.adaptive.AdaptiveTextButton
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import androidx.compose.ui.tooling.preview.Preview
 import com.nexters.bandalart.core.ui.LocalPlatformFeatures
@@ -134,21 +137,38 @@ fun BandalartListBottomSheet(
                             .padding(horizontal = 16.dp),
                 ) {
                     if (isBackButtonVisible) {
-                        AdaptiveIconButton(
-                            modifier =
-                                Modifier
-                                    .align(Alignment.CenterStart)
-                                    .size(48.dp),
-                            onClick = {
-                                onHomeUiAction(HomeScreen.Event.CloseBandalartCreationOptions)
-                            },
-                        ) {
+                        val backIcon: @Composable () -> Unit = {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.back_description),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
+                        AdaptiveWidget(
+                            material = {
+                                IconButton(
+                                    modifier =
+                                        Modifier
+                                            .align(Alignment.CenterStart)
+                                            .size(48.dp),
+                                    onClick = {
+                                        onHomeUiAction(HomeScreen.Event.CloseBandalartCreationOptions)
+                                    },
+                                    content = backIcon,
+                                )
+                            },
+                            cupertino = {
+                                BandalartGlassIconButton(
+                                    onClick = {
+                                        onHomeUiAction(HomeScreen.Event.CloseBandalartCreationOptions)
+                                    },
+                                    modifier = Modifier.align(Alignment.CenterStart),
+                                    size = 48.dp,
+                                    hazeState = null,
+                                    content = backIcon,
+                                )
+                            },
+                        )
                     }
                     Text(
                         text =
@@ -169,21 +189,38 @@ fun BandalartListBottomSheet(
                                 .padding(horizontal = 48.dp),
                         textAlign = TextAlign.Center,
                     )
-                    AdaptiveIconButton(
-                        modifier =
-                            Modifier
-                                .align(Alignment.CenterEnd)
-                                .size(48.dp),
-                        onClick = {
-                            onHomeUiAction(HomeScreen.Event.DismissBottomSheet)
-                        },
-                    ) {
+                    val closeIcon: @Composable () -> Unit = {
                         Icon(
                             imageVector = Icons.Default.Clear,
                             contentDescription = stringResource(Res.string.clear_description),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
+                    AdaptiveWidget(
+                        material = {
+                            IconButton(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.CenterEnd)
+                                        .size(48.dp),
+                                onClick = {
+                                    onHomeUiAction(HomeScreen.Event.DismissBottomSheet)
+                                },
+                                content = closeIcon,
+                            )
+                        },
+                        cupertino = {
+                            BandalartGlassIconButton(
+                                onClick = {
+                                    onHomeUiAction(HomeScreen.Event.DismissBottomSheet)
+                                },
+                                modifier = Modifier.align(Alignment.CenterEnd),
+                                size = 48.dp,
+                                hazeState = null,
+                                content = closeIcon,
+                            )
+                        },
+                    )
                 }
                 Spacer(modifier = Modifier.height(if (isCreationOptionsVisible) 24.dp else 40.dp))
                 if (isCreationOptionsVisible) {
@@ -230,25 +267,7 @@ private fun BandalartList(
         item {
             Spacer(modifier = Modifier.height(20.dp))
             Row {
-                AdaptiveButton(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(56.dp)
-                            .padding(horizontal = 24.dp),
-                    onClick = {
-                        onHomeUiAction(HomeScreen.Event.OpenBandalartCreationOptions)
-                    },
-                    adaptation = {
-                        material {
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                        }
-                    },
-                ) {
+                val addButtonContent: @Composable () -> Unit = {
                     Row {
                         Icon(
                             imageVector = Icons.Default.Add,
@@ -265,6 +284,42 @@ private fun BandalartList(
                         )
                     }
                 }
+                AdaptiveWidget(
+                    material = {
+                        Button(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .height(56.dp)
+                                    .padding(horizontal = 24.dp),
+                            onClick = {
+                                onHomeUiAction(HomeScreen.Event.OpenBandalartCreationOptions)
+                            },
+                            colors =
+                                ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
+                        ) {
+                            addButtonContent()
+                        }
+                    },
+                    cupertino = {
+                        BandalartGlassButton(
+                            onClick = {
+                                onHomeUiAction(HomeScreen.Event.OpenBandalartCreationOptions)
+                            },
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .height(56.dp)
+                                    .padding(horizontal = 24.dp),
+                            hazeState = null,
+                        ) {
+                            addButtonContent()
+                        }
+                    },
+                )
             }
         }
     }

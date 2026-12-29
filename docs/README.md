@@ -56,6 +56,7 @@
 ### Design System
 
 - [hig-adaptive 기반 Liquid Glass 적용](architecture/design-system/HIG_ADAPTIVE_LIQUID_GLASS_STRATEGY.md)
+- [Haze 2 기반 Liquid Glass 이전 전략](architecture/design-system/HAZE2_LIQUID_GLASS_MIGRATION_STRATEGY.md)
 
 ### KMP
 
