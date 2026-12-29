@@ -28,7 +28,8 @@ kotlin {
             implementation(libs.coil3.compose)
             implementation(libs.compose.hig)
             implementation(libs.compose.hig.adaptive)
-            implementation(libs.compose.capsule)
+            api(libs.haze)
+            api(libs.haze.glass)
         }
 
         androidHostTest.dependencies {

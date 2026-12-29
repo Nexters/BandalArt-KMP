@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,12 +43,13 @@ import bandalart.core.designsystem.generated.resources.action_delete
 import bandalart.core.designsystem.generated.resources.delete_description
 import bandalart.core.designsystem.generated.resources.ic_delete
 import com.nexters.bandalart.core.ui.component.BandalartDialogSurface
+import com.nexters.bandalart.core.ui.component.BandalartGlassButton
 import com.nexters.bandalart.core.ui.component.bandalartDialogContentAlignment
 import com.nexters.bandalart.core.ui.component.bandalartDialogDestructiveTextColor
 import com.nexters.bandalart.core.ui.component.bandalartDialogTextAlign
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.adaptive.AdaptiveButton
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -117,58 +119,92 @@ fun BandalartDeleteAlertDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    AdaptiveButton(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .height(56.dp),
-                        onClick = onCancelClick,
-                        adaptation = {
-                            material {
+                    AdaptiveWidget(
+                        material = {
+                            Button(
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                                onClick = onCancelClick,
                                 colors =
                                     ButtonColors(
                                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                                         disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                    ),
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.action_cancel),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.W600,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         },
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.action_cancel),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.W600,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                        cupertino = {
+                            BandalartGlassButton(
+                                onClick = onCancelClick,
+                                hazeState = null,
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.action_cancel),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.W600,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                    )
                     Spacer(modifier = Modifier.width(9.dp))
-                    AdaptiveButton(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .height(56.dp),
-                        onClick = onDeleteClick,
-                        adaptation = {
-                            material {
+                    // iOS는 네이티브 alert처럼 취소와 같은 유리 버튼에 빨간 글자로 둔다.
+                    AdaptiveWidget(
+                        material = {
+                            Button(
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                                onClick = onDeleteClick,
                                 colors =
                                     ButtonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary,
                                         disabledContainerColor = MaterialTheme.colorScheme.primary,
                                         disabledContentColor = MaterialTheme.colorScheme.onPrimary,
-                                    )
+                                    ),
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.action_delete),
+                                    color = bandalartDialogDestructiveTextColor(MaterialTheme.colorScheme.onPrimary),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.W600,
+                                )
                             }
-                            // iOS는 네이티브 alert처럼 취소와 같은 유리 버튼에 빨간 글자로 둔다.
                         },
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.action_delete),
-                            color = bandalartDialogDestructiveTextColor(MaterialTheme.colorScheme.onPrimary),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.W600,
-                        )
-                    }
+                        cupertino = {
+                            BandalartGlassButton(
+                                onClick = onDeleteClick,
+                                hazeState = null,
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.action_delete),
+                                    color = bandalartDialogDestructiveTextColor(MaterialTheme.colorScheme.onPrimary),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.W600,
+                                )
+                            }
+                        },
+                    )
                 }
                 Spacer(modifier = Modifier.height(20.dp))
             }

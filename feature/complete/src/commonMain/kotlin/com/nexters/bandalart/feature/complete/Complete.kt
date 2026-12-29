@@ -54,6 +54,8 @@ import com.nexters.bandalart.core.ui.component.LottieImage
 import com.nexters.bandalart.feature.complete.ui.CompleteBandalart
 import com.nexters.bandalart.feature.complete.ui.CompleteTopBar
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import org.jetbrains.compose.resources.stringResource
@@ -94,6 +96,7 @@ internal fun CompleteContent(
     modifier: Modifier = Modifier,
 ) {
     val eventSink = state.eventSink
+    val hazeState = rememberHazeState()
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -106,7 +109,8 @@ internal fun CompleteContent(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .align(Alignment.TopCenter),
+                        .align(Alignment.TopCenter)
+                        .hazeSource(hazeState),
             )
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -118,6 +122,7 @@ internal fun CompleteContent(
                         onNavigateBack = {
                             eventSink(CompleteScreen.Event.NavigateBack)
                         },
+                        hazeState = hazeState,
                     )
                 }
                 Spacer(modifier = Modifier.height(40.dp))

@@ -25,6 +25,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
@@ -41,32 +42,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.action_share
 import bandalart.core.designsystem.generated.resources.ic_share
 import bandalart.core.designsystem.generated.resources.share_description
-import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
-import com.nexters.bandalart.core.ui.isReduceMotionEnabled
-import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.nexters.bandalart.core.common.extension.rememberSingleClick
-import zone.ien.hig.CupertinoLiquidButton
-import zone.ien.hig.ExperimentalCupertinoApi
-import zone.ien.hig.adaptive.AdaptiveWidget
-import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
-import zone.ien.hig.utils.rememberDefaultBackdrop
+import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
+import com.nexters.bandalart.core.ui.component.BandalartGlassButton
+import com.nexters.bandalart.core.ui.component.LocalHomeHazeState
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
+import dev.chrisbanes.haze.HazeState
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import androidx.compose.ui.tooling.preview.Preview
+import zone.ien.hig.adaptive.AdaptiveWidget
+import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 
-/** iOS(Cupertino)는 유리 버튼, 그 외는 기존 Material 버튼으로 그린다. [backdrop]은 유리 버튼이 굴절시킬 배경이다. */
-@OptIn(ExperimentalAdaptiveApi::class, ExperimentalCupertinoApi::class)
+/** iOS(Cupertino)는 Haze 2 유리 버튼, 그 외는 기존 Material 버튼으로 그린다. [hazeState]는 유리 버튼이 굴절시킬 배경이다. */
+@OptIn(ExperimentalAdaptiveApi::class)
 @Composable
 fun HomeShareButton(
     onShareButtonClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backdrop: LayerBackdrop = rememberDefaultBackdrop(),
+    hazeState: HazeState? = LocalHomeHazeState.current,
 ) {
     AdaptiveWidget(
         material = {
@@ -107,9 +107,10 @@ fun HomeShareButton(
         },
         cupertino = {
             // Material 쪽 clickableSingle처럼 중복 탭으로 공유가 두 번 열리지 않게 한다.
-            CupertinoLiquidButton(
+            BandalartGlassButton(
                 onClick = rememberSingleClick(onShareButtonClick),
-                backdrop = backdrop,
+                hazeState = hazeState,
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 20.dp, bottom = 8.dp),
                 modifier = modifier,
             ) {
                 HomeShareLabel()

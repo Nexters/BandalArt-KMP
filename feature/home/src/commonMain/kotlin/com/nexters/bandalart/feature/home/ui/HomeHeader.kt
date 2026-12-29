@@ -16,7 +16,6 @@
 
 package com.nexters.bandalart.feature.home.ui
 
-import com.kyant.backdrop.Backdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -121,7 +120,6 @@ fun HomeHeader(
     onRoutineSettingsTooltipDismissed: () -> Unit = {},
     compact: Boolean = false,
     completionStreak: Int = 0,
-    dropDownMenuBackdrop: Backdrop? = null,
 ) {
     val reduceMotion = isReduceMotionEnabled()
     val completionRatioMotion =
@@ -175,7 +173,6 @@ fun HomeHeader(
                     showRoutineSettingsTooltip = showRoutineSettingsTooltip,
                     onRoutineSettingsTooltipDismissed = onRoutineSettingsTooltipDismissed,
                     onHomeUiAction = onHomeUiAction,
-                    dropDownMenuBackdrop = dropDownMenuBackdrop,
                     textAlignment = Alignment.CenterStart,
                     modifier = Modifier.weight(1f),
                 )
@@ -197,7 +194,6 @@ fun HomeHeader(
                     showRoutineSettingsTooltip = showRoutineSettingsTooltip,
                     onRoutineSettingsTooltipDismissed = onRoutineSettingsTooltipDismissed,
                     onHomeUiAction = onHomeUiAction,
-                    dropDownMenuBackdrop = dropDownMenuBackdrop,
                     textAlignment = Alignment.Center,
                 )
             }
@@ -542,7 +538,6 @@ private fun HomeTitle(
     showRoutineSettingsTooltip: Boolean,
     onRoutineSettingsTooltipDismissed: () -> Unit,
     onHomeUiAction: (HomeScreen.Event) -> Unit,
-    dropDownMenuBackdrop: Backdrop?,
     textAlignment: Alignment,
     modifier: Modifier = Modifier,
 ) {
@@ -585,7 +580,6 @@ private fun HomeTitle(
         BandalartDropDownMenu(
             isDropDownMenuOpened = isDropDownMenuOpened,
             onAction = onHomeUiAction,
-            backdrop = dropDownMenuBackdrop,
         )
     }
 }

@@ -112,20 +112,17 @@ import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartList
 import com.nexters.bandalart.feature.home.ui.HomeHeader
 import com.nexters.bandalart.feature.home.ui.HomeShareButton
 import com.nexters.bandalart.feature.home.ui.OffscreenStoryShareCapture
-import com.kyant.backdrop.backdrops.layerBackdrop
+import androidx.compose.runtime.CompositionLocalProvider
+import com.nexters.bandalart.core.ui.LocalPlatformFeatures
+import com.nexters.bandalart.core.ui.component.HOME_HAZE_SOURCE_Z_INDEX
+import com.nexters.bandalart.core.ui.component.LocalHomeHazeState
 import com.nexters.bandalart.feature.home.ui.HOME_TOP_BAR_HEIGHT
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import zone.ien.hig.adaptive.Theme
 import zone.ien.hig.adaptive.currentTheme
-import androidx.compose.runtime.CompositionLocalProvider
-import com.kyant.backdrop.backdrops.LayerBackdrop
-import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.nexters.bandalart.core.ui.LocalPlatformFeatures
-import com.nexters.bandalart.core.ui.component.LocalDialogBackdrop
-import com.nexters.bandalart.core.ui.component.LocalSheetBackdrop
-import com.nexters.bandalart.core.ui.component.LocalSheetLayer
-import zone.ien.hig.utils.rememberDefaultBackdrop
 import com.nexters.bandalart.feature.home.ui.HomeTopBar
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartChart
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -167,13 +164,8 @@ internal fun Home(
     val isPrivacyOptionsRequired by adPrivacyOptionsHost.isRequired.collectAsState()
     val storyShareGraphicsLayer = rememberGraphicsLayer()
     val completeGraphicsLayer = rememberGraphicsLayer()
-    // iOS 홈 콘텐츠 기록. Liquid Glass 상단 바·공유 버튼과 다이얼로그 면이 이 기록을 비춘다.
-    val glassBackdrop = rememberDefaultBackdrop()
-    // iOS 시트 면·내용 기록. 시트가 떠 있는 동안 다이얼로그 면은 홈 기록 위에 이 기록을 겹쳐 비춘다.
-    // 시트를 닫은 뒤에는 마지막 기록이 남아 있으므로 합성하지 않는다.
-    val sheetLayer = rememberLayerBackdrop()
-    val homeWithSheetBackdrop = rememberCombinedBackdrop(glassBackdrop, sheetLayer)
-    val dialogBackdrop = if (state.bottomSheet != null) homeWithSheetBackdrop else glassBackdrop
+    // iOS 홈 콘텐츠와 시트를 함께 기록하는 Haze 2 상태. 유리 상단 바·공유 버튼·드롭다운·시트·다이얼로그가 이 기록을 비춘다.
+    val homeHazeState = rememberHazeState()
     val updateSnackbarHostState = remember { SnackbarHostState() }
     val appVersion = remember(appVersionProvider) { appVersionProvider.getAppVersion() }
     var isAppForeground by remember { mutableStateOf(true) }
@@ -238,11 +230,7 @@ internal fun Home(
         inAppReviewGateway = inAppReviewGateway,
     )
 
-    CompositionLocalProvider(
-        LocalSheetBackdrop provides glassBackdrop,
-        LocalSheetLayer provides sheetLayer,
-        LocalDialogBackdrop provides dialogBackdrop,
-    ) {
+    CompositionLocalProvider(LocalHomeHazeState provides homeHazeState) {
         HomeBottomSheets(
             bottomSheet = state.bottomSheet,
             recentEmojis = state.recentEmojis,
@@ -260,44 +248,42 @@ internal fun Home(
             isPrivacyOptionsVisible = isPrivacyOptionsRequired,
             onOpenPrivacyOptions = adPrivacyOptionsHost::show,
         )
-    }
-    CompositionLocalProvider(LocalDialogBackdrop provides dialogBackdrop) {
         HomeDialogs(
             dialog = state.dialog,
             bandalartData = state.bandalartData,
             eventSink = state.eventSink,
         )
-    }
 
-    if (state.imageRequest == HomeScreen.ImageRequest.Share &&
-        state.bandalartData != null &&
-        state.bandalartCellData != null
-    ) {
-        OffscreenStoryShareCapture(
+        if (state.imageRequest == HomeScreen.ImageRequest.Share &&
+            state.bandalartData != null &&
+            state.bandalartCellData != null
+        ) {
+            OffscreenStoryShareCapture(
+                bandalartData = state.bandalartData,
+                bandalartCellData = state.bandalartCellData,
+                completionStreak = state.completionStreak,
+                graphicsLayer = storyShareGraphicsLayer,
+            )
+        }
+
+        HomeContent(
+            bandalartListSize = state.bandalartList.size,
             bandalartData = state.bandalartData,
             bandalartCellData = state.bandalartCellData,
+            isDropDownMenuOpened = state.isDropDownMenuOpened,
+            showRoutineSettingsTooltip = state.showRoutineSettingsTooltip,
             completionStreak = state.completionStreak,
-            graphicsLayer = storyShareGraphicsLayer,
+            showTaskCompletionTooltip = state.showTaskCompletionTooltip,
+            templateRevealEnabled = state.templateRevealBandalartId == state.bandalartData?.id && state.imageRequest == null,
+            isBannerCreativeVisible = state.isBannerCreativeVisible(),
+            eventSink = state.eventSink,
+            completeGraphicsLayer = completeGraphicsLayer,
+            updateSnackbarHostState = updateSnackbarHostState,
+            bannerAdHost = bannerAdHost,
+            homeHazeState = homeHazeState,
+            modifier = modifier,
         )
     }
-
-    HomeContent(
-        bandalartListSize = state.bandalartList.size,
-        bandalartData = state.bandalartData,
-        bandalartCellData = state.bandalartCellData,
-        isDropDownMenuOpened = state.isDropDownMenuOpened,
-        showRoutineSettingsTooltip = state.showRoutineSettingsTooltip,
-        completionStreak = state.completionStreak,
-        showTaskCompletionTooltip = state.showTaskCompletionTooltip,
-        templateRevealEnabled = state.templateRevealBandalartId == state.bandalartData?.id && state.imageRequest == null,
-        isBannerCreativeVisible = state.isBannerCreativeVisible(),
-        eventSink = state.eventSink,
-        completeGraphicsLayer = completeGraphicsLayer,
-        updateSnackbarHostState = updateSnackbarHostState,
-        bannerAdHost = bannerAdHost,
-        glassBackdrop = glassBackdrop,
-        modifier = modifier,
-    )
 }
 
 @Composable
@@ -443,6 +429,7 @@ private fun HandleHomeEffects(
 
 private const val TASK_COMPLETION_HAPTIC_MILLIS = 50
 private const val DAILY_RESET_CHECK_INTERVAL_MILLIS = 60_000L
+private const val HOME_HAZE_KEY = "home"
 
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
@@ -460,7 +447,7 @@ internal fun HomeContent(
     completeGraphicsLayer: GraphicsLayer,
     updateSnackbarHostState: SnackbarHostState,
     bannerAdHost: BannerAdHost,
-    glassBackdrop: LayerBackdrop,
+    homeHazeState: HazeState,
     modifier: Modifier = Modifier,
 ) {
     val isContentReady = bandalartCellData != null && bandalartData != null
@@ -512,7 +499,6 @@ internal fun HomeContent(
                                     },
                                     onHomeUiAction = eventSink,
                                     modifier = headerModifier.onSizeChanged { headerHeight = with(density) { it.height.toDp() } },
-                                    dropDownMenuBackdrop = glassBackdrop,
                                 )
                             }
                         }
@@ -552,7 +538,13 @@ internal fun HomeContent(
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .then(if (isCupertino) Modifier.layerBackdrop(glassBackdrop) else Modifier),
+                                    .then(
+                                        if (isCupertino) {
+                                            Modifier.hazeSource(homeHazeState, zIndex = HOME_HAZE_SOURCE_Z_INDEX, key = HOME_HAZE_KEY)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
                         ) {
                             Column(
                                 modifier =
@@ -648,13 +640,13 @@ internal fun HomeContent(
                             HomeTopBar(
                                 bandalartCount = bandalartListSize,
                                 onHomeUiAction = eventSink,
-                                backdrop = glassBackdrop,
+                                hazeState = homeHazeState,
                                 modifier = Modifier.align(Alignment.TopCenter),
                             )
                             if (LocalPlatformFeatures.current.isImageShareVisible && isContentReady && !isWide) {
                                 HomeShareButton(
                                     onShareButtonClick = { eventSink(HomeScreen.Event.RequestShare) },
-                                    backdrop = glassBackdrop,
+                                    hazeState = homeHazeState,
                                     // 표 크기 계산이 떠 있는 버튼 높이만큼 비워 두도록 측정한다. 넓은 세로 화면(iPad)에서 표와 겹치지 않게 한다.
                                     modifier =
                                         Modifier
@@ -896,7 +888,7 @@ private fun HomeScreenPreview() {
             completeGraphicsLayer = rememberGraphicsLayer(),
             updateSnackbarHostState = remember { SnackbarHostState() },
             bannerAdHost = com.nexters.bandalart.core.common.NoOpBannerAdHost,
-            glassBackdrop = rememberDefaultBackdrop(),
+            homeHazeState = rememberHazeState(),
         )
     }
 }
