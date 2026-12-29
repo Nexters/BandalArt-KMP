@@ -31,7 +31,10 @@ actual class ImageHandlerProvider(
     private val savePng: (base64: String, fileName: String) -> Unit
 ) {
     // 토스는 이미지 파일 공유를 지원하지 않는다.
-    actual fun externalShareForBitmap(bitmap: ImageBitmap) = Napier.w("이미지 공유는 웹에서 지원하지 않는다.")
+    actual fun externalShareForBitmap(
+        bitmap: ImageBitmap,
+        onShareCompleted: (Boolean) -> Unit,
+    ) = Napier.w("이미지 공유는 웹에서 지원하지 않는다.")
 
     actual fun shareImage(imageUri: Uri) = Napier.w("이미지 공유는 웹에서 지원하지 않는다.")
 

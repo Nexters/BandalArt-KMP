@@ -20,7 +20,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.eygraber.uri.Uri
 
 expect class ImageHandlerProvider {
-    fun externalShareForBitmap(bitmap: ImageBitmap)
+    fun externalShareForBitmap(
+        bitmap: ImageBitmap,
+        onShareCompleted: (Boolean) -> Unit = {},
+    )
 
     fun bitmapToFileUri(bitmap: ImageBitmap): Uri?
 

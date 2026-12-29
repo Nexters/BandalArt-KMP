@@ -164,6 +164,8 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
 
         data object OpenSupportMail : Effect
 
+        data object RequestInAppReview : Effect
+
         data class PlayTaskCompletionHaptic(
             val taskCellId: Long,
         ) : Effect
@@ -355,6 +357,14 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         data object RequestSave : Event
 
         data object ImageRequestHandled : Event
+
+        data class ShareSheetCompleted(
+            val completed: Boolean,
+        ) : Event
+
+        data class InAppReviewAttempted(
+            val launched: Boolean,
+        ) : Event
 
         data class CaptureFinished(
             val imageUri: String,
