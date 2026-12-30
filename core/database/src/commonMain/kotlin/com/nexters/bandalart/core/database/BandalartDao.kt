@@ -70,7 +70,7 @@ interface BandalartDao {
         val bandalartId =
             createBandalart(
                 BandalartDBEntity(
-                    mainColor = "#3FFFBA",
+                    mainColor = template?.mainColor ?: "#3FFFBA",
                     subColor = "#111827",
                     profileEmoji = template?.profileEmoji,
                     title = template?.title,
@@ -134,6 +134,7 @@ interface BandalartDao {
             bandalart.copy(
                 title = template.title,
                 profileEmoji = template.profileEmoji,
+                mainColor = template.mainColor,
                 isCompleted = false,
                 completionRatio = 0,
                 dailyResetEnabled = template.dailyResetEnabled,
