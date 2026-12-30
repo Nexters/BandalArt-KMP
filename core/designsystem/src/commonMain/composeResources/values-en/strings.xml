@@ -7,6 +7,8 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_save">Save</string>
     <string name="action_share">Share</string>
+    <string name="share_sheet_title">Create share image</string>
+    <string name="share_preview_description">Share image preview</string>
     <string name="action_delete">Delete</string>
     <string name="action_retry">Retry</string>
 

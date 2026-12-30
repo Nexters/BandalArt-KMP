@@ -30,6 +30,7 @@ import com.nexters.bandalart.core.domain.template.BandalartTemplateId
 import com.nexters.bandalart.core.domain.widget.HomeWidgetPlatform
 import com.nexters.bandalart.core.navigation.CommonParcelize
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
+import com.nexters.bandalart.feature.home.model.ShareRatio
 import com.nexters.bandalart.feature.home.model.CellType
 import com.slack.circuit.runtime.CircuitUiEvent
 import com.slack.circuit.runtime.CircuitUiState
@@ -95,6 +96,8 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         ) : BottomSheetState
 
         data object Settings : BottomSheetState
+
+        data object Share : BottomSheetState
 
         data class WeeklyReview(
             val summary: WeeklyReviewSummary,
@@ -172,7 +175,9 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
     }
 
     sealed interface ImageRequest {
-        data object Share : ImageRequest
+        data class Share(
+            val ratio: ShareRatio,
+        ) : ImageRequest
 
         data object Save : ImageRequest
 
@@ -352,7 +357,11 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
 
         data object ContactSupport : Event
 
-        data object RequestShare : Event
+        data object OpenShareSheet : Event
+
+        data class RequestShare(
+            val ratio: ShareRatio,
+        ) : Event
 
         data object RequestSave : Event
 

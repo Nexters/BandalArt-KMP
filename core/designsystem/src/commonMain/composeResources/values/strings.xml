@@ -7,6 +7,8 @@
     <string name="action_cancel">취소</string>
     <string name="action_save">저장하기</string>
     <string name="action_share">공유하기</string>
+    <string name="share_sheet_title">공유 이미지 만들기</string>
+    <string name="share_preview_description">공유 이미지 미리보기</string>
     <string name="action_delete">삭제하기</string>
     <string name="action_retry">다시 시도</string>
 

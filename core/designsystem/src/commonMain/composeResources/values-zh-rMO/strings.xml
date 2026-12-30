@@ -7,6 +7,8 @@
     <string name="action_cancel">取消</string>
     <string name="action_save">儲存</string>
     <string name="action_share">分享</string>
+    <string name="share_sheet_title">製作分享圖片</string>
+    <string name="share_preview_description">分享圖片預覽</string>
     <string name="action_delete">刪除</string>
     <string name="action_retry">重試</string>
 

@@ -22,6 +22,7 @@ import com.nexters.bandalart.core.domain.entity.BandalartEntity
 import com.nexters.bandalart.core.domain.policy.InAppReviewHistory
 import com.nexters.bandalart.core.domain.repository.InAppReviewRepository
 import com.nexters.bandalart.feature.home.HomeScreen
+import com.nexters.bandalart.feature.home.model.ShareRatio
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -76,8 +77,8 @@ class HomePresenterInAppReviewTest {
 
             presenter.test {
                 val initial = awaitLoadedState(this@runTest)
-                initial.eventSink(HomeScreen.Event.RequestShare)
-                val sharing = awaitState { it.imageRequest == HomeScreen.ImageRequest.Share }
+                initial.eventSink(HomeScreen.Event.RequestShare(ShareRatio.STORY))
+                val sharing = awaitState { it.imageRequest == HomeScreen.ImageRequest.Share(ShareRatio.STORY) }
                 sharing.eventSink(HomeScreen.Event.ImageRequestHandled)
                 val afterShare = awaitState { it.imageRequest == null }
 
@@ -98,8 +99,8 @@ class HomePresenterInAppReviewTest {
 
             presenter.test {
                 val initial = awaitLoadedState(this@runTest)
-                initial.eventSink(HomeScreen.Event.RequestShare)
-                val sharing = awaitState { it.imageRequest == HomeScreen.ImageRequest.Share }
+                initial.eventSink(HomeScreen.Event.RequestShare(ShareRatio.STORY))
+                val sharing = awaitState { it.imageRequest == HomeScreen.ImageRequest.Share(ShareRatio.STORY) }
                 sharing.eventSink(HomeScreen.Event.ImageRequestHandled)
                 val afterShare = awaitState { it.imageRequest == null }
 
@@ -121,8 +122,8 @@ class HomePresenterInAppReviewTest {
 
             presenter.test {
                 val initial = awaitLoadedState(this@runTest)
-                initial.eventSink(HomeScreen.Event.RequestShare)
-                val sharing = awaitState { it.imageRequest == HomeScreen.ImageRequest.Share }
+                initial.eventSink(HomeScreen.Event.RequestShare(ShareRatio.STORY))
+                val sharing = awaitState { it.imageRequest == HomeScreen.ImageRequest.Share(ShareRatio.STORY) }
                 sharing.eventSink(HomeScreen.Event.ImageRequestHandled)
                 val afterShare = awaitState { it.imageRequest == null }
 

@@ -7,6 +7,8 @@
     <string name="action_cancel">キャンセル</string>
     <string name="action_save">保存</string>
     <string name="action_share">共有</string>
+    <string name="share_sheet_title">共有画像を作成</string>
+    <string name="share_preview_description">共有画像のプレビュー</string>
     <string name="action_delete">削除</string>
     <string name="action_retry">再試行</string>
 

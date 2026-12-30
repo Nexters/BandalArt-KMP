@@ -24,7 +24,9 @@ import com.nexters.bandalart.core.domain.entity.ThemeMode
 import com.nexters.bandalart.core.domain.notification.DeadlineNotificationAuthorizationStatus
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderSchedulingHealth
 import kotlinx.datetime.LocalTime
+import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
+import com.nexters.bandalart.feature.home.ui.ShareBottomSheet
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartBottomSheet
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartEmojiBottomSheet
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartListBottomSheet
@@ -40,6 +42,9 @@ internal fun HomeBottomSheets(
     bottomSheet: HomeScreen.BottomSheetState?,
     recentEmojis: ImmutableList<String>,
     bandalartList: ImmutableList<BandalartUiModel>,
+    bandalartData: BandalartUiModel?,
+    bandalartCellData: BandalartCellEntity?,
+    completionStreak: Int,
     themeMode: ThemeMode,
     deadlineReminderEnabled: Boolean,
     deadlineReminderTime: LocalTime,
@@ -99,6 +104,17 @@ internal fun HomeBottomSheets(
                 onOpenPrivacyOptions = onOpenPrivacyOptions,
                 onHomeUiAction = eventSink,
             )
+        }
+
+        HomeScreen.BottomSheetState.Share -> {
+            if (bandalartData != null && bandalartCellData != null) {
+                ShareBottomSheet(
+                    bandalartData = bandalartData,
+                    bandalartCellData = bandalartCellData,
+                    completionStreak = completionStreak,
+                    onAction = eventSink,
+                )
+            }
         }
 
         is HomeScreen.BottomSheetState.WeeklyReview -> {

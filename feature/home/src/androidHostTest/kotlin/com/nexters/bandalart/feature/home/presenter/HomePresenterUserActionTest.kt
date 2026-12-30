@@ -27,6 +27,7 @@ import com.nexters.bandalart.core.domain.notification.WeeklyReviewNotificationAu
 import com.nexters.bandalart.core.domain.template.BandalartTemplateId
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.model.CellType
+import com.nexters.bandalart.feature.home.model.ShareRatio
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -153,8 +154,15 @@ class HomePresenterUserActionTest {
                     UserAction.SaveImage(UserAction.ImageSource.HOME),
                 ),
         ) { state ->
-            state.eventSink(HomeScreen.Event.RequestShare)
+            state.eventSink(HomeScreen.Event.RequestShare(ShareRatio.STORY))
             state.eventSink(HomeScreen.Event.RequestSave)
+        }
+
+    @Test
+    fun openingShareSheetWithoutSharingIsNotRecorded() =
+        recordsAfter(expected = emptyList()) { state ->
+            state.eventSink(HomeScreen.Event.OpenShareSheet)
+            state.eventSink(HomeScreen.Event.DismissBottomSheet)
         }
 
     @Test

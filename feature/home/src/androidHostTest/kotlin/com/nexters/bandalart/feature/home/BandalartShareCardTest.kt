@@ -32,9 +32,10 @@ import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.DarkBackground
 import com.nexters.bandalart.core.designsystem.theme.Gray50
+import com.nexters.bandalart.feature.home.model.ShareRatio
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartChartData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartData
-import com.nexters.bandalart.feature.home.ui.OffscreenStoryShareCapture
+import com.nexters.bandalart.feature.home.ui.OffscreenShareCapture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,37 +49,56 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], qualifiers = "w400dp-h360dp")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Suppress("FunctionNaming")
-class BandalartStoryShareCardTest {
+class BandalartShareCardTest {
     @Test
-    fun `light theme offscreen capture renders 9 to 16 story card with background and content`() =
-        assertStoryCapture(
+    fun `light theme offscreen capture renders every ratio at its pixel size`() =
+        assertCaptures(
             darkTheme = false,
             expectedBackground = Gray50,
         )
 
     @Test
-    fun `dark theme offscreen capture renders 9 to 16 story card with background and content`() =
-        assertStoryCapture(
+    fun `dark theme offscreen capture renders every ratio at its pixel size`() =
+        assertCaptures(
             darkTheme = true,
             expectedBackground = DarkBackground,
         )
 
-    private fun assertStoryCapture(
+    private fun assertCaptures(
+        darkTheme: Boolean,
+        expectedBackground: Color,
+    ) {
+        val expectedSizes =
+            mapOf(
+                ShareRatio.STORY to (1080 to 1920),
+                ShareRatio.PORTRAIT to (1080 to 1350),
+                ShareRatio.SQUARE to (1080 to 1080),
+                ShareRatio.WIDE to (1920 to 1080),
+            )
+        ShareRatio.entries.forEach { ratio ->
+            assertCapture(ratio, expectedSizes.getValue(ratio), darkTheme, expectedBackground)
+        }
+    }
+
+    private fun assertCapture(
+        ratio: ShareRatio,
+        expectedSize: Pair<Int, Int>,
         darkTheme: Boolean,
         expectedBackground: Color,
     ) {
         runAndroidComposeUiTest<ComponentActivity> {
-            lateinit var storyGraphicsLayer: GraphicsLayer
+            lateinit var shareGraphicsLayer: GraphicsLayer
 
             setContent {
                 BandalartTheme(darkTheme = darkTheme) {
-                    storyGraphicsLayer = rememberGraphicsLayer()
+                    shareGraphicsLayer = rememberGraphicsLayer()
                     Box(modifier = Modifier.fillMaxSize()) {
-                        OffscreenStoryShareCapture(
+                        OffscreenShareCapture(
+                            ratio = ratio,
                             bandalartData = dummyBandalartData,
                             bandalartCellData = dummyBandalartChartData,
                             completionStreak = 7,
-                            graphicsLayer = storyGraphicsLayer,
+                            graphicsLayer = shareGraphicsLayer,
                         )
                     }
                 }
@@ -95,8 +115,8 @@ class BandalartStoryShareCardTest {
                 root.draw(Canvas(Bitmap.createBitmap(400, 360, Bitmap.Config.ARGB_8888)))
             }
 
-            val bitmap = storyGraphicsLayer.toImageBitmap()
-            assertEquals("9:16 story aspect ratio must hold even in landscape viewport", bitmap.width * 16, bitmap.height * 9)
+            val bitmap = shareGraphicsLayer.toImageBitmap()
+            assertEquals("$ratio must keep its pixel size in any viewport", expectedSize, bitmap.width to bitmap.height)
 
             val pixels = bitmap.toPixelMap()
             assertEquals(expectedBackground, pixels[0, 0])
@@ -111,7 +131,7 @@ class BandalartStoryShareCardTest {
                 }
                 if (hasNonBackgroundPixel) break
             }
-            assertTrue("Captured story card should contain rendered board and watermark content", hasNonBackgroundPixel)
+            assertTrue("Captured $ratio card should contain rendered board and watermark content", hasNonBackgroundPixel)
         }
     }
 }

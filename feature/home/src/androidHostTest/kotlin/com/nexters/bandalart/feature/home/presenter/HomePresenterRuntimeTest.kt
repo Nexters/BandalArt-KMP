@@ -20,6 +20,7 @@ import com.nexters.bandalart.core.domain.entity.BandalartEntity
 import com.nexters.bandalart.core.domain.entity.ThemeMode
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.nexters.bandalart.feature.home.HomeScreen
+import com.nexters.bandalart.feature.home.model.ShareRatio
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,9 +41,9 @@ class HomePresenterRuntimeTest {
             presenter.test {
                 var state = awaitLoadedBandalart()
 
-                state.eventSink(HomeScreen.Event.RequestShare)
+                state.eventSink(HomeScreen.Event.RequestShare(ShareRatio.STORY))
                 state = awaitItem()
-                assertEquals(HomeScreen.ImageRequest.Share, state.imageRequest)
+                assertEquals(HomeScreen.ImageRequest.Share(ShareRatio.STORY), state.imageRequest)
 
                 state.eventSink(HomeScreen.Event.ImageRequestHandled)
                 state = awaitItem()
@@ -62,6 +63,26 @@ class HomePresenterRuntimeTest {
                 state.eventSink(HomeScreen.Event.ImageRequestHandled)
                 state = awaitItem()
                 assertNull(state.imageRequest)
+            }
+        }
+
+    @Test
+    fun sharingClosesRatioSheetAndKeepsSelectedRatio() =
+        runTest {
+            presenter().test {
+                var state = awaitLoadedBandalart()
+
+                state.eventSink(HomeScreen.Event.OpenShareSheet)
+                state = awaitItem()
+                assertEquals(HomeScreen.BottomSheetState.Share, state.bottomSheet)
+                assertNull(state.imageRequest)
+
+                state.eventSink(HomeScreen.Event.RequestShare(ShareRatio.SQUARE))
+                do {
+                    state = awaitItem()
+                } while (state.imageRequest == null)
+                assertNull(state.bottomSheet)
+                assertEquals(HomeScreen.ImageRequest.Share(ShareRatio.SQUARE), state.imageRequest)
             }
         }
 

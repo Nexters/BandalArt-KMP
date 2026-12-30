@@ -16,6 +16,7 @@
 
 package com.nexters.bandalart.feature.home
 
+import com.nexters.bandalart.feature.home.model.ShareRatio
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartChartData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartData
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -63,7 +64,7 @@ class HomeBannerVisibilityTest {
     fun bannerIsHiddenDuringImageCapture() {
         assertFalse(
             visibleState
-                .copy(imageRequest = HomeScreen.ImageRequest.Share)
+                .copy(imageRequest = HomeScreen.ImageRequest.Share(ShareRatio.STORY))
                 .isBannerCreativeVisible(),
         )
     }

@@ -1640,9 +1640,12 @@ class HomePresenter internal constructor(
                 }
 
                 HomeScreen.Event.ContactSupport -> emitEffect(HomeScreen.Effect.OpenSupportMail)
-                HomeScreen.Event.RequestShare -> {
+                HomeScreen.Event.OpenShareSheet -> bottomSheet = HomeScreen.BottomSheetState.Share
+                is HomeScreen.Event.RequestShare -> {
+                    // iOS는 루트 화면 위에 시스템 공유 시트를 띄우므로 비율 선택 시트를 먼저 닫는다.
+                    bottomSheet = null
                     userActionTracker.track(UserAction.ShareImage(UserAction.ImageSource.HOME))
-                    imageRequest = HomeScreen.ImageRequest.Share
+                    imageRequest = HomeScreen.ImageRequest.Share(event.ratio)
                 }
                 HomeScreen.Event.RequestSave -> {
                     userActionTracker.track(UserAction.SaveImage(UserAction.ImageSource.HOME))
@@ -1655,7 +1658,7 @@ class HomePresenter internal constructor(
                     imageRequest = null
                     when (handledRequest) {
                         HomeScreen.ImageRequest.Save -> scheduleInAppReview(saveInAppReviewDelayMillis)
-                        HomeScreen.ImageRequest.Share -> pendingInAppReviewAfterShare = true
+                        is HomeScreen.ImageRequest.Share -> pendingInAppReviewAfterShare = true
                         is HomeScreen.ImageRequest.Complete, null -> Unit
                     }
                 }
