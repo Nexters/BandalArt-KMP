@@ -37,7 +37,7 @@ flowchart TD
     subgraph StoreAssets["스토어 등록정보 / 스크린샷 (바이너리 분리)"]
         ListingLocal["fastlane validate_listing / upload_listing"]
         PlayScreenshots["play-store-screenshots.yml (workflow_dispatch)"]
-        StoreConsole["Play Console / App Store Connect 스테이징"]
+        StoreConsole["Play Console 반영(자동 심사 제출) / App Store Connect 스테이징"]
 
         ListingLocal -->|"scripts/store_listing.py"| StoreConsole
         PlayScreenshots -->|"scripts/upload_play_screenshots.py"| StoreConsole
@@ -108,8 +108,8 @@ flowchart LR
     Approve{"사용자 최종 승인"}
     Stage["fastlane upload_listing confirm:stage app:... version:..."]
     Verify["원격 텍스트 == 기준본(android.json / ios.json) 검증"]
-    Apply["Play edit 스테이징(미제출) / ASC 편집 가능 버전 PATCH"]
-    Console["스토어 콘솔 검토 후 게시"]
+    Apply["Play 반영(자동 심사 제출) / ASC 편집 가능 버전 PATCH"]
+    Console["Play 심사 후 자동 공개 / ASC 콘솔 검토 후 제출"]
 
     Edit --> Validate --> Approve
     Approve -->|"승인"| Stage --> Verify --> Apply --> Console

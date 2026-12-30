@@ -17,14 +17,14 @@ bundle exec fastlane ios validate_listing
 ```
 
 위 명령에는 계정이 필요하지 않으며 필드명만 표시한다. `aso-ko-proposal.json`은
-제안이며 현재값이 아니다. Android 기준본은 공개 KR/US/JP 페이지, iOS 기준본은
-1.10.0의 승인된 ASC 앱 정보·버전 공개용 텍스트에서 확인했다(ko/en-US/ja/no).
+제안이며, 반영한 뒤에는 기준본도 같은 값으로 갱신한다. Android 기준본은 2026-12-30에 Play에
+반영한 문구(ko/en/ja), iOS 기준본은 같은 날 심사 대기 중이던 1.11.3의 ASC 텍스트(ko/en-US/ja)다.
 스토어에 추가 등록된 언어는 이 명령으로 만들거나 제거하지 않는다.
 
 승인된 뒤에만 `upload_listing confirm:stage app:<공개 패키지 또는 앱 ID> version:<정확한 버전>`을
 각 플랫폼에 실행한다. Android는 기존 `PLAY_SERVICE_ACCOUNT_PATH`를 읽어
 프로덕션 완료 릴리스 이름을 확인하고, 한 건의 listing edit을 검증한 뒤 반영한다.
-이 앱은 변경이 자동으로 심사에 제출되므로 실행하면 곧 공개된다. 이미 심사 중인 변경이 있으면
+이 앱은 변경이 자동으로 심사에 제출되므로 Android의 `confirm:stage`는 임시 저장이 아니라 게시를 뜻한다. 이미 심사 중인 변경이 있으면
 `ERROR_IF_IN_REVIEW`로 중단한다.
 동일 서비스 계정으로 배포나 스크린샷 편집이 진행 중이면 동시에 실행하지 않는다.
 iOS는 인증된 `asc`와 이미 만들어진 편집 가능 버전이 필요하다. 쓰기 전에 모든 대상

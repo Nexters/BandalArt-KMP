@@ -5,7 +5,7 @@
 #   "google-auth==2.56.3",
 # ]
 # ///
-"""Validate reviewed store listing deltas or stage only the approved text."""
+"""Validate reviewed store listing deltas, publish approved text on Play, or stage it on App Store Connect."""
 import argparse
 import json
 import os
