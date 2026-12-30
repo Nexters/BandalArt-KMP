@@ -58,7 +58,7 @@ script는 원격 상태를 바꾸지 않고 다음을 확인한다.
 1. preflight의 "직전 TestFlight 이후 commit" 목록을 사용자에게 보여준다. 사용자가 기대한 PR(예: 이번 release 대상 기능)이 목록에 없으면 아직 `main`에 병합되지 않은 것이므로 중단한다.
 2. `NO_NEW_COMMITS`가 나오면 이미 같은 source가 TestFlight에 있다. 광고 모드 변경 등 재업로드 이유를 사용자가 명시한 경우에만 계속한다.
 3. preflight가 `NO_PREVIOUS_TESTFLIGHT`를 출력하면 commit 목록이 없는 것이므로 마지막 iOS 배포 이후 변경을 `git log`로 직접 확인해 보여준다.
-4. preflight가 `CHECKS_NOT_GREEN`을 출력하면 HEAD를 만든 병합 PR의 CI 결과를 `gh pr checks <number> -R Nexters/BandalArt-KMP`로 확인한다. 실패한 required check가 있으면 중단한다.
+4. preflight가 `CHECKS_NOT_GREEN`을 출력하면 HEAD를 만든 병합 PR의 CI 결과를 `gh pr checks <number> -R Nexters/BandalArt-KMP`로 확인한다. 실패한 required check가 있으면 중단한다. 단, macOS 작업이 러너 미배정으로 step 없이 `cancelled`된 경우에는 재실행하지 않고, `plugins/bandalart/skills/ship-next/scripts/verify_macos_ci_locally.sh`가 같은 내용의 commit에서 `RESULT: PASS`를 냈으면 통과로 본다.
 
 통과 조건: 배포할 변경이 `origin/main`에 있고 CI가 실패 상태가 아니다.
 
@@ -183,4 +183,5 @@ plugins/bandalart/skills/deploy-ios-testflight/scripts/verify_run.sh <run-id> <p
 | 날짜 | 변경 |
 | --- | --- |
 | 2026-11-12 | 최초 작성. Release CD `target=ios` 경로, preflight·verify script 추가. preflight는 실제 저장소에서 PASS, verify는 실패 run `38582292448`(exit 1)과 성공 run `42479169122`로 확인. `42479169122`는 `target=both` run이라 Android job 검사에서 exit 1이 기대값이다. `target=ios` 성공 경로와 실제 workflow 실행은 아직 검증하지 않음 |
+| 2026-12-30 | 3단계에서 러너 미배정으로 취소된 macOS CI는 로컬 검증 결과로 대신하도록 변경 |
 | 2026-11-18 | 6단계 광고 모드 기본값을 `production`으로 바꾸고 묻지 않도록 수정(`test`는 사용자가 명시할 때만). `target=ios` 실제 실행 검증: run `44256931302`에서 preflight PASS, verify PASS(`1.8.1 (1)`, production, Android job skipped) |
