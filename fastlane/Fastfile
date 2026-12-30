@@ -49,13 +49,13 @@ end
 
 def android_version
   catalog = File.read(File.join(REPO_ROOT, "gradle/libs.versions.toml"))
-  values = %w[majorVersion minorVersion patchVersion].to_h do |key|
+  values = %w[majorVersion minorVersion patchVersion androidVersionCodeOffset].to_h do |key|
     match = catalog.match(/^#{key}\s*=\s*"(\d+)"$/)
     UI.user_error!("Missing #{key} in gradle/libs.versions.toml") unless match
     [key, match[1].to_i]
   end
   name = "#{values.fetch("majorVersion")}.#{values.fetch("minorVersion")}.#{values.fetch("patchVersion")}"
-  code = (values.fetch("majorVersion") * 10_000) + (values.fetch("minorVersion") * 100) + values.fetch("patchVersion")
+  code = (values.fetch("majorVersion") * 10_000) + (values.fetch("minorVersion") * 100) + values.fetch("patchVersion") + values.fetch("androidVersionCodeOffset")
   [name, code]
 end
 

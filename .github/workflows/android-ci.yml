@@ -161,6 +161,7 @@ jobs:
                     bundle exec ruby fastlane/test/testflight_test_ads_test.rb
                     bundle exec ruby fastlane/test/ios_ci_cache_test.rb
                     bundle exec ruby fastlane/test/android_update_priority_test.rb
+                    bundle exec ruby fastlane/test/android_version_test.rb
                     python3 -m unittest scripts.tests.test_play_release_scripts
                     python3 -m unittest scripts.tests.test_play_screenshot_upload
                     bundle exec fastlane lanes
