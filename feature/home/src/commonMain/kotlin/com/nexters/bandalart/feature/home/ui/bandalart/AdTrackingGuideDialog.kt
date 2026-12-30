@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,10 +39,11 @@ import bandalart.core.designsystem.generated.resources.ad_tracking_guide_message
 import bandalart.core.designsystem.generated.resources.ad_tracking_guide_title
 import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.ui.component.BandalartDialogSurface
+import com.nexters.bandalart.core.ui.component.BandalartGlassButton
 import com.nexters.bandalart.core.ui.component.bandalartDialogContentAlignment
 import com.nexters.bandalart.core.ui.component.bandalartDialogTextAlign
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.adaptive.AdaptiveButton
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 
 /**
@@ -100,33 +102,52 @@ internal fun AdTrackingGuideDialog(
                     letterSpacing = (-0.28).sp,
                 )
                 Spacer(modifier = Modifier.height(30.dp))
-                AdaptiveButton(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .height(56.dp),
-                    onClick = onConfirmClick,
-                    adaptation = {
-                        material {
+                AdaptiveWidget(
+                    material = {
+                        Button(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 24.dp)
+                                    .height(56.dp),
+                            onClick = onConfirmClick,
                             colors =
                                 ButtonColors(
                                     containerColor = MaterialTheme.colorScheme.primary,
                                     contentColor = MaterialTheme.colorScheme.onPrimary,
                                     disabledContainerColor = MaterialTheme.colorScheme.primary,
                                     disabledContentColor = MaterialTheme.colorScheme.onPrimary,
-                                )
+                                ),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.ad_tracking_guide_confirm),
+                                fontSize = 16.sp,
+                                fontFamily = pretendardFontFamily(),
+                                fontWeight = FontWeight.W600,
+                                textAlign = TextAlign.Center,
+                            )
                         }
                     },
-                ) {
-                    Text(
-                        text = stringResource(Res.string.ad_tracking_guide_confirm),
-                        fontSize = 16.sp,
-                        fontFamily = pretendardFontFamily(),
-                        fontWeight = FontWeight.W600,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                    cupertino = {
+                        BandalartGlassButton(
+                            onClick = onConfirmClick,
+                            hazeState = null,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 24.dp)
+                                    .height(56.dp),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.ad_tracking_guide_confirm),
+                                fontSize = 16.sp,
+                                fontFamily = pretendardFontFamily(),
+                                fontWeight = FontWeight.W600,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    },
+                )
                 Spacer(modifier = Modifier.height(20.dp))
             }
         }

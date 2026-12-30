@@ -16,7 +16,6 @@
 
 package com.nexters.bandalart.di.metro
 
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.nexters.bandalart.core.database.BandalartDao
 import com.nexters.bandalart.core.database.BandalartDatabase
 import com.nexters.bandalart.core.database.BandalartDatabaseFactory
@@ -37,7 +36,6 @@ object PlatformDataBindings {
         factory
             .create()
             .addBandalartMigrations()
-            .setDriver(BundledSQLiteDriver())
             .build()
 
     @Provides

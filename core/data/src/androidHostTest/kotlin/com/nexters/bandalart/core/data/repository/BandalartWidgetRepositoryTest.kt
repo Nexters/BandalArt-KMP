@@ -17,7 +17,8 @@
 package com.nexters.bandalart.core.data.repository
 
 import android.content.Context
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.nexters.bandalart.core.database.BandalartDao
 import com.nexters.bandalart.core.database.BandalartDatabase
@@ -51,7 +52,11 @@ class BandalartWidgetRepositoryTest {
     @BeforeEach
     fun setUp() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        database = Room.inMemoryDatabaseBuilder(context, BandalartDatabase::class.java).build()
+        database =
+            Room
+                .inMemoryDatabaseBuilder(context, BandalartDatabase::class.java)
+                .setDriver(AndroidSQLiteDriver())
+                .build()
         dao = database.bandalartDao
         bandalartRepository = DefaultBandalartRepository(mockk<BandalartDataStore>(), dao)
         repository =

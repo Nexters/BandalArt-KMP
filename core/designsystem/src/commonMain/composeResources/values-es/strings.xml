@@ -1,0 +1,292 @@
+<resources>
+    <!--  AppName-->
+    <string name="app_name">Bandalart</string>
+    <string name="app_name_dev">Bandalart.dev</string>
+
+    <!-- Common actions -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_retry">Reintentar</string>
+
+    <!-- Onboarding.kt -->
+    <string name="onboarding_first_title">¡Dile adiós al Mandalart\ncomplicado y abrumador!</string>
+    <string name="onboarding_second_title">Planifica sin estrés\ncon Bandalart</string>
+    <string name="onboarding_page_position">Paso %1$d de %2$d</string>
+    <string name="onboarding_templates_title">Empieza con una plantilla</string>
+    <string name="onboarding_templates_message">En «%1$s», elige una plantilla y adáptala a tus metas.</string>
+    <string name="onboarding_template_job">Búsqueda de empleo</string>
+    <string name="onboarding_template_workout">Hábito de ejercicio</string>
+    <string name="onboarding_template_study">Plan de estudio</string>
+    <string name="onboarding_template_money">Hábitos financieros</string>
+    <string name="onboarding_template_travel">Plan de viaje</string>
+    <string name="onboarding_template_new_year">Metas de Año Nuevo</string>
+    <string name="onboarding_template_eating">Alimentación sana</string>
+    <string name="onboarding_template_reading">Hábito de lectura</string>
+    <string name="onboarding_template_home">Orden en casa</string>
+    <string name="onboarding_template_routine">Rutina diaria</string>
+    <string name="onboarding_start">Empezar</string>
+    <string name="onboarding_record_title">Ve cómo suman\ntus pequeños pasos</string>
+    <string name="onboarding_record_message">Los días y tareas completados quedan registrados.\nMira tu constancia de un vistazo.</string>
+    <string name="onboarding_record_streak">Racha de %1$d días</string>
+    <string name="onboarding_record_weekly">%1$d completadas esta semana</string>
+    <string name="onboarding_record_heatmap_title">Pequeños pasos en %1$d semanas</string>
+    <string name="onboarding_record_heatmap_summary">%1$d días activos</string>
+    <string name="onboarding_record_sample_label">Vista previa · Datos de ejemplo</string>
+    <string name="onboarding_record_sample_description">Registro de ejemplo, no son tus datos reales. Racha de %1$d días, %2$d completadas esta semana y %4$d días activos en las últimas %3$d semanas.</string>
+    <string name="onboarding_record_intro_confirm">Entendido</string>
+    <string name="widget_guide_title">Mira tu progreso en un widget</string>
+    <string name="widget_guide_message">Sigue el avance de tus metas en\nla pantalla de inicio sin abrir la app.</string>
+    <string name="widget_guide_show_steps">Cómo añadir un widget</string>
+    <string name="widget_guide_later">Más tarde</string>
+    <string name="widget_guide_steps_title">Cómo añadir un widget</string>
+    <string name="widget_guide_steps_android">1. Mantén pulsada una zona vacía de la pantalla de inicio.\n2. Toca «Widgets» y busca Bandalart.\n3. Mantén pulsado un widget y colócalo en la pantalla de inicio.</string>
+    <string name="widget_guide_steps_ios">1. Mantén pulsada una zona vacía de la pantalla de inicio.\n2. Toca «Editar» o «+» arriba a la izquierda y elige «Añadir widget».\n3. Busca Bandalart y añade el widget que quieras.</string>
+    <string name="widget_guide_steps_confirm">Aceptar</string>
+    <string name="widget_guide_steps_close">Cerrar</string>
+    <string name="ad_tracking_guide_title">Te preguntaremos sobre los anuncios personalizados</string>
+    <string name="ad_tracking_guide_message">Bandalart es gratis gracias a los anuncios. Si permites el rastreo en la siguiente pantalla, verás anuncios acordes a tus intereses. Todas las funciones siguen disponibles aunque no lo permitas, y puedes cambiarlo en cualquier momento en Ajustes &gt; Privacidad y seguridad &gt; Rastreo.</string>
+    <string name="ad_tracking_guide_confirm">Continuar</string>
+
+    <!-- Complete.kt -->
+    <string name="complete_title">Has logrado todas las metas de tu Bandalart.\n¡Increíble!</string>
+    <string name="complete_chart">Bandalart completado</string>
+
+    <!--  Home.kt -->
+    <string name="home_default_emoji">Emoji predeterminado</string>
+    <string name="home_share_url">¡Mira el Bandalart que creé!\n%1$s</string>
+    <string name="home_empty_title">Ingresa tu meta principal</string>
+    <string name="home_complete_ratio">Progreso %1$d%</string>
+    <string name="home_completion_streak">🔥 Racha de %1$d días</string>
+    <string name="home_completion_streak_empty">Primer registro</string>
+    <string name="home_daily_reset_badge">Repetición diaria</string>
+    <string name="home_first_streak_guide">¡Primer registro hoy! Completa una tarea mañana para crear tu racha</string>
+    <string name="home_first_routine_completion_guide">¡Listo por hoy! Podrás volver a marcarlo mañana</string>
+    <string name="home_complete">¡Todo completado!</string>
+
+    <!-- BandalartChart.kt -->
+    <string name="home_layout_id">Sub %1$d</string>
+    <string name="home_sub1_id">Sub 1</string>
+    <string name="home_sub2_id">Sub 2</string>
+    <string name="home_sub3_id">Sub 3</string>
+    <string name="home_sub4_id">Sub 4</string>
+    <string name="home_main_id">Main</string>
+
+    <!-- BandalartCell.kt -->
+    <string name="home_main_cell">Meta principal</string>
+    <string name="home_sub_cell">Submeta</string>
+    <string name="home_complete_task_long_click">Completar meta</string>
+    <string name="home_uncomplete_task_long_click">Marcar como pendiente</string>
+    <string name="home_task_completion_tooltip">Mantén pulsada una tarea\npara completarla al instante.</string>
+    <string name="please_input_main_goal">Primero ingresa la meta principal.</string>
+    <string name="please_input_sub_goal">Primero ingresa la submeta.</string>
+
+    <!-- HomeTopbar.kt -->
+    <string name="bandalart">BANDALART</string>
+    <string name="home_list">Lista</string>
+    <string name="home_add">Añadir</string>
+    <string name="settings_description">Icono de ajustes</string>
+
+    <!-- SettingsBottomSheet.kt -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme_system">Predeterminado del sistema</string>
+    <string name="settings_theme_light">Modo claro</string>
+    <string name="settings_theme_dark">Modo oscuro</string>
+    <string name="settings_cloud_backup_body">Haz copias de seguridad o restaura tus datos</string>
+    <string name="settings_app_info">Información de la app</string>
+    <string name="settings_liquid_glass">Efecto Liquid Glass</string>
+    <string name="settings_liquid_glass_body">Desactívalo para mostrar botones y hojas opacos</string>
+    <string name="settings_onboarding_replay">Ver la introducción de nuevo</string>
+    <string name="settings_contact">Contacto</string>
+    <string name="settings_contact_subject">[Soporte de BandalArt]</string>
+    <string name="settings_contact_body">Cuéntanos tu consulta.\n\n---\nVersión de la app: %1$s\nSistema operativo: %2$s</string>
+    <string name="settings_contact_fallback">No se pudo abrir la app de correo, así que copiamos la dirección de soporte.</string>
+    <string name="settings_privacy_options">Opciones de privacidad</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_version_value">v%1$s</string>
+
+    <!-- CloudBackupScreen.kt -->
+    <string name="backup_title">Copia en la nube</string>
+    <string name="backup_description">Guarda en la nube los datos de BandalArt de este dispositivo.</string>
+    <string name="backup_status_none">No hay copias guardadas</string>
+    <string name="backup_status_existing">%1$d BandalArts · copia del %2$s</string>
+    <string name="backup_not_supported">La copia en la nube no está disponible en este dispositivo.</string>
+    <string name="backup_now">Hacer copia ahora</string>
+    <string name="backup_create_confirm_title">¿Hacer copia en la nube?</string>
+    <string name="backup_create_confirm_body">Para usar la copia en la nube, mira el anuncio hasta el final.</string>
+    <string name="backup_create_confirm">Ver anuncio y respaldar</string>
+    <string name="backup_restore">Restaurar desde copia</string>
+    <string name="backup_start_fresh">Empezar de cero</string>
+    <string name="backup_loading">Procesando…</string>
+    <string name="backup_created">Copia completada.</string>
+    <string name="backup_restored">Datos restaurados desde la copia.</string>
+    <string name="backup_not_found">No hay ninguna copia para restaurar.</string>
+    <string name="backup_error">No se pudo procesar la copia. Inténtalo de nuevo más tarde.</string>
+    <string name="backup_restore_confirm_title">¿Restaurar desde la copia?</string>
+    <string name="backup_restore_confirm_body">Los datos actuales de la app se reemplazarán por los de la copia.</string>
+    <string name="backup_restore_confirm">Restaurar</string>
+    <string name="backup_back">Atrás</string>
+
+    <!--  BandalartListBottomSheet.kt -->
+    <string name="bandalart_list_empty_title">Nuevo Bandalart %1$d</string>
+    <string name="bandalart_list_title">Lista de Bandalart</string>
+    <string name="bandalart_list_add">Añadir Bandalart</string>
+
+    <!-- FluentEmojiPicker.kt -->
+    <string name="emoji_picker_title">Elegir un icono</string>
+    <string name="emoji_picker_close">Cerrar</string>
+    <string name="emoji_picker_search_placeholder">Buscar emojis</string>
+    <string name="emoji_picker_empty">No se encontraron emojis.</string>
+    <string name="emoji_picker_reset">Mostrar todos</string>
+    <string name="emoji_picker_category_all">Todos</string>
+    <string name="emoji_picker_category_recent">Recientes</string>
+    <string name="emoji_picker_category_smileys">Emoticonos</string>
+    <string name="emoji_picker_category_people">Personas</string>
+    <string name="emoji_picker_category_nature">Naturaleza</string>
+    <string name="emoji_picker_category_food">Comida</string>
+    <string name="emoji_picker_category_travel">Viajes</string>
+    <string name="emoji_picker_category_activities">Actividades</string>
+    <string name="emoji_picker_category_objects">Objetos</string>
+    <string name="emoji_picker_category_symbols">Símbolos</string>
+    <string name="emoji_picker_category_flags">Banderas</string>
+
+    <!-- RoutineSettingsBottomSheet.kt -->
+    <string name="home_routine_settings_tooltip">Convierte tus metas diarias en una rutina</string>
+    <string name="routine_settings_title">Ajustes de rutina</string>
+    <string name="routine_settings_daily_reset_title">Empezar de cero cada día</string>
+    <string name="routine_settings_daily_reset_description">Al abrir la app en un nuevo día, se borran las marcas de completado. Tus metas y notas se mantienen intactas.</string>
+    <string name="routine_settings_reset_now">Borrar marcas ahora</string>
+    <string name="routine_settings_reset_now_description">Conserva metas y notas y limpia solo las marcas de completado.</string>
+    <string name="routine_settings_reset_dialog_empty_title">¿Borrar las marcas de completado?</string>
+    <string name="routine_settings_reset_dialog_title">¿Borrar las marcas de «%1$s»?</string>
+    <string name="routine_settings_reset_dialog_message">Tus metas y notas se mantendrán intactas y se borrarán todas las marcas de completado.</string>
+    <string name="routine_settings_reset_confirm">Borrar</string>
+    <string name="routine_settings_reset_complete">Marcas de completado borradas.</string>
+    <string name="routine_settings_reset_no_changes">No hay marcas de completado para borrar.</string>
+
+    <!--  BandalartBottomSheet.kt -->
+    <string name="bottomsheet_header_maincell_enter_title">Añadir meta principal</string>
+    <string name="bottomsheet_header_maincell_edit_title">Editar meta principal</string>
+    <string name="bottomsheet_header_subcell_enter_title">Añadir submeta</string>
+    <string name="bottomsheet_header_subcell_edit_title">Editar submeta</string>
+    <string name="bottomsheet_header_taskcell_enter_title">Añadir tarea</string>
+    <string name="bottomsheet_header_taskcell_edit_title">Editar tarea</string>
+    <string name="bottomsheet_title">Nombre de la meta (obligatorio)</string>
+    <string name="bottomsheet_title_placeholder">Máximo 24 caracteres</string>
+    <string name="bottomsheet_color">Tema de color</string>
+    <string name="bottomsheet_color_custom">Personalizado</string>
+    <string name="bottomsheet_color_hue">Tono</string>
+    <string name="bottomsheet_color_lightness">Luminosidad</string>
+    <string name="bottomsheet_duedate">Fecha límite (opcional)</string>
+    <string name="bottomsheet_duedate_placeholder">Selecciona una fecha límite</string>
+    <string name="bottomsheet_description">Notas (opcional)</string>
+    <string name="bottomsheet_description_placeholder">Escribe una nota</string>
+    <string name="bottomsheet_is_completed">Estado de logro</string>
+    <string name="bottomsheet_completed">Logrado</string>
+    <string name="bottomsheet_in_completed">Pendiente</string>
+    <string name="bottomsheet_delete">Eliminar</string>
+    <string name="bottomsheet_reset">Restablecer</string>
+    <string name="bottomsheet_done">Listo</string>
+
+    <!-- BandalartDatePicker.kt -->
+    <string name="datepicker_year">%1$s</string>
+    <string name="datepicker_month">%1$s</string>
+    <string name="datepicker_day">%1$s</string>
+
+    <!-- BandalartDeleteAlertDialog -->
+    <string name="delete_bandalart_dialog_empty_title">¿Quieres eliminar\neste Bandalart?</string>
+    <string name="delete_bandalart_dialog_title">¿Quieres eliminar\nel Bandalart «%1$s»?</string>
+    <string name="delete_bandalart_dialog_message">Un Bandalart eliminado no se puede restaurar.</string>
+
+    <string name="delete_bandalart_maincelll_dialog_empty_title">¿Quieres eliminar\nla meta principal?</string>
+    <string name="delete_bandalart_maincell_dialog_title">¿Quieres eliminar la meta principal\n«%1$s»?</string>
+    <string name="delete_bandalart_maincell_dialog_message">Se eliminarán todas las submetas y tareas</string>
+
+    <string name="delete_bandalart_subcell_dialog_empty_title">¿Quieres eliminar\nla submeta?</string>
+    <string name="delete_bandalart_subcell_dialog_title">¿Quieres eliminar la submeta\n«%1$s»?</string>
+    <string name="delete_bandalart_subcell_dialog_message">Se eliminarán todas las tareas asociadas.</string>
+
+    <string name="delete_bandalart_taskcell_dialog_empty_title">¿Quieres eliminar\nla tarea?</string>
+    <string name="delete_bandalart_taskcell_dialog_title">¿Quieres eliminar la tarea\n«%1$s»?</string>
+    <string name="delete_bandalart_taskcell_dialog_message">""</string>
+
+    <!-- NetworkErrorAlertDialog -->
+    <string name="network_error_dialog_title">No se pudo cargar el Bandalart\npor un problema de red.</string>
+
+    <!-- ServerErrorAlertDialog -->
+    <string name="server_error_dialog_title">No se pudo cargar el Bandalart\npor un problema del servidor.</string>
+
+    <!-- HomeScreenViewModel.kt, BandalartBottomSheetViewModel.kt -->
+    <string name="data_validation">La solicitud se completó, pero falló la validación de datos</string>
+    <string name="create_bandalart">Se creó un nuevo Bandalart.</string>
+    <string name="rewarded_create_dialog_title">¿Crear otro Bandalart?</string>
+    <string name="rewarded_create_dialog_message">Mira un anuncio hasta el final para conservar 1 espacio adicional de Bandalart.</string>
+    <string name="rewarded_create_dialog_confirm">Ver anuncio y añadir</string>
+    <string name="rewarded_ad_unavailable">No se pudo cargar el anuncio, así que continuaremos sin él.</string>
+    <string name="rewarded_slot_error">No se pudieron actualizar tus espacios de Bandalart. Inténtalo de nuevo.</string>
+    <string name="save_bandalart_image">El Bandalart se guardó en la galería.</string>
+    <string name="save_bandalart_image_failed">No se pudo guardar la imagen. Inténtalo de nuevo.</string>
+    <string name="delete_bandalart">Bandalart eliminado.</string>
+
+    <!-- image descrption -->
+    <string name="empty_emoji_description">Icono de emoji vacío</string>
+    <string name="edit_description">Icono de editar</string>
+    <string name="arrow_forward_description">Icono de avanzar</string>
+    <string name="option_description">Icono de opciones</string>
+    <string name="check_description">Icono de verificación</string>
+    <string name="share_description">Icono de compartir</string>
+    <string name="add_description">Icono de añadir</string>
+    <string name="complete_description">Icono de completar</string>
+    <string name="hamburger_description">Icono de menú</string>
+    <string name="clear_description">Icono de limpiar</string>
+    <string name="delete_description">Icono de eliminar</string>
+    <string name="app_icon_description">Icono de la app</string>
+    <string name="gallery_icon">Icono de galería</string>
+
+    <!-- deadline reminder -->
+    <string name="settings_deadline_reminder_section">Notificaciones</string>
+    <string name="settings_deadline_reminder">Recordatorios de fecha límite</string>
+    <string name="settings_deadline_reminder_body">Recibe un aviso a partir de la hora elegida el día de vencimiento.</string>
+    <string name="settings_deadline_reminder_time">Hora del recordatorio</string>
+    <string name="settings_deadline_reminder_time_dialog_title">Elegir hora del recordatorio</string>
+    <string name="settings_deadline_reminder_blocked">Las notificaciones del sistema están desactivadas. Toca para abrir los ajustes.</string>
+    <string name="settings_deadline_reminder_overflow">%1$d recordatorios para fechas lejanas aún no están programados.</string>
+    <string name="settings_deadline_reminder_degraded">No se pudieron programar algunos recordatorios. Lo reintentaremos al reabrir la app.</string>
+    <string name="settings_deadline_reminder_dialog_title">¿Activar recordatorios de fecha límite?</string>
+    <string name="settings_deadline_reminder_dialog_body">Los títulos de tus metas pueden mostrarse en la pantalla de bloqueo. Los avisos se envían a partir de la hora elegida (09:00 por defecto) el día de vencimiento según el estado del dispositivo.</string>
+    <string name="settings_deadline_reminder_confirm">Activar</string>
+    <string name="settings_deadline_reminder_test_sent">Notificación de prueba enviada.</string>
+    <string name="settings_deadline_reminder_test_failed">No se pudo enviar la notificación de prueba. Revisa los ajustes del sistema.</string>
+    <string name="settings_deadline_reminder_test">Enviar notificación de prueba</string>
+    <string name="settings_weekly_review_reminder">Recordatorio de resumen semanal</string>
+    <string name="settings_weekly_review_reminder_body">Cada domingo a las 20:00 resumimos tu semana</string>
+    <string name="settings_weekly_review_reminder_dialog_title">¿Activar el recordatorio semanal?</string>
+    <string name="settings_weekly_review_open">Ver resumen de esta semana</string>
+    <string name="weekly_review_title">Resumen semanal</string>
+    <string name="weekly_review_period">%2$d/%1$d – %4$d/%3$d</string>
+    <string name="weekly_review_total">%1$d celdas completadas · %2$d días activos</string>
+    <string name="weekly_review_bandalart_progress">%1$d completadas esta semana · %2$d% logrado</string>
+    <string name="weekly_review_empty">Aún no completaste celdas esta semana. ¿Empezamos una hoy?</string>
+    <string name="weekly_review_heatmap_title">Últimas %1$d semanas</string>
+    <string name="weekly_review_heatmap_summary">%1$d días activos · %2$d completadas</string>
+    <string name="weekly_review_heatmap_less">Menos</string>
+    <string name="weekly_review_heatmap_more">Más</string>
+
+    <!-- template catalog -->
+    <string name="bandalart_create_title">Crear un Bandalart</string>
+    <string name="bandalart_create_direct_title">Empezar desde cero</string>
+    <string name="bandalart_create_direct_summary">Completa un Bandalart en blanco a tu manera</string>
+    <string name="bandalart_create_direct_guide">Toca la meta principal del centro para empezar.</string>
+    <string name="bandalart_create_template_section">Empieza rápido con una plantilla</string>
+    <string name="bandalart_create_template_request">Solicitar una plantilla</string>
+    <string name="back_description">Volver</string>
+
+    <!-- in-app update -->
+    <string name="update_ready_to_install">La actualización de la app está lista para instalarse.</string>
+    <string name="update_action_restart">Reiniciar</string>
+    <string name="update_installing">Instalando la actualización de la app.</string>
+    <string name="update_install_failed">No se pudo iniciar la instalación de la actualización.</string>
+
+</resources>

@@ -35,11 +35,15 @@ class DefaultSettingsRepository(
     override val deadlineReminderTime: Flow<LocalTime> =
         bandalartDataStore.deadlineReminderMinuteOfDay.map(DeadlineReminderTime::fromMinuteOfDay)
     override val weeklyReviewReminderEnabled: Flow<Boolean> = bandalartDataStore.weeklyReviewReminderEnabled
+    override val liquidGlassEnabled: Flow<Boolean> = bandalartDataStore.liquidGlassEnabled
     override val taskCompletionTooltipDismissed: Flow<Boolean> =
         bandalartDataStore.taskCompletionTooltipDismissed
     override val routineSettingsTooltipDismissed: Flow<Boolean> =
         bandalartDataStore.routineSettingsTooltipDismissed
     override val widgetGuideShown: Flow<Boolean> = bandalartDataStore.widgetGuideShown
+    override val firstStreakGuideShown: Flow<Boolean> = bandalartDataStore.firstStreakGuideShown
+    override val firstRoutineCompletionGuideShown: Flow<Boolean> =
+        bandalartDataStore.firstRoutineCompletionGuideShown
 
     override suspend fun setThemeMode(themeMode: ThemeMode) {
         bandalartDataStore.setThemeMode(themeMode.storageValue)
@@ -61,6 +65,10 @@ class DefaultSettingsRepository(
         bandalartDataStore.setWeeklyReviewReminderEnabled(enabled)
     }
 
+    override suspend fun setLiquidGlassEnabled(enabled: Boolean) {
+        bandalartDataStore.setLiquidGlassEnabled(enabled)
+    }
+
     override suspend fun dismissTaskCompletionTooltip() {
         bandalartDataStore.dismissTaskCompletionTooltip()
     }
@@ -71,5 +79,13 @@ class DefaultSettingsRepository(
 
     override suspend fun markWidgetGuideShown() {
         bandalartDataStore.markWidgetGuideShown()
+    }
+
+    override suspend fun markFirstStreakGuideShown() {
+        bandalartDataStore.markFirstStreakGuideShown()
+    }
+
+    override suspend fun markFirstRoutineCompletionGuideShown() {
+        bandalartDataStore.markFirstRoutineCompletionGuideShown()
     }
 }

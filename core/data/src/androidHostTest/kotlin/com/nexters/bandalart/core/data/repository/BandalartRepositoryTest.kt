@@ -16,6 +16,8 @@
 
 package com.nexters.bandalart.core.data.repository
 
+import com.nexters.bandalart.core.common.Language
+import com.nexters.bandalart.core.common.Locale
 import com.nexters.bandalart.core.data.mapper.toDto
 import com.nexters.bandalart.core.data.mapper.toEntity
 import com.nexters.bandalart.core.database.BandalartDao
@@ -33,6 +35,7 @@ import com.nexters.bandalart.core.domain.notification.DeadlineReminderReconciler
 import com.nexters.bandalart.core.domain.policy.DailyResetDateProvider
 import com.nexters.bandalart.core.domain.template.BandalartTemplateCatalog
 import com.nexters.bandalart.core.domain.template.BandalartTemplateId
+import com.nexters.bandalart.core.domain.template.BandalartTemplateLanguage
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -58,7 +61,16 @@ class DefaultBandalartRepositoryTest {
         mockBandalartDataStore = mockk()
         coEvery { mockBandalartDao.applyDueDailyResets(any()) } returns emptyList()
         coEvery { mockBandalartDao.getPendingCompletionResetSyncIds() } returns emptyList()
-        bandalartRepository = DefaultBandalartRepository(mockBandalartDataStore, mockBandalartDao)
+        bandalartRepository =
+            DefaultBandalartRepository(
+                bandalartDataStore = mockBandalartDataStore,
+                bandalartDao = mockBandalartDao,
+                localeProvider = {
+                    object : Locale {
+                        override val language = Language.KOREAN
+                    }
+                },
+            )
     }
 
     @Test
@@ -132,13 +144,100 @@ class DefaultBandalartRepositoryTest {
                     title = template.title,
                     profileEmoji = template.profileEmoji,
                 )
-            coEvery { mockBandalartDao.createBandalartTree(expectedDto) } returns 7L
+            coEvery { mockBandalartDao.createBandalartTree(expectedDto, any()) } returns 7L
             coEvery { mockBandalartDao.getBandalart(7L) } returns stored
 
             val result = bandalartRepository.createBandalart(BandalartTemplateId.STUDY_PLAN_V1)
 
             assertEquals(stored.toEntity(), result)
-            coVerify(exactly = 1) { mockBandalartDao.createBandalartTree(expectedDto) }
+            coVerify(exactly = 1) { mockBandalartDao.createBandalartTree(expectedDto, any()) }
+        }
+
+    @Test
+    @DisplayName("습관형 템플릿은 dailyResetEnabled=true와 오늘 날짜 anchor로 생성해야 한다")
+    fun createBandalartFromRoutineTemplate() =
+        runTest {
+            val fixedToday = LocalDate(2026, 12, 28)
+            val repository =
+                DefaultBandalartRepository(
+                    bandalartDataStore = mockBandalartDataStore,
+                    bandalartDao = mockBandalartDao,
+                    dailyResetDateProvider = DailyResetDateProvider { fixedToday },
+                    localeProvider = {
+                        object : Locale {
+                            override val language = Language.KOREAN
+                        }
+                    },
+                )
+            val template = BandalartTemplateCatalog.find(BandalartTemplateId.DAILY_ROUTINE_V1)
+            val expectedDto =
+                CreateBandalartDto(
+                    title = template.title,
+                    profileEmoji = template.profileEmoji,
+                    subGoals =
+                        template.subGoals.map { subGoal ->
+                            CreateBandalartSubGoalDto(subGoal.title, subGoal.tasks)
+                        },
+                    dailyResetEnabled = true,
+                )
+            val stored =
+                BandalartDBEntity(
+                    id = 9L,
+                    title = template.title,
+                    profileEmoji = template.profileEmoji,
+                    dailyResetEnabled = true,
+                    lastDailyResetDate = "2026-12-28",
+                )
+            coEvery { mockBandalartDao.createBandalartTree(expectedDto, "2026-12-28") } returns 9L
+            coEvery { mockBandalartDao.getBandalart(9L) } returns stored
+
+            val result = repository.createBandalart(BandalartTemplateId.DAILY_ROUTINE_V1)
+
+            assertEquals(stored.toEntity(), result)
+            coVerify(exactly = 1) { mockBandalartDao.createBandalartTree(expectedDto, "2026-12-28") }
+        }
+
+    @Test
+    @DisplayName("현재 로케일에 맞는 언어로 템플릿 반다라트를 생성해야 한다")
+    fun createBandalartFromLocalizedTemplate() =
+        runTest {
+            val localizedRepository =
+                DefaultBandalartRepository(
+                    bandalartDataStore = mockBandalartDataStore,
+                    bandalartDao = mockBandalartDao,
+                    localeProvider = {
+                        object : Locale {
+                            override val language = Language.GERMAN
+                        }
+                    },
+                )
+            val template =
+                BandalartTemplateCatalog.find(
+                    id = BandalartTemplateId.NEW_YEAR_GOALS_V1,
+                    language = BandalartTemplateLanguage.GERMAN,
+                )
+            val expectedDto =
+                CreateBandalartDto(
+                    title = template.title,
+                    profileEmoji = template.profileEmoji,
+                    subGoals =
+                        template.subGoals.map { subGoal ->
+                            CreateBandalartSubGoalDto(subGoal.title, subGoal.tasks)
+                        },
+                )
+            val stored =
+                BandalartDBEntity(
+                    id = 8L,
+                    title = template.title,
+                    profileEmoji = template.profileEmoji,
+                )
+            coEvery { mockBandalartDao.createBandalartTree(expectedDto, any()) } returns 8L
+            coEvery { mockBandalartDao.getBandalart(8L) } returns stored
+
+            val result = localizedRepository.createBandalart(BandalartTemplateId.NEW_YEAR_GOALS_V1)
+
+            assertEquals(stored.toEntity(), result)
+            coVerify(exactly = 1) { mockBandalartDao.createBandalartTree(expectedDto, any()) }
         }
 
     @Nested

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -58,6 +59,7 @@ import bandalart.core.designsystem.generated.resources.weekly_review_title
 import bandalart.core.designsystem.generated.resources.weekly_review_total
 import com.nexters.bandalart.core.common.extension.toColor
 import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
+import com.nexters.bandalart.core.ui.component.BandalartGlassIconButton
 import com.nexters.bandalart.core.ui.component.BandalartSheetContent
 import com.nexters.bandalart.core.ui.component.bandalartSheetContainerColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetWindowInsets
@@ -69,7 +71,7 @@ import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.ui.bottomSheetContentWindowInsets
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.adaptive.AdaptiveIconButton
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -198,13 +200,28 @@ private fun WeeklyReviewHeader(
                 fontFamily = pretendardFontFamily(),
             )
         }
-        AdaptiveIconButton(onClick = onCloseClick) {
+        val closeIcon: @Composable () -> Unit = {
             Icon(
                 imageVector = Icons.Default.Clear,
                 contentDescription = stringResource(Res.string.clear_description),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
+        AdaptiveWidget(
+            material = {
+                IconButton(
+                    onClick = onCloseClick,
+                    content = closeIcon,
+                )
+            },
+            cupertino = {
+                BandalartGlassIconButton(
+                    onClick = onCloseClick,
+                    hazeState = null,
+                    content = closeIcon,
+                )
+            },
+        )
     }
 }
 

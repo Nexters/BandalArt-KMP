@@ -43,7 +43,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -93,25 +92,11 @@ internal fun OnboardingRecordPage(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(modifier = Modifier.height(50.dp))
-            Text(
-                text = stringResource(Res.string.onboarding_record_title),
-                color = MaterialTheme.colorScheme.onBackground,
-                fontFamily = pretendardFontFamily(),
-                fontWeight = FontWeight.W700,
-                fontSize = 22.sp,
-                lineHeight = 30.8.sp,
-                textAlign = TextAlign.Center,
-            )
+            OnboardingHeading(text = stringResource(Res.string.onboarding_record_title))
             Spacer(modifier = Modifier.height(12.dp))
-            Text(
+            OnboardingDescription(
                 text = stringResource(Res.string.onboarding_record_message),
                 modifier = Modifier.padding(horizontal = 24.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontFamily = pretendardFontFamily(),
-                fontWeight = FontWeight.W500,
-                fontSize = 15.sp,
-                lineHeight = 22.sp,
-                textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(32.dp))
             OnboardingRecordSampleCard(modifier = Modifier.padding(horizontal = 24.dp))

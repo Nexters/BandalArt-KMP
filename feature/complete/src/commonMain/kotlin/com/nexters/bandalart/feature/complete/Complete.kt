@@ -44,18 +44,24 @@ import bandalart.core.designsystem.generated.resources.action_share
 import bandalart.core.designsystem.generated.resources.complete_title
 import com.eygraber.uri.Uri
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.InAppReviewGateway
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
+import com.nexters.bandalart.core.ui.LocalPlatformFeatures
+import com.nexters.bandalart.core.ui.PlatformTaskCompletionHaptic
 import com.nexters.bandalart.core.ui.component.BandalartButton
 import com.nexters.bandalart.core.ui.component.LottieImage
 import com.nexters.bandalart.feature.complete.ui.CompleteBandalart
 import com.nexters.bandalart.feature.complete.ui.CompleteTopBar
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import org.jetbrains.compose.resources.stringResource
 
 private const val FINISH_LOTTIE_FILE = "files/finish.json"
+private const val COMPLETE_ENTRANCE_HAPTIC_MILLIS = 50
 private val COMPLETE_CONTENT_MAX_WIDTH = 480.dp
 
 @CircuitInject(CompleteScreen::class, AppScope::class)
@@ -65,10 +71,17 @@ internal fun Complete(
     state: CompleteScreen.State,
     modifier: Modifier,
     imageHandlerProvider: ImageHandlerProvider,
+    inAppReviewGateway: InAppReviewGateway,
 ) {
     HandleCompleteEffects(
         state = state,
         imageHandlerProvider = imageHandlerProvider,
+        inAppReviewGateway = inAppReviewGateway,
+    )
+
+    PlatformTaskCompletionHaptic(
+        key = state.id,
+        durationMillis = COMPLETE_ENTRANCE_HAPTIC_MILLIS,
     )
 
     CompleteContent(
@@ -83,6 +96,7 @@ internal fun CompleteContent(
     modifier: Modifier = Modifier,
 ) {
     val eventSink = state.eventSink
+    val hazeState = rememberHazeState()
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -95,18 +109,22 @@ internal fun CompleteContent(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .align(Alignment.TopCenter),
+                        .align(Alignment.TopCenter)
+                        .hazeSource(hazeState),
             )
             Column(
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
-                CompleteTopBar(
-                    onNavigateBack = {
-                        eventSink(CompleteScreen.Event.NavigateBack)
-                    },
-                )
+                if (LocalPlatformFeatures.current.isBackButtonVisible) {
+                    CompleteTopBar(
+                        onNavigateBack = {
+                            eventSink(CompleteScreen.Event.NavigateBack)
+                        },
+                        hazeState = hazeState,
+                    )
+                }
                 Spacer(modifier = Modifier.height(40.dp))
                 Text(
                     text = stringResource(Res.string.complete_title),
@@ -149,26 +167,30 @@ internal fun CompleteContent(
                                     .clip(shape = RoundedCornerShape(50.dp))
                                     .background(MaterialTheme.colorScheme.secondary),
                         )
-                        BandalartButton(
-                            onClick = {
-                                eventSink(
-                                    CompleteScreen.Event.ShareBandalart(
-                                        Uri.parse(state.bandalartChartImageUri),
-                                    ),
-                                )
-                            },
-                            text = stringResource(Res.string.action_share),
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(
-                                        top = 8.dp,
-                                        bottom = 32.dp,
-                                        start = 24.dp,
-                                        end = 24.dp,
-                                    ).clip(shape = RoundedCornerShape(50.dp))
-                                    .background(MaterialTheme.colorScheme.secondary),
-                        )
+                        if (LocalPlatformFeatures.current.isImageShareVisible) {
+                            BandalartButton(
+                                onClick = {
+                                    eventSink(
+                                        CompleteScreen.Event.ShareBandalart(
+                                            Uri.parse(state.bandalartChartImageUri),
+                                        ),
+                                    )
+                                },
+                                text = stringResource(Res.string.action_share),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(
+                                            top = 8.dp,
+                                            bottom = 32.dp,
+                                            start = 24.dp,
+                                            end = 24.dp,
+                                        ).clip(shape = RoundedCornerShape(50.dp))
+                                        .background(MaterialTheme.colorScheme.secondary),
+                            )
+                        } else {
+                            Spacer(modifier = Modifier.height(24.dp))
+                        }
                     }
                 }
             }

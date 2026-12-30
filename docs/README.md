@@ -12,14 +12,18 @@
 ## 현재 기준 가이드
 
 - [AdMob 광고 ID와 운영 검증 가이드](features/ads/ADMOB_AD_ID_POLICY_GUIDE.md)
+- [Android 인앱 업데이트 우선순위(0~5) 가이드](features/updates/IN_APP_UPDATE_PRIORITY_GUIDE.md)
 - [Compose와 Circuit 상태 수명 가이드](architecture/state/COMPOSE_STATE_LIFETIME_GUIDE.md)
 - [Coordinator 패턴과 현재 적용 위치](architecture/coordinator/COORDINATOR_PATTERN_GUIDE.md)
 - [Circuit Screen과 CommonParcelize 가이드](architecture/circuit/CIRCUIT_SCREEN_PARCELIZE_GUIDE.md)
 - [Compose Multiplatform 마이그레이션 문제 해결](architecture/kmp/COMPOSE_MULTIPLATFORM_MIGRATION_TROUBLESHOOTING.md)
 - [KMP 테스트 소스셋과 Circuit Presenter 테스트 가이드](architecture/kmp/KMP_TESTING_GUIDE.md)
+- [플랫폼별 기능 허용 범위 가이드](architecture/kmp/PLATFORM_FEATURE_POLICY_GUIDE.md)
+- [스토어 번들과 앱인토스 번들 관리 가이드](releases/BUNDLE_MANAGEMENT_GUIDE.md)
 - [Maestro UI 테스트 가이드](testing/MAESTRO_UI_TEST_GUIDE.md)
 - [iPhone Duo 시뮬레이터 테스트 가이드](testing/IPHONE_DUO_SIMULATOR_GUIDE.md)
 - [마감일 알림 정책 가이드](features/notifications/DEADLINE_NOTIFICATION_POLICY_GUIDE.md)
+- [완료 효과와 달성률 애니메이션 가이드](features/home/COMPLETION_MOTION_GUIDE.md)
 
 ## Testing
 
@@ -54,6 +58,7 @@
 
 - [hig-adaptive 기반 Liquid Glass 적용](architecture/design-system/HIG_ADAPTIVE_LIQUID_GLASS_STRATEGY.md)
 - [테마 색상 직접 선택의 OKLCH 전환 조사](architecture/design-system/OKLCH_THEME_COLOR_RESEARCH.md) ([인터랙티브 비교](architecture/design-system/OKLCH_THEME_COLOR_COMPARE.html))
+- [Haze 2 기반 Liquid Glass 이전 전략](architecture/design-system/HAZE2_LIQUID_GLASS_MIGRATION_STRATEGY.md)
 
 ### KMP
 
@@ -62,6 +67,10 @@
 - [KMP 통합 검증 전략](architecture/kmp/KMP_INTEGRATION_VALIDATION_STRATEGY.md)
 - [KMP 정적 분석 지원](architecture/kmp/KMP_STATIC_ANALYSIS_SUPPORT.md)
 - [KMP 테스트 가이드](architecture/kmp/KMP_TESTING_GUIDE.md)
+- [앱인토스 이식 전략](architecture/kmp/APPS_IN_TOSS_PORTING_STRATEGY.md)
+- [앱인토스 화면 공유 전략](architecture/kmp/APPS_IN_TOSS_UI_SHARING_STRATEGY.md)
+- [Room 3 이전 전략](architecture/kmp/ROOM3_MIGRATION_STRATEGY.md)
+- [플랫폼별 기능 허용 범위 가이드](architecture/kmp/PLATFORM_FEATURE_POLICY_GUIDE.md)
 
 ### Metro
 
@@ -97,6 +106,7 @@
 
 - [이모지 picker 하단 inset 수정](features/emoji/EMOJI_PICKER_BOTTOM_INSETS_FIX_STRATEGY.md)
 - [이모지 picker legacy UI 전략](features/emoji/EMOJI_PICKER_LEGACY_UI_STRATEGY.md)
+- [Fluent Emoji 카탈로그 전체 포함](features/emoji/FLUENT_EMOJI_CATALOG_SELECTION_STRATEGY.md)
 - [Fluent Emoji 카테고리 탐색](features/emoji/FLUENT_EMOJI_CATEGORY_NAVIGATION_STRATEGY.md)
 - [Fluent Emoji picker 마이그레이션](features/emoji/FLUENT_EMOJI_PICKER_MIGRATION_STRATEGY.md)
 - [Fluent Emoji resource spike](features/emoji/FLUENT_EMOJI_RESOURCE_SPIKE.md)
@@ -104,11 +114,14 @@
 ### Home, Settings, Updates
 
 - [태스크 셀 햅틱 완료](features/home/TASK_CELL_HAPTIC_COMPLETION_STRATEGY.md)
+- [완료 효과와 달성률 애니메이션 가이드](features/home/COMPLETION_MOTION_GUIDE.md)
 - [넓은 화면 반다라트 표 레이아웃](features/home/WIDE_SCREEN_BOARD_LAYOUT_STRATEGY.md)
 - [연속 달성과 위젯 진행률](features/home/COMPLETION_STREAK_WIDGET_PROGRESS_STRATEGY.md)
 - [완료 기록 히트맵(잔디)](features/home/COMPLETION_HEATMAP_STRATEGY.md)
+- [스트릭 및 매일 반복(루틴) 목표 기능 인지 개선](features/routines/STREAK_ROUTINE_DISCOVERABILITY_STRATEGY.md)
 - [온보딩 달성 기록 소개와 첫 완료 뒤 위젯 안내](features/home/ONBOARDING_RECORD_INTRO_WIDGET_GUIDE_STRATEGY.md)
 - [반다라트 템플릿 catalog v1](features/templates/BANDALART_TEMPLATE_CATALOG_V1_STRATEGY.md)
+- [앱 다국어 지원 8개 언어 확장 전략](features/i18n/LOCALIZATION_EXPANSION_STRATEGY.md)
 - [마감일 알림 정책 가이드](features/notifications/DEADLINE_NOTIFICATION_POLICY_GUIDE.md)
 - [마감일 기반 로컬 알림 조사](features/notifications/LOCAL_DEADLINE_NOTIFICATION_RESEARCH.md)
 - [마감일 기반 로컬 알림 구현 전략](features/notifications/LOCAL_DEADLINE_NOTIFICATION_STRATEGY.md)
@@ -119,6 +132,7 @@
 - [설정 bottom sheet typography](features/settings/SETTINGS_BOTTOM_SHEET_TYPOGRAPHY_STRATEGY.md)
 - [설정 theme](features/settings/SETTINGS_THEME_STRATEGY.md)
 - [foreground 인앱 업데이트](features/updates/IN_APP_UPDATE_FOREGROUND_STRATEGY.md)
+- [인앱 리뷰 요청 전략](features/reviews/IN_APP_REVIEW_STRATEGY.md)
 
 ### Widgets
 
@@ -130,6 +144,8 @@
 - [iOS WidgetKit 위젯 MVP](features/widgets/IOS_WIDGETKIT_MVP_STRATEGY.md)
 
 ## Releases
+
+- [스토어 번들과 앱인토스 번들 관리 가이드](releases/BUNDLE_MANAGEMENT_GUIDE.md)
 
 ### Android
 
@@ -156,6 +172,7 @@
 
 ### Automation
 
+- [BandalArt 배포 플로우 가이드](releases/automation/RELEASE_DEPLOYMENT_FLOW_GUIDE.md)
 - [Fastlane CD 파일 가이드](releases/automation/FASTLANE_CD_FILE_GUIDE.md)
 - [Fastlane Android/iOS CD 복구](releases/automation/FASTLANE_CD_RECOVERY_STRATEGY.md)
 - [Google Play 스크린샷 업로드 자동화](releases/automation/PLAY_SCREENSHOT_UPLOAD_AUTOMATION_STRATEGY.md)

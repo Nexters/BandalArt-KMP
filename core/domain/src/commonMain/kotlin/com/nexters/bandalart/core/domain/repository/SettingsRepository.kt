@@ -27,9 +27,14 @@ interface SettingsRepository {
 
     val deadlineReminderTime: Flow<LocalTime>
     val weeklyReviewReminderEnabled: Flow<Boolean>
+
+    /** iOS에서 Liquid Glass 효과를 쓸지 여부. 기기별 표시 설정이라 클라우드 백업에는 넣지 않는다. */
+    val liquidGlassEnabled: Flow<Boolean>
     val taskCompletionTooltipDismissed: Flow<Boolean>
     val routineSettingsTooltipDismissed: Flow<Boolean>
     val widgetGuideShown: Flow<Boolean>
+    val firstStreakGuideShown: Flow<Boolean>
+    val firstRoutineCompletionGuideShown: Flow<Boolean>
 
     suspend fun setThemeMode(themeMode: ThemeMode)
 
@@ -41,9 +46,15 @@ interface SettingsRepository {
 
     suspend fun setWeeklyReviewReminderEnabled(enabled: Boolean)
 
+    suspend fun setLiquidGlassEnabled(enabled: Boolean)
+
     suspend fun dismissTaskCompletionTooltip()
 
     suspend fun dismissRoutineSettingsTooltip()
 
     suspend fun markWidgetGuideShown()
+
+    suspend fun markFirstStreakGuideShown()
+
+    suspend fun markFirstRoutineCompletionGuideShown()
 }

@@ -17,7 +17,11 @@
 package com.nexters.bandalart.core.database
 
 import android.content.Context
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.room3.executeSQL
+import androidx.room3.useReaderConnection
+import androidx.room3.useWriterConnection
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import com.nexters.bandalart.core.database.entity.CreateBandalartDto
@@ -54,7 +58,8 @@ class BandalartDaoTest {
             Room
                 .inMemoryDatabaseBuilder(
                     context, BandalartDatabase::class.java
-                ).build()
+                ).setDriver(AndroidSQLiteDriver())
+                .build()
         bandalartDao = db.bandalartDao
     }
 
@@ -136,16 +141,18 @@ class BandalartDaoTest {
                 bandalartDao.createEmptyBandalart()
                 val initialBandalartCount = rowCount("bandalarts")
                 val initialCellCount = rowCount("bandalart_cells")
-                db.openHelper.writableDatabase.execSQL(
-                    """
-                    CREATE TRIGGER fail_template_cell_insert
-                    BEFORE INSERT ON bandalart_cells
-                    WHEN NEW.title = '강제 실패'
-                    BEGIN
-                        SELECT RAISE(ABORT, 'forced template insert failure');
-                    END
-                    """.trimIndent(),
-                )
+                db.useWriterConnection { connection ->
+                    connection.executeSQL(
+                        """
+                        CREATE TRIGGER fail_template_cell_insert
+                        BEFORE INSERT ON bandalart_cells
+                        WHEN NEW.title = '강제 실패'
+                        BEGIN
+                            SELECT RAISE(ABORT, 'forced template insert failure');
+                        END
+                        """.trimIndent(),
+                    )
+                }
 
                 val failure =
                     runCatching {
@@ -167,15 +174,55 @@ class BandalartDaoTest {
                 assertEquals(initialBandalartCount, rowCount("bandalarts"))
                 assertEquals(initialCellCount, rowCount("bandalart_cells"))
             }
+
+        @Test
+        @DisplayName("기존 반다라트에 템플릿을 덮어쓰면 개수가 늘지 않고 셀 내용이 갱신되어야 한다")
+        fun applyTemplateUpdatesExistingBandalartWithoutCreatingAnother() =
+            runTest {
+                val bandalartId = bandalartDao.createEmptyBandalart()
+                val initialBandalartCount = rowCount("bandalarts")
+                val initialCellCount = rowCount("bandalart_cells")
+
+                val applied =
+                    bandalartDao.applyTemplateToBandalart(
+                        bandalartId = bandalartId,
+                        template =
+                            CreateBandalartDto(
+                                title = "운동 습관",
+                                profileEmoji = "💪",
+                                subGoals =
+                                    listOf(
+                                        CreateBandalartSubGoalDto(
+                                            title = "운동 계획",
+                                            tasks = listOf("주간 횟수 정하기", "운동 시간 확보"),
+                                        ),
+                                    ),
+                            ),
+                    )
+
+                val bandalart = bandalartDao.getBandalart(bandalartId)
+                val mainCell = bandalartDao.getBandalartMainCell(bandalartId)
+                val firstSubTasks = bandalartDao.getChildCells(mainCell.children.first().id!!)
+
+                assertTrue(applied)
+                assertEquals(initialBandalartCount, rowCount("bandalarts"))
+                assertEquals(initialCellCount, rowCount("bandalart_cells"))
+                assertEquals("운동 습관", bandalart.title)
+                assertEquals("💪", bandalart.profileEmoji)
+                assertEquals("운동 습관", mainCell.cell.title)
+                assertEquals("운동 계획", mainCell.children.first().title)
+                assertEquals(listOf("주간 횟수 정하기", "운동 시간 확보"), firstSubTasks.take(2).map { it.title })
+                assertTrue(firstSubTasks.drop(2).all { it.title == null })
+            }
     }
 
-    private fun rowCount(tableName: String): Long =
-        db.openHelper.writableDatabase
-            .query("SELECT COUNT(*) FROM $tableName")
-            .use { cursor ->
-                cursor.moveToFirst()
-                cursor.getLong(0)
+    private suspend fun rowCount(tableName: String): Long =
+        db.useReaderConnection { connection ->
+            connection.usePrepared("SELECT COUNT(*) FROM $tableName") { statement ->
+                statement.step()
+                statement.getLong(0)
             }
+        }
 
     @Nested
     @DisplayName("반다라트 셀 업데이트 테스트")

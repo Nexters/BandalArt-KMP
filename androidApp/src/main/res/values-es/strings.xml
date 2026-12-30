@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BandalArt</string>
+    <string name="app_name_dev">BandalArt.dev</string>
+    <string name="bandalart_widget_name">Meta de BandalArt</string>
+    <string name="bandalart_widget_description">Consulta tu meta y tareas de BandalArt desde la pantalla de inicio.</string>
+    <string name="bandalart_widget_loading">Cargando BandalArt…</string>
+    <string name="bandalart_widget_preview_title">Mi meta principal</string>
+    <string name="bandalart_widget_preview_ratio" formatted="false">42%</string>
+    <string name="bandalart_widget_unconfigured">Elige un BandalArt para mostrar</string>
+    <string name="bandalart_widget_deleted">No se encontró la meta seleccionada\nToca para configurar de nuevo</string>
+    <string name="bandalart_widget_completion_ratio">Progreso %1$d%%</string>
+    <string name="bandalart_widget_remaining_tasks">%1$d tareas pendientes</string>
+    <string name="bandalart_widget_streak">🔥 Racha de %1$d días</string>
+    <string name="bandalart_widget_no_subgoal">Ninguna submeta seleccionada</string>
+    <string name="bandalart_widget_no_tasks">Aún no hay tareas</string>
+    <string name="bandalart_widget_unnamed_goal">Meta sin título</string>
+    <string name="bandalart_widget_config_title">Ajustes del widget</string>
+    <string name="bandalart_widget_config_section_title">BandalArt</string>
+    <string name="bandalart_widget_config_choose_goal">Elige una meta para mostrar en el widget.</string>
+    <string name="bandalart_widget_config_create_first">Crea primero un BandalArt en la app.</string>
+    <string name="bandalart_widget_config_subgoal">Submeta</string>
+    <string name="bandalart_widget_config_subgoal_description">Se muestra en los widgets mediano y grande.</string>
+    <string name="bandalart_widget_config_none">Ninguna</string>
+    <string name="bandalart_widget_config_unnamed_subgoal">Submeta sin título</string>
+    <string name="bandalart_widget_config_saving">Guardando…</string>
+    <string name="bandalart_widget_config_save">Mostrar en el widget</string>
+    <string name="exit_dialog_title">¿Salir de la app?</string>
+    <string name="exit_dialog_confirm">Salir</string>
+    <string name="exit_dialog_cancel">Cancelar</string>
+    <string name="exit_dialog_ad_label">Anuncio</string>
+</resources>

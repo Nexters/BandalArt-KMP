@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -30,8 +31,7 @@ import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.Gray400
 import com.nexters.bandalart.core.designsystem.theme.Gray900
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.CupertinoLiquidButtonDefaults
-import zone.ien.hig.adaptive.AdaptiveButton
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import org.jetbrains.compose.resources.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -92,34 +92,44 @@ fun NetworkErrorAlertDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    AdaptiveButton(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .height(56.dp),
-                        onClick = onConfirmClick,
-                        adaptation = {
-                            material {
-                                colors =
-                                    ButtonDefaults.buttonColors(containerColor = Gray900)
-                            }
-                            cupertino {
-                                val tint = Gray900
-                                colors =
-                                    CupertinoLiquidButtonDefaults.glassProminentButtonColors(
-                                        lightTintColor = tint,
-                                        darkTintColor = tint,
-                                    )
+                    AdaptiveWidget(
+                        material = {
+                            Button(
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                                onClick = onConfirmClick,
+                                colors = ButtonDefaults.buttonColors(containerColor = Gray900),
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.action_retry),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.W600,
+                                    color = White,
+                                )
                             }
                         },
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.action_retry),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.W600,
-                            color = White,
-                        )
-                    }
+                        cupertino = {
+                            BandalartGlassButton(
+                                onClick = onConfirmClick,
+                                hazeState = null,
+                                containerColor = Gray900,
+                                contentColor = White,
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(Res.string.action_retry),
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.W600,
+                                    color = White,
+                                )
+                            }
+                        },
+                    )
                 }
                 Spacer(modifier = Modifier.height(20.dp))
             }

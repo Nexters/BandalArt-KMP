@@ -17,22 +17,56 @@
 package com.nexters.bandalart.core.domain.template
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class BandalartTemplateCatalogTest {
     @Test
-    fun catalogContainsFiveUniqueVersionedTemplatesWithinGridCapacity() {
-        val templates = BandalartTemplateCatalog.templates
+    fun catalogContainsTenUniqueVersionedTemplatesWithinGridCapacityForAllEightLanguages() {
+        assertEquals(8, BandalartTemplateLanguage.entries.size)
 
-        assertEquals(5, templates.size)
-        assertEquals(templates.size, templates.map { it.id }.distinct().size)
-        assertTrue(templates.all { it.id.storedValue.endsWith("_v1") })
-        assertTrue(templates.all { it.subGoals.size <= 4 })
-        assertTrue(templates.flatMap { it.subGoals }.all { it.tasks.size <= 5 })
-        assertTrue(templates.all { it.title.length <= 15 })
-        assertTrue(templates.flatMap { it.subGoals }.all { it.title.length <= 15 })
-        assertTrue(templates.flatMap { it.subGoals }.flatMap { it.tasks }.all { it.length <= 15 })
+        BandalartTemplateLanguage.entries.forEach { language ->
+            val templates = BandalartTemplateCatalog.templates(language)
+            val maxLength = language.maxCellTitleLength
+
+            assertEquals(10, templates.size, "$language should have 10 templates")
+            assertEquals(BandalartTemplateId.entries.toSet(), templates.map { it.id }.toSet(), "$language template IDs mismatch")
+            assertEquals(templates.size, templates.map { it.id }.distinct().size, "$language has duplicate template IDs")
+            assertTrue(templates.all { it.id.storedValue.endsWith("_v1") })
+            assertTrue(templates.all { it.subGoals.size <= 4 }, "$language exceeds 4 subGoals")
+            assertTrue(templates.flatMap { it.subGoals }.all { it.tasks.size <= 5 }, "$language exceeds 5 tasks")
+            assertTrue(templates.all { it.title.isNotBlank() && it.summary.isNotBlank() }, "$language has blank title or summary")
+            assertTrue(
+                templates.all { it.title.length <= maxLength },
+                "$language title exceeds $maxLength chars: ${templates.filter { it.title.length > maxLength }.map { it.title }}",
+            )
+            assertTrue(
+                templates.flatMap { it.subGoals }.all { it.title.isNotBlank() && it.title.length <= maxLength },
+                "$language subGoal exceeds $maxLength chars: ${
+                    templates.flatMap { it.subGoals }.filter { it.title.length > maxLength }.map { it.title }
+                }",
+            )
+            assertTrue(
+                templates.flatMap { it.subGoals }.flatMap { it.tasks }.all { it.isNotBlank() && it.length <= maxLength },
+                "$language task exceeds $maxLength chars: ${
+                    templates.flatMap { it.subGoals }.flatMap { it.tasks }.filter { it.length > maxLength }
+                }",
+            )
+        }
+
+        val traditional = BandalartTemplateCatalog.find(BandalartTemplateId.NEW_YEAR_GOALS_V1, BandalartTemplateLanguage.CHINESE_TRADITIONAL)
+        val simplified = BandalartTemplateCatalog.find(BandalartTemplateId.NEW_YEAR_GOALS_V1, BandalartTemplateLanguage.CHINESE_SIMPLIFIED)
+        assertNotEquals(traditional.title, simplified.title)
+    }
+
+    @Test
+    fun templateLanguageTagsRoundTripAndUnknownTagsFallBackToEnglish() {
+        BandalartTemplateLanguage.entries.forEach { language ->
+            assertEquals(language, BandalartTemplateLanguage.fromLanguageTag(language.languageTag))
+        }
+        assertEquals(BandalartTemplateLanguage.ENGLISH, BandalartTemplateLanguage.fromLanguageTag("no"))
+        assertEquals(BandalartTemplateLanguage.ENGLISH, BandalartTemplateLanguage.fromLanguageTag(null))
     }
 
     @Test
@@ -41,5 +75,26 @@ class BandalartTemplateCatalogTest {
             assertEquals(id, BandalartTemplateId.fromStoredValue(id.storedValue))
         }
         assertEquals(null, BandalartTemplateId.fromStoredValue("unknown_v1"))
+    }
+
+    @Test
+    fun habitTemplatesEnableDailyResetByDefaultAcrossAllLanguages() {
+        val expectedRoutineIds =
+            setOf(
+                BandalartTemplateId.DAILY_ROUTINE_V1,
+                BandalartTemplateId.WORKOUT_HABIT_V1,
+                BandalartTemplateId.READING_HABIT_V1,
+                BandalartTemplateId.HEALTHY_EATING_V1,
+            )
+
+        BandalartTemplateLanguage.entries.forEach { language ->
+            val routineIds =
+                BandalartTemplateCatalog
+                    .templates(language)
+                    .filter { it.dailyResetEnabled }
+                    .map { it.id }
+                    .toSet()
+            assertEquals(expectedRoutineIds, routineIds, "$language routine template IDs mismatch")
+        }
     }
 }

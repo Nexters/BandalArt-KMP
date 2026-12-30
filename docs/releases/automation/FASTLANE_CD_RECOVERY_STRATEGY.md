@@ -125,7 +125,7 @@ App Group, App ID, 두 profile과 GitHub Environment secret 등록 절차는 [iO
    - Android Internal: `androidApp/src/main/play/release-notes/{ko-KR,en-US,ja-JP}/internal.txt`
    - iOS TestFlight: `fastlane/metadata/ios/what_to_test.txt`
 3. PR CI를 통과시켜 `main`에 merge한다.
-4. `.github/workflows/release-cd.yml`의 Release CD에서 target을 선택한다. Android 일반 배포는 priority `0`, 긴급 차단만 `4` 또는 `5`를 선택한다.
+4. `.github/workflows/release-cd.yml`의 Release CD에서 target을 선택한다. Android 일반 배포는 priority `0`(앱 안내 없음), 선택 업데이트를 안내할 배포는 `1..3`, 긴급 차단만 `4` 또는 `5`를 선택한다.
 5. 업로드 후 Android는 exact versionCode·track·status·priority, iOS는 exact marketing version·build 존재를 스토어 API로 검증한다.
 
 Android versionCode가 이미 사용됐거나 iOS가 선택한 다음 build number가 동시 업로드와 충돌하면 source를 자동 수정하지 않고 배포를 실패시킨다. iOS 서명 profile의 bundle ID, Team ID, 배포 유형 또는 만료가 맞지 않아도 archive 전에 실패한다. 업로드 성공 후 스토어 조회가 일시적으로 늦으면 제한된 횟수만 재확인하고 실패 로그를 남긴다.

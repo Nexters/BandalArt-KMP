@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -29,17 +30,14 @@ import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.bottomsheet_delete
 import bandalart.core.designsystem.generated.resources.bottomsheet_done
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
+import com.nexters.bandalart.core.ui.component.BandalartGlassButton
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.CupertinoLiquidButton
-import zone.ien.hig.CupertinoLiquidButtonDefaults
-import zone.ien.hig.ExperimentalCupertinoApi
 import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
-import zone.ien.hig.utils.rememberDefaultBackdrop
 import androidx.compose.ui.tooling.preview.Preview
 
 /** iOS(Cupertino)는 Liquid Glass 버튼, 그 외는 기존 Material 버튼으로 그린다. */
-@OptIn(ExperimentalAdaptiveApi::class, ExperimentalCupertinoApi::class)
+@OptIn(ExperimentalAdaptiveApi::class)
 @Composable
 fun BottomSheetDeleteButton(
     onClick: () -> Unit,
@@ -66,10 +64,10 @@ fun BottomSheetDeleteButton(
             }
         },
         cupertino = {
-            CupertinoLiquidButton(
+            BandalartGlassButton(
                 onClick = onClick,
-                backdrop = rememberDefaultBackdrop(),
                 modifier = modifier.height(56.dp),
+                hazeState = null,
             ) {
                 BottomSheetButtonText(
                     text = text,
@@ -81,7 +79,7 @@ fun BottomSheetDeleteButton(
 }
 
 /** iOS(Cupertino)는 primary 색 Liquid Glass 버튼, 그 외는 기존 Material 버튼으로 그린다. */
-@OptIn(ExperimentalAdaptiveApi::class, ExperimentalCupertinoApi::class)
+@OptIn(ExperimentalAdaptiveApi::class)
 @Composable
 fun BottomSheetCompleteButton(
     isEnabled: Boolean,
@@ -113,19 +111,15 @@ fun BottomSheetCompleteButton(
             }
         },
         cupertino = {
-            val primary = MaterialTheme.colorScheme.primary
-            CupertinoLiquidButton(
+            BandalartGlassButton(
                 onClick = onClick,
-                backdrop = rememberDefaultBackdrop(),
                 modifier = modifier.height(56.dp),
                 enabled = isEnabled,
-                colors =
-                    CupertinoLiquidButtonDefaults.glassProminentButtonColors(
-                        lightTintColor = primary,
-                        darkTintColor = primary,
-                    ),
+                hazeState = null,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ) {
-                BottomSheetButtonText(text = text, color = textColor)
+                BottomSheetButtonText(text = text, color = LocalContentColor.current)
             }
         },
     )

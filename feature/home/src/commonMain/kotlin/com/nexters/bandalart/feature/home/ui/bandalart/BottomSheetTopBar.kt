@@ -36,19 +36,17 @@ import androidx.compose.ui.unit.dp
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.clear_description
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
+import com.nexters.bandalart.core.ui.component.BandalartGlassIconButton
 import com.nexters.bandalart.feature.home.model.CellType
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.CupertinoLiquidIconButton
-import zone.ien.hig.ExperimentalCupertinoApi
 import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import zone.ien.hig.adaptive.Theme
 import zone.ien.hig.adaptive.currentTheme
-import zone.ien.hig.utils.rememberDefaultBackdrop
 import androidx.compose.ui.tooling.preview.Preview
 
 /** 닫기 버튼은 iOS(Cupertino)에서 48dp Liquid Glass 아이콘 버튼, 그 외는 기존 Material 아이콘 버튼으로 그린다. */
-@OptIn(ExperimentalAdaptiveApi::class, ExperimentalCupertinoApi::class)
+@OptIn(ExperimentalAdaptiveApi::class)
 @Composable
 fun BottomSheetTopBar(
     cellType: CellType,
@@ -85,10 +83,10 @@ fun BottomSheetTopBar(
                 )
             },
             cupertino = {
-                CupertinoLiquidIconButton(
+                BandalartGlassIconButton(
                     onClick = onCloseClick,
-                    backdrop = rememberDefaultBackdrop(),
                     modifier = Modifier.align(Alignment.CenterEnd),
+                    hazeState = null,
                     content = closeIcon,
                 )
             },

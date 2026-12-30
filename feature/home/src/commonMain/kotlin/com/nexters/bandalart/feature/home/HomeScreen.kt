@@ -60,11 +60,13 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         val deadlineReminderSchedulingHealth: DeadlineReminderSchedulingHealth = DeadlineReminderSchedulingHealth(),
         val deadlinePermissionRequestId: Long? = null,
         val weeklyReviewReminderEnabled: Boolean = false,
+        val liquidGlassEnabled: Boolean = true,
         val weeklyReviewNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus =
             DeadlineNotificationAuthorizationStatus.UNSUPPORTED,
         val showRoutineSettingsTooltip: Boolean = false,
         val showTaskCompletionTooltip: Boolean = false,
         val completionStreak: Int = 0,
+        val templateRevealBandalartId: Long? = null,
         val effect: Effect? = null,
         val eventSink: (Event) -> Unit,
     ) : CircuitUiState
@@ -83,6 +85,7 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         data class BandalartList(
             val currentBandalartId: Long,
             val isCreationOptionsVisible: Boolean = false,
+            val replaceTargetBandalartId: Long? = null,
         ) : BottomSheetState
 
         data class Emoji(
@@ -137,6 +140,8 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
     sealed interface Effect {
         data object ShowCreateSnackbar : Effect
 
+        data object ShowDirectCreateGuideSnackbar : Effect
+
         data object ShowDeleteSnackbar : Effect
 
         data object ShowAdUnavailableSnackbar : Effect
@@ -151,9 +156,15 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
 
         data object ShowCompletionResetNoChangesSnackbar : Effect
 
+        data object ShowFirstStreakGuideSnackbar : Effect
+
+        data object ShowFirstRoutineCompletionGuideSnackbar : Effect
+
         data object ShowMainGoalToast : Effect
 
         data object OpenSupportMail : Effect
+
+        data object RequestInAppReview : Effect
 
         data class PlayTaskCompletionHaptic(
             val taskCellId: Long,
@@ -248,6 +259,10 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
             val subColor: String,
         ) : Event
 
+        data class UpdateDailyResetDraft(
+            val enabled: Boolean,
+        ) : Event
+
         data object OpenDatePicker : Event
 
         data object OpenEmojiPicker : Event
@@ -297,8 +312,14 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
 
         data object OpenCloudBackup : Event
 
+        data object OpenOnboardingReplay : Event
+
         data class SelectThemeMode(
             val themeMode: ThemeMode,
+        ) : Event
+
+        data class SetLiquidGlassEnabled(
+            val enabled: Boolean,
         ) : Event
 
         data class SetDeadlineReminderEnabled(
@@ -336,6 +357,14 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         data object RequestSave : Event
 
         data object ImageRequestHandled : Event
+
+        data class ShareSheetCompleted(
+            val completed: Boolean,
+        ) : Event
+
+        data class InAppReviewAttempted(
+            val launched: Boolean,
+        ) : Event
 
         data class CaptureFinished(
             val imageUri: String,

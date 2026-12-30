@@ -44,15 +44,20 @@ class BandalartDataStore(
         private const val DEADLINE_REMINDER_ENABLED = "deadline_reminder_enabled"
         private const val DEADLINE_REMINDER_MINUTE_OF_DAY = "deadline_reminder_minute_of_day"
         private const val WEEKLY_REVIEW_REMINDER_ENABLED = "weekly_review_reminder_enabled"
+        private const val LIQUID_GLASS_ENABLED = "liquid_glass_enabled"
         private const val TASK_COMPLETION_TOOLTIP_DISMISSED_V1 = "task_completion_tooltip_dismissed_v1"
         private const val ROUTINE_SETTINGS_TOOLTIP_DISMISSED_V1 = "routine_settings_tooltip_dismissed_v1"
         private const val WIDGET_GUIDE_SHOWN_V1 = "widget_guide_shown_v1"
+        private const val FIRST_STREAK_GUIDE_SHOWN_V1 = "first_streak_guide_shown_v1"
+        private const val FIRST_ROUTINE_COMPLETION_GUIDE_SHOWN_V1 = "first_routine_completion_guide_shown_v1"
         private const val ONBOARDING_RECORD_INTRO_SHOWN_V1 = "onboarding_record_intro_shown_v1"
         private const val MAX_BANDALART_SLOTS = "max_bandalart_slots"
         private const val PENDING_REWARDED_REQUEST_ID = "pending_rewarded_request_id"
         private const val PENDING_REWARDED_TARGET_SLOTS = "pending_rewarded_target_slots"
         private const val PENDING_REWARDED_GRANTED = "pending_rewarded_granted"
         private const val PENDING_REWARDED_TEMPLATE_ID = "pending_rewarded_template_id"
+        private const val IN_APP_REVIEW_LAST_REQUESTED_AT_MS = "in_app_review_last_requested_at_ms"
+        private const val IN_APP_REVIEW_LAST_REQUESTED_APP_VERSION = "in_app_review_last_requested_app_version"
         private const val MAX_RECENT_EMOJIS = 12
     }
 
@@ -64,17 +69,23 @@ class BandalartDataStore(
     private val deadlineReminderEnabledKey = booleanPreferencesKey(DEADLINE_REMINDER_ENABLED)
     private val deadlineReminderMinuteOfDayKey = intPreferencesKey(DEADLINE_REMINDER_MINUTE_OF_DAY)
     private val weeklyReviewReminderEnabledKey = booleanPreferencesKey(WEEKLY_REVIEW_REMINDER_ENABLED)
+    private val liquidGlassEnabledKey = booleanPreferencesKey(LIQUID_GLASS_ENABLED)
     private val taskCompletionTooltipDismissedKey =
         booleanPreferencesKey(TASK_COMPLETION_TOOLTIP_DISMISSED_V1)
     private val routineSettingsTooltipDismissedKey =
         booleanPreferencesKey(ROUTINE_SETTINGS_TOOLTIP_DISMISSED_V1)
     private val widgetGuideShownKey = booleanPreferencesKey(WIDGET_GUIDE_SHOWN_V1)
+    private val firstStreakGuideShownKey = booleanPreferencesKey(FIRST_STREAK_GUIDE_SHOWN_V1)
+    private val firstRoutineCompletionGuideShownKey =
+        booleanPreferencesKey(FIRST_ROUTINE_COMPLETION_GUIDE_SHOWN_V1)
     private val onboardingRecordIntroShownKey = booleanPreferencesKey(ONBOARDING_RECORD_INTRO_SHOWN_V1)
     private val maxBandalartSlotsKey = intPreferencesKey(MAX_BANDALART_SLOTS)
     private val pendingRewardedRequestIdKey = longPreferencesKey(PENDING_REWARDED_REQUEST_ID)
     private val pendingRewardedTargetSlotsKey = intPreferencesKey(PENDING_REWARDED_TARGET_SLOTS)
     private val pendingRewardedGrantedKey = booleanPreferencesKey(PENDING_REWARDED_GRANTED)
     private val pendingRewardedTemplateIdKey = stringPreferencesKey(PENDING_REWARDED_TEMPLATE_ID)
+    private val inAppReviewLastRequestedAtKey = longPreferencesKey(IN_APP_REVIEW_LAST_REQUESTED_AT_MS)
+    private val inAppReviewLastRequestedAppVersionKey = stringPreferencesKey(IN_APP_REVIEW_LAST_REQUESTED_APP_VERSION)
 
     suspend fun resolveMaxBandalartSlots(minimumSlots: Int): Int {
         var resolvedSlots = minimumSlots
@@ -254,6 +265,15 @@ class BandalartDataStore(
                     throw exception
             }.map { preferences -> preferences[weeklyReviewReminderEnabledKey] ?: false }
 
+    val liquidGlassEnabled =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException)
+                    emit(emptyPreferences())
+                else
+                    throw exception
+            }.map { preferences -> preferences[liquidGlassEnabledKey] ?: true }
+
     val taskCompletionTooltipDismissed =
         dataStore.data
             .catch { exception ->
@@ -277,6 +297,24 @@ class BandalartDataStore(
                 else
                     throw exception
             }.map { preferences -> preferences[widgetGuideShownKey] ?: false }
+
+    val firstStreakGuideShown =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException)
+                    emit(emptyPreferences())
+                else
+                    throw exception
+            }.map { preferences -> preferences[firstStreakGuideShownKey] ?: false }
+
+    val firstRoutineCompletionGuideShown =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException)
+                    emit(emptyPreferences())
+                else
+                    throw exception
+            }.map { preferences -> preferences[firstRoutineCompletionGuideShownKey] ?: false }
 
     val recentBandalartId =
         dataStore.data
@@ -489,6 +527,12 @@ class BandalartDataStore(
         }
     }
 
+    suspend fun setLiquidGlassEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[liquidGlassEnabledKey] = enabled
+        }
+    }
+
     suspend fun dismissTaskCompletionTooltip() {
         dataStore.edit { preferences ->
             preferences[taskCompletionTooltipDismissedKey] = true
@@ -507,6 +551,18 @@ class BandalartDataStore(
         }
     }
 
+    suspend fun markFirstStreakGuideShown() {
+        dataStore.edit { preferences ->
+            preferences[firstStreakGuideShownKey] = true
+        }
+    }
+
+    suspend fun markFirstRoutineCompletionGuideShown() {
+        dataStore.edit { preferences ->
+            preferences[firstRoutineCompletionGuideShownKey] = true
+        }
+    }
+
     suspend fun addRecentEmoji(emoji: String) {
         dataStore.edit { preferences ->
             val currentEmojis =
@@ -517,6 +573,36 @@ class BandalartDataStore(
                 (listOf(emoji) + currentEmojis.filterNot { it == emoji })
                     .take(MAX_RECENT_EMOJIS)
             preferences[recentEmojisKey] = Json.encodeToString(updatedEmojis)
+        }
+    }
+
+    suspend fun getInAppReviewLastRequestedAtEpochMillis(): Long? =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }.first()[inAppReviewLastRequestedAtKey]
+
+    suspend fun getInAppReviewLastRequestedAppVersion(): String? =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw exception
+                }
+            }.first()[inAppReviewLastRequestedAppVersionKey]
+
+    suspend fun recordInAppReviewRequested(
+        requestedAtEpochMillis: Long,
+        appVersion: String,
+    ) {
+        dataStore.edit { preferences ->
+            preferences[inAppReviewLastRequestedAtKey] = requestedAtEpochMillis
+            preferences[inAppReviewLastRequestedAppVersionKey] = appVersion
         }
     }
 }

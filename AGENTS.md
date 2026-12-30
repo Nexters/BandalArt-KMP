@@ -48,6 +48,7 @@
 
 - `ship-next`, “CI 통과 후 머지하고 다음 작업 시작” 요청은 `plugins/bandalart/skills/ship-next/SKILL.md`를 따른다.
 - `ship-next` 호출은 정상 경로의 commit, push, PR 생성, CI 감시, 일반 merge와 다음 브랜치 생성을 한 번에 승인한 것으로 본다.
+- macOS CI(`Unit tests`, `iOS host app build`)는 GitHub 러너를 기다리거나 재실행하지 않고 `plugins/bandalart/skills/ship-next/scripts/verify_macos_ci_locally.sh`로 로컬에서 검증한다.
 - CI 실패, merge 차단, 관리자 우회 필요, secret/권한 누락, 다음 단계 불명확 시에는 멈추고 보고한다.
 
 ## Android 배포
@@ -74,6 +75,10 @@
 ## 테스트
 
 - KMP 테스트 source set 선택, Circuit Presenter 테스트, 로컬·CI 실행 범위는 `docs/architecture/kmp/KMP_TESTING_GUIDE.md`를 따른다.
+
+## 신규 화면 스타일
+
+- 새 화면·바텀시트 또는 화면 레이아웃을 크게 바꾸기 전에 [new-screen-style](plugins/bandalart/skills/new-screen-style/SKILL.md)을 읽고, 기존 타이포그래피·텍스트 색 역할·간격을 작업 계획에 반영한다.
 
 ## 상태 관리
 

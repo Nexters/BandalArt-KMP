@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -38,9 +39,12 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -68,14 +72,19 @@ import bandalart.core.designsystem.generated.resources.bandalart_create_title
 import bandalart.core.designsystem.generated.resources.bandalart_list_add
 import bandalart.core.designsystem.generated.resources.bandalart_list_title
 import bandalart.core.designsystem.generated.resources.clear_description
+import bandalart.core.designsystem.generated.resources.home_daily_reset_badge
+import com.nexters.bandalart.core.ui.component.BandalartGlassButton
+import com.nexters.bandalart.core.ui.component.BandalartGlassIconButton
 import com.nexters.bandalart.core.ui.component.BandalartSheetContent
 import com.nexters.bandalart.core.ui.component.bandalartSheetContainerColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetBackgroundColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetTintColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetWindowInsets
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
+import com.nexters.bandalart.core.common.getLocale
 import com.nexters.bandalart.core.domain.template.BandalartTemplate
 import com.nexters.bandalart.core.domain.template.BandalartTemplateCatalog
+import com.nexters.bandalart.core.domain.template.BandalartTemplateLanguage
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartList
 import com.nexters.bandalart.feature.home.HomeScreen
@@ -83,11 +92,11 @@ import com.nexters.bandalart.feature.home.ui.bottomSheetContentWindowInsets
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.adaptive.AdaptiveButton
-import zone.ien.hig.adaptive.AdaptiveIconButton
 import zone.ien.hig.adaptive.AdaptiveTextButton
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import androidx.compose.ui.tooling.preview.Preview
+import com.nexters.bandalart.core.ui.LocalPlatformFeatures
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAdaptiveApi::class)
 @Composable
@@ -97,6 +106,7 @@ fun BandalartListBottomSheet(
     isCreationOptionsVisible: Boolean,
     onHomeUiAction: (HomeScreen.Event) -> Unit,
     modifier: Modifier = Modifier,
+    isBackButtonVisible: Boolean = isCreationOptionsVisible,
 ) {
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -126,22 +136,39 @@ fun BandalartListBottomSheet(
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
                 ) {
-                    if (isCreationOptionsVisible) {
-                        AdaptiveIconButton(
-                            modifier =
-                                Modifier
-                                    .align(Alignment.CenterStart)
-                                    .size(48.dp),
-                            onClick = {
-                                onHomeUiAction(HomeScreen.Event.CloseBandalartCreationOptions)
-                            },
-                        ) {
+                    if (isBackButtonVisible) {
+                        val backIcon: @Composable () -> Unit = {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.back_description),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
+                        AdaptiveWidget(
+                            material = {
+                                IconButton(
+                                    modifier =
+                                        Modifier
+                                            .align(Alignment.CenterStart)
+                                            .size(48.dp),
+                                    onClick = {
+                                        onHomeUiAction(HomeScreen.Event.CloseBandalartCreationOptions)
+                                    },
+                                    content = backIcon,
+                                )
+                            },
+                            cupertino = {
+                                BandalartGlassIconButton(
+                                    onClick = {
+                                        onHomeUiAction(HomeScreen.Event.CloseBandalartCreationOptions)
+                                    },
+                                    modifier = Modifier.align(Alignment.CenterStart),
+                                    size = 48.dp,
+                                    hazeState = null,
+                                    content = backIcon,
+                                )
+                            },
+                        )
                     }
                     Text(
                         text =
@@ -162,21 +189,38 @@ fun BandalartListBottomSheet(
                                 .padding(horizontal = 48.dp),
                         textAlign = TextAlign.Center,
                     )
-                    AdaptiveIconButton(
-                        modifier =
-                            Modifier
-                                .align(Alignment.CenterEnd)
-                                .size(48.dp),
-                        onClick = {
-                            onHomeUiAction(HomeScreen.Event.DismissBottomSheet)
-                        },
-                    ) {
+                    val closeIcon: @Composable () -> Unit = {
                         Icon(
                             imageVector = Icons.Default.Clear,
                             contentDescription = stringResource(Res.string.clear_description),
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
+                    AdaptiveWidget(
+                        material = {
+                            IconButton(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.CenterEnd)
+                                        .size(48.dp),
+                                onClick = {
+                                    onHomeUiAction(HomeScreen.Event.DismissBottomSheet)
+                                },
+                                content = closeIcon,
+                            )
+                        },
+                        cupertino = {
+                            BandalartGlassIconButton(
+                                onClick = {
+                                    onHomeUiAction(HomeScreen.Event.DismissBottomSheet)
+                                },
+                                modifier = Modifier.align(Alignment.CenterEnd),
+                                size = 48.dp,
+                                hazeState = null,
+                                content = closeIcon,
+                            )
+                        },
+                    )
                 }
                 Spacer(modifier = Modifier.height(if (isCreationOptionsVisible) 24.dp else 40.dp))
                 if (isCreationOptionsVisible) {
@@ -223,25 +267,7 @@ private fun BandalartList(
         item {
             Spacer(modifier = Modifier.height(20.dp))
             Row {
-                AdaptiveButton(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(56.dp)
-                            .padding(horizontal = 24.dp),
-                    onClick = {
-                        onHomeUiAction(HomeScreen.Event.OpenBandalartCreationOptions)
-                    },
-                    adaptation = {
-                        material {
-                            colors =
-                                ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                        }
-                    },
-                ) {
+                val addButtonContent: @Composable () -> Unit = {
                     Row {
                         Icon(
                             imageVector = Icons.Default.Add,
@@ -258,6 +284,42 @@ private fun BandalartList(
                         )
                     }
                 }
+                AdaptiveWidget(
+                    material = {
+                        Button(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .height(56.dp)
+                                    .padding(horizontal = 24.dp),
+                            onClick = {
+                                onHomeUiAction(HomeScreen.Event.OpenBandalartCreationOptions)
+                            },
+                            colors =
+                                ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
+                        ) {
+                            addButtonContent()
+                        }
+                    },
+                    cupertino = {
+                        BandalartGlassButton(
+                            onClick = {
+                                onHomeUiAction(HomeScreen.Event.OpenBandalartCreationOptions)
+                            },
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .height(56.dp)
+                                    .padding(horizontal = 24.dp),
+                            hazeState = null,
+                        ) {
+                            addButtonContent()
+                        }
+                    },
+                )
             }
         }
     }
@@ -266,6 +328,7 @@ private fun BandalartList(
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
 private fun BandalartCreationOptions(onHomeUiAction: (HomeScreen.Event) -> Unit) {
+    val isContactVisible = LocalPlatformFeatures.current.isContactVisible
     LazyColumn(
         modifier = Modifier.padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -296,7 +359,10 @@ private fun BandalartCreationOptions(onHomeUiAction: (HomeScreen.Event) -> Unit)
             )
         }
         items(
-            items = BandalartTemplateCatalog.templates,
+            items =
+                BandalartTemplateCatalog.templates(
+                    BandalartTemplateLanguage.fromLanguageTag(getLocale().language.languageTag),
+                ),
             key = { template -> template.id.storedValue },
         ) { template ->
             TemplateOptionRow(
@@ -306,26 +372,28 @@ private fun BandalartCreationOptions(onHomeUiAction: (HomeScreen.Event) -> Unit)
                 },
             )
         }
-        item {
-            AdaptiveTextButton(
-                onClick = { onHomeUiAction(HomeScreen.Event.ContactSupport) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                adaptation = {
-                    // AdaptiveTextButton의 Material 기본값은 Button 기준이라 TextButton 기본값으로 되돌린다.
-                    material {
-                        elevation = null
-                        shape = ButtonDefaults.textShape
-                        contentPadding = ButtonDefaults.TextButtonContentPadding
-                    }
-                },
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Email,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(modifier = Modifier.size(8.dp))
-                Text(text = stringResource(Res.string.bandalart_create_template_request))
+        if (isContactVisible) {
+            item {
+                AdaptiveTextButton(
+                    onClick = { onHomeUiAction(HomeScreen.Event.ContactSupport) },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    adaptation = {
+                        // AdaptiveTextButton의 Material 기본값은 Button 기준이라 TextButton 기본값으로 되돌린다.
+                        material {
+                            elevation = null
+                            shape = ButtonDefaults.textShape
+                            contentPadding = ButtonDefaults.TextButtonContentPadding
+                        }
+                    },
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Email,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(modifier = Modifier.size(8.dp))
+                    Text(text = stringResource(Res.string.bandalart_create_template_request))
+                }
             }
         }
     }
@@ -346,6 +414,7 @@ private fun TemplateOptionRow(
         },
         title = template.title,
         summary = template.summary,
+        badgeText = if (template.dailyResetEnabled) stringResource(Res.string.home_daily_reset_badge) else null,
         onClick = onClick,
     )
 }
@@ -356,6 +425,7 @@ private fun CreationOptionRow(
     title: String,
     summary: String,
     onClick: () -> Unit,
+    badgeText: String? = null,
 ) {
     Surface(
         onClick = onClick,
@@ -382,13 +452,45 @@ private fun CreationOptionRow(
             }
             Spacer(modifier = Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.W700,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = title,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.W700,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (badgeText != null) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(11.dp),
+                                )
+                                Text(
+                                    text = badgeText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.W600,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = summary,

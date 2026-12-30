@@ -1,5 +1,6 @@
 plugins {
     id("bandalart.kmp.feature")
+    id("bandalart.kmp.web")
     id("bandalart.kotlin.serialization")
     id("org.jetbrains.kotlin.plugin.parcelize")
     alias(libs.plugins.metro)
@@ -24,6 +25,11 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.app.update)
             implementation(libs.app.update.ktx)
+            implementation(libs.balloon)
+        }
+
+        iosMain.dependencies {
+            implementation(libs.balloon)
         }
 
         commonMain.dependencies {
@@ -44,10 +50,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
 
             implementation(libs.uri.kmp)
-            implementation(libs.balloon)
-            implementation(libs.cmptoast)
-            implementation(libs.jindong.core)
-            implementation(libs.jindong.compose)
             implementation(libs.napier)
             implementation(libs.compose.hig)
             implementation(libs.compose.hig.adaptive)

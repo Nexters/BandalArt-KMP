@@ -151,6 +151,29 @@ class LocalDateTimeTest {
             // then
             assertEquals("~2025, 4/15", result)
         }
+
+        @Test
+        @DisplayName("추가된 5개 언어와 일본어 환경에서 날짜를 정확히 포맷해야 한다")
+        fun testToFormatDateInExpandedLocales() {
+            val dateString = "2025-04-15T00:00:00"
+            val expectedByLanguage =
+                mapOf(
+                    Language.JAPANESE to "~2025年 4月 15日",
+                    Language.CHINESE_TRADITIONAL to "~2025年4月15日",
+                    Language.CHINESE_SIMPLIFIED to "~2025年4月15日",
+                    Language.SPANISH to "~15/4/2025",
+                    Language.GERMAN to "~15.4.2025",
+                    Language.FRENCH to "~15/4/2025",
+                )
+
+            expectedByLanguage.forEach { (language, expected) ->
+                val locale =
+                    object : Locale {
+                        override val language = language
+                    }
+                assertEquals(expected, dateString.toFormatDate(locale))
+            }
+        }
     }
 
     @Nested
@@ -161,27 +184,25 @@ class LocalDateTimeTest {
         fun testToStringLocalDateTimeInDifferentLocales() {
             // given
             val dateString = "2025-04-15T14:30"
+            val expectedByLanguage =
+                mapOf(
+                    Language.KOREAN to "2025년 4월 15일",
+                    Language.ENGLISH to "2025, 4/15",
+                    Language.JAPANESE to "2025年 4月 15日",
+                    Language.CHINESE_TRADITIONAL to "2025年4月15日",
+                    Language.CHINESE_SIMPLIFIED to "2025年4月15日",
+                    Language.SPANISH to "15/4/2025",
+                    Language.GERMAN to "15.4.2025",
+                    Language.FRENCH to "15/4/2025",
+                )
 
-            // when & then - Korean
-            val koreanLocale =
-                object : Locale {
-                    override val language = Language.KOREAN
-                }
-            assertEquals("2025년 4월 15일", dateString.toStringLocalDateTime(koreanLocale))
-
-            // when & then - English
-            val englishLocale =
-                object : Locale {
-                    override val language = Language.ENGLISH
-                }
-            assertEquals("2025, 4/15", dateString.toStringLocalDateTime(englishLocale))
-
-            // when & then - Japanese
-            val japaneseLocale =
-                object : Locale {
-                    override val language = Language.JAPANESE
-                }
-            assertEquals("2025年 4月 15日", dateString.toStringLocalDateTime(japaneseLocale))
+            expectedByLanguage.forEach { (language, expected) ->
+                val locale =
+                    object : Locale {
+                        override val language = language
+                    }
+                assertEquals(expected, dateString.toStringLocalDateTime(locale))
+            }
         }
 
         @Test

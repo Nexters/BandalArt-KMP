@@ -16,6 +16,7 @@
 
 package com.nexters.bandalart.di.metro
 
+import com.nexters.bandalart.createPlatformUserActionTracker
 import com.nexters.bandalart.core.data.backup.BackupApiConfig
 import com.nexters.bandalart.core.data.backup.BackupLocalDataSource
 import com.nexters.bandalart.core.data.backup.BackupRemoteDataSource
@@ -33,17 +34,20 @@ import com.nexters.bandalart.core.data.repository.DefaultBandalartWidgetReposito
 import com.nexters.bandalart.core.data.notification.DefaultDeadlineReminderReconciler
 import com.nexters.bandalart.core.data.notification.DefaultWeeklyReviewReminderReconciler
 import com.nexters.bandalart.core.data.repository.DefaultDeadlineReminderProjectionRepository
+import com.nexters.bandalart.core.data.repository.DefaultInAppReviewRepository
 import com.nexters.bandalart.core.data.repository.DefaultInAppUpdateRepository
 import com.nexters.bandalart.core.data.repository.DefaultOnboardingRepository
 import com.nexters.bandalart.core.data.repository.DefaultSettingsRepository
 import com.nexters.bandalart.core.database.BandalartDao
 import com.nexters.bandalart.core.datastore.BandalartDataStore
 import com.nexters.bandalart.core.datastore.InAppUpdateDataStore
+import com.nexters.bandalart.core.domain.analytics.UserActionTracker
 import com.nexters.bandalart.core.domain.repository.BandalartRepository
 import com.nexters.bandalart.core.domain.repository.BandalartSlotRepository
 import com.nexters.bandalart.core.domain.repository.BandalartWidgetRepository
 import com.nexters.bandalart.core.domain.widget.BandalartWidgetLaunchTarget
 import com.nexters.bandalart.core.domain.widget.BufferedBandalartWidgetLaunchTarget
+import com.nexters.bandalart.core.domain.repository.InAppReviewRepository
 import com.nexters.bandalart.core.domain.repository.InAppUpdateRepository
 import com.nexters.bandalart.core.domain.repository.OnboardingRepository
 import com.nexters.bandalart.core.domain.repository.SettingsRepository
@@ -75,6 +79,9 @@ import kotlin.time.Instant
 @BindingContainer
 object RepositoryBindings {
     @Provides
+    fun provideUserActionTracker(): UserActionTracker = createPlatformUserActionTracker()
+
+    @Provides
     @SingleIn(AppScope::class)
     fun provideBandalartWidgetLaunchTarget(): BandalartWidgetLaunchTarget = BufferedBandalartWidgetLaunchTarget()
 
@@ -97,6 +104,10 @@ object RepositoryBindings {
     @SingleIn(AppScope::class)
     fun provideBandalartSlotRepository(bandalartDataStore: BandalartDataStore): BandalartSlotRepository =
         DefaultBandalartSlotRepository(bandalartDataStore)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideInAppReviewRepository(bandalartDataStore: BandalartDataStore): InAppReviewRepository = DefaultInAppReviewRepository(bandalartDataStore)
 
     @Provides
     @SingleIn(AppScope::class)

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>반다라트</title>
+    <style>html, body, #compose-root { margin: 0; width: 100%; height: 100%; overflow: hidden }</style>
+</head>
+<body>
+<div id="compose-root"></div>
+<script>
+    // 브라우저는 중국어를 zh-CN처럼 문자 표기 없이 알려 준다. Compose 리소스는 표기가 없으면 간체와 번체 중 하나를 고르지 못해 문구를 비우므로 zh-Hans-CN처럼 채운다.
+    if (navigator.language.startsWith('zh')) {
+        const languages = navigator.languages.map((tag) => tag.startsWith('zh') ? new Intl.Locale(tag).maximize().toString() : tag);
+        Object.defineProperty(navigator, 'languages', { get: () => languages });
+        Object.defineProperty(navigator, 'language', { get: () => languages[0] });
+    }
+</script>
+<script src="appsInTossApp.js"></script>
+</body>
+</html>

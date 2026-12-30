@@ -23,18 +23,19 @@ import org.junit.jupiter.api.Test
 
 class BandalartSlotPolicyTest {
     @Test
-    fun defaultSlotCountIsThree() {
-        assertEquals(3, resolveMaxBandalartSlots(currentBandalartCount = 0))
+    fun defaultSlotCountIsOne() {
+        assertEquals(1, resolveMaxBandalartSlots(currentBandalartCount = 0))
     }
 
     @Test
     fun existingUsersKeepAtLeastTheirCurrentSlotCount() {
+        assertEquals(3, resolveMaxBandalartSlots(currentBandalartCount = 3))
         assertEquals(5, resolveMaxBandalartSlots(currentBandalartCount = 5))
     }
 
     @Test
     fun creationIsAllowedOnlyWhenAFreeSlotExists() {
-        assertTrue(canCreateBandalart(currentBandalartCount = 2, maxBandalartSlots = 3))
-        assertFalse(canCreateBandalart(currentBandalartCount = 3, maxBandalartSlots = 3))
+        assertTrue(canCreateBandalart(currentBandalartCount = 0, maxBandalartSlots = 1))
+        assertFalse(canCreateBandalart(currentBandalartCount = 1, maxBandalartSlots = 1))
     }
 }

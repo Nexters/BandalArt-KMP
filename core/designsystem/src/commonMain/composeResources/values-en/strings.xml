@@ -13,6 +13,19 @@
     <!-- Onboarding.kt -->
     <string name="onboarding_first_title">Say goodbye to complex and\noverwhelming Mandalart!</string>
     <string name="onboarding_second_title">Now, plan effortlessly\nwith Bandalart!</string>
+    <string name="onboarding_page_position">Step %1$d of %2$d</string>
+    <string name="onboarding_templates_title">Start with a template</string>
+    <string name="onboarding_templates_message">In “%1$s”, pick a template and make it your own.</string>
+    <string name="onboarding_template_job">Job preparation</string>
+    <string name="onboarding_template_workout">Exercise habits</string>
+    <string name="onboarding_template_study">Study plan</string>
+    <string name="onboarding_template_money">Money habits</string>
+    <string name="onboarding_template_travel">Travel planning</string>
+    <string name="onboarding_template_new_year">New Year goals</string>
+    <string name="onboarding_template_eating">Healthy eating</string>
+    <string name="onboarding_template_reading">Reading habit</string>
+    <string name="onboarding_template_home">Home organizing</string>
+    <string name="onboarding_template_routine">Daily routine</string>
     <string name="onboarding_start">Get Started</string>
     <string name="onboarding_record_title">See your small steps\nadd up</string>
     <string name="onboarding_record_message">Days and tasks you complete are recorded.\nLook back on your consistency at a glance.</string>
@@ -46,6 +59,10 @@
     <string name="home_empty_title">Please enter your main goal</string>
     <string name="home_complete_ratio">Completion Rate %1$d%</string>
     <string name="home_completion_streak">🔥 %1$d-day streak</string>
+    <string name="home_completion_streak_empty">Start streak</string>
+    <string name="home_daily_reset_badge">Daily repeat</string>
+    <string name="home_first_streak_guide">First record today! Complete one tomorrow to build your streak</string>
+    <string name="home_first_routine_completion_guide">Done for today! You can check it off again tomorrow</string>
     <string name="home_complete">All Goals Completed!</string>
 
     <!-- BandalartChart.kt -->
@@ -79,6 +96,9 @@
     <string name="settings_theme_dark">Dark mode</string>
     <string name="settings_cloud_backup_body">Back up data or restore from a backup</string>
     <string name="settings_app_info">App info</string>
+    <string name="settings_liquid_glass">Liquid Glass effect</string>
+    <string name="settings_liquid_glass_body">Turn off to show buttons and sheets as solid surfaces</string>
+    <string name="settings_onboarding_replay">View onboarding again</string>
     <string name="settings_contact">Contact us</string>
     <string name="settings_contact_subject">[BandalArt Support]</string>
     <string name="settings_contact_body">Please describe your inquiry.\n\n---\nApp version: %1$s\nOperating system: %2$s</string>
@@ -204,7 +224,8 @@
     <string name="rewarded_ad_unavailable">The ad could not be loaded, so we’ll continue without it.</string>
     <string name="rewarded_slot_error">Couldn’t update your Bandalart slots. Please try again.</string>
     <string name="save_bandalart_image">Bandalart has been saved to the gallery.</string>
-    <string name="delete_bandalart">New Bandalart created.</string>
+    <string name="save_bandalart_image_failed">Couldn't save the image. Please try again.</string>
+    <string name="delete_bandalart">Bandalart deleted.</string>
 
     <!-- image descrption -->
     <string name="empty_emoji_description">Empty Emoji Icon</string>
@@ -256,6 +277,7 @@
     <string name="bandalart_create_title">Create a Bandalart</string>
     <string name="bandalart_create_direct_title">Start from scratch</string>
     <string name="bandalart_create_direct_summary">Fill in a blank Bandalart your way</string>
+    <string name="bandalart_create_direct_guide">Tap the center main goal to get started.</string>
     <string name="bandalart_create_template_section">Quick start with a template</string>
     <string name="bandalart_create_template_request">Request a template</string>
     <string name="back_description">Go back</string>

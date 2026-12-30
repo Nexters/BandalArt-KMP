@@ -17,6 +17,7 @@
 package com.nexters.bandalart.feature.home.presenter
 
 import app.cash.turbine.ReceiveTurbine
+import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.common.RewardedAdResult
 import com.nexters.bandalart.core.domain.entity.BandalartEntity
 import com.nexters.bandalart.core.domain.repository.PendingRewardedCreation
@@ -130,6 +131,27 @@ class HomePresenterRewardedAdTest {
                 assertNull(state.effect)
                 assertEquals(0, repository.createCalls)
                 assertEquals(0, slotRepository.expandCalls)
+            }
+        }
+
+    @Test
+    fun platformWithoutAdsCreatesBeyondSlotsWithoutDialog() =
+        runTest {
+            val repository = repository()
+            val slotRepository = FakeBandalartSlotRepository(maxSlots = 3)
+
+            presenter(
+                repository = repository,
+                slotRepository = slotRepository,
+                platformFeatures = PlatformFeatures(isAdRequiredForExtraSlot = false),
+            ).test {
+                awaitLoaded().eventSink(HomeScreen.Event.AddBandalart)
+                val state = awaitCreated()
+
+                assertNull(state.dialog)
+                assertEquals(1, repository.createCalls)
+                assertEquals(0, slotRepository.expandCalls)
+                cancelAndIgnoreRemainingEvents()
             }
         }
 
@@ -378,12 +400,14 @@ class HomePresenterRewardedAdTest {
     private fun presenter(
         repository: FakeBandalartRepository,
         slotRepository: FakeBandalartSlotRepository,
+        platformFeatures: PlatformFeatures = PlatformFeatures(),
     ) = HomePresenter(
         navigator = FakeNavigator(HomeScreen),
         bandalartRepository = repository,
         bandalartSlotRepository = slotRepository,
         inAppUpdateRepository = FakeInAppUpdateRepository(),
         settingsRepository = FakeSettingsRepository(),
+        platformFeatures = platformFeatures,
     )
 
     private fun repository() =

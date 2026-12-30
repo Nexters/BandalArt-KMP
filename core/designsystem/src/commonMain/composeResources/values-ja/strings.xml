@@ -13,6 +13,19 @@
     <!-- Onboarding.kt -->
     <string name="onboarding_first_title">複雑で手に負えない\nマンダラートにさようなら！</string>
     <string name="onboarding_second_title">今からバンダラートと一緒に\n気軽に計画を立ててみましょう</string>
+    <string name="onboarding_page_position">全%2$dステップ中%1$d番目</string>
+    <string name="onboarding_templates_title">テンプレートから始めよう</string>
+    <string name="onboarding_templates_message">「%1$s」で好きなテンプレートを選んで、自分の目標に合わせて変えてみましょう。</string>
+    <string name="onboarding_template_job">就職準備</string>
+    <string name="onboarding_template_workout">運動習慣</string>
+    <string name="onboarding_template_study">学習計画</string>
+    <string name="onboarding_template_money">お金の習慣</string>
+    <string name="onboarding_template_travel">旅行の準備</string>
+    <string name="onboarding_template_new_year">新年の目標</string>
+    <string name="onboarding_template_eating">健康的な食習慣</string>
+    <string name="onboarding_template_reading">読書習慣</string>
+    <string name="onboarding_template_home">家の片づけ</string>
+    <string name="onboarding_template_routine">毎日のルーティン</string>
     <string name="onboarding_start">始める</string>
     <string name="onboarding_record_title">小さな実践が積み重なるのを\n確認しましょう</string>
     <string name="onboarding_record_message">完了した日とタスクが記録に残ります。\n自分の継続をひと目で振り返りましょう。</string>
@@ -46,6 +59,10 @@
     <string name="home_empty_title">メイン目標を入力してください</string>
     <string name="home_complete_ratio">達成率 %1$d%</string>
     <string name="home_completion_streak">🔥 %1$d日連続</string>
+    <string name="home_completion_streak_empty">今日の初記録</string>
+    <string name="home_daily_reset_badge">毎日くり返し</string>
+    <string name="home_first_streak_guide">今日の初記録！明日も1つ達成すると連続記録が続きます</string>
+    <string name="home_first_routine_completion_guide">今日は完了！明日またチェックできます</string>
     <string name="home_complete">達成完了！</string>
 
     <!-- BandalartChart.kt -->
@@ -79,6 +96,9 @@
     <string name="settings_theme_dark">ダークモード</string>
     <string name="settings_cloud_backup_body">データをバックアップ、またはバックアップから復元します</string>
     <string name="settings_app_info">アプリ情報</string>
+    <string name="settings_liquid_glass">Liquid Glass効果</string>
+    <string name="settings_liquid_glass_body">オフにするとボタンやシートを不透明で表示します</string>
+    <string name="settings_onboarding_replay">オンボーディングをもう一度見る</string>
     <string name="settings_contact">お問い合わせ</string>
     <string name="settings_contact_subject">[BandalArt お問い合わせ]</string>
     <string name="settings_contact_body">お問い合わせ内容をご記入ください。\n\n---\nアプリバージョン: %1$s\nオペレーティングシステム: %2$s</string>
@@ -207,6 +227,7 @@
     <string name="rewarded_ad_unavailable">広告を読み込めなかったため、広告なしで続けます。</string>
     <string name="rewarded_slot_error">バンダラートのスロットを更新できませんでした。もう一度お試しください。</string>
     <string name="save_bandalart_image">バンダラートがギャラリーに保存されました。</string>
+    <string name="save_bandalart_image_failed">画像を保存できませんでした。もう一度お試しください。</string>
     <string name="delete_bandalart">バンダラートが削除されました。</string>
 
     <!-- image descrption -->
@@ -257,6 +278,7 @@
     <string name="bandalart_create_title">新しいバンダラート</string>
     <string name="bandalart_create_direct_title">自分で作る</string>
     <string name="bandalart_create_direct_summary">空のバンダラートを自由に埋めます</string>
+    <string name="bandalart_create_direct_guide">中央のメイン目標をタップして始めてみましょう</string>
     <string name="bandalart_create_template_section">テンプレートですぐに始める</string>
     <string name="bandalart_create_template_request">テンプレートをリクエスト</string>
     <string name="back_description">戻る</string>

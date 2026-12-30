@@ -26,7 +26,7 @@ on:
                     - test
                     - production
             android_update_priority:
-                description: Android in-app update priority (0=normal, 4-5=mandatory)
+                description: Android in-app update priority (0=no prompt, 1-3=optional prompt, 4-5=mandatory)
                 required: true
                 default: '0'
                 type: choice
@@ -100,7 +100,7 @@ jobs:
             -   name: Setup Android SDK
                 uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
                 with:
-                    packages: platform-tools platforms;android-37.1
+                    packages: platform-tools platforms;android-37.2
 
             -   name: Setup Gradle
                 uses: gradle/actions/setup-gradle@4733eaac7c1b0da527e4206b7671e0061de1ce37 # v6
@@ -203,7 +203,7 @@ jobs:
             -   name: Setup Android SDK
                 uses: android-actions/setup-android@40fd30fb8d7440372e1316f5d1809ec01dcd3699 # v4.0.1
                 with:
-                    packages: platform-tools platforms;android-37.1
+                    packages: platform-tools platforms;android-37.2
 
             -   name: Setup Gradle
                 uses: gradle/actions/setup-gradle@4733eaac7c1b0da527e4206b7671e0061de1ce37 # v6

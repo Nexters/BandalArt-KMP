@@ -16,13 +16,13 @@
 
 package com.nexters.bandalart.core.database
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Transaction
-import androidx.room.Update
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
+import androidx.room3.Query
+import androidx.room3.Transaction
+import androidx.room3.Update
 import com.nexters.bandalart.core.database.entity.BandalartCellDBEntity
 import com.nexters.bandalart.core.database.entity.BandalartCellWithChildrenDto
 import com.nexters.bandalart.core.database.entity.BandalartDBEntity
@@ -61,7 +61,11 @@ interface BandalartDao {
 
     /** 반다라트 생성 (메인 셀 1개, 서브 셀 4개, 각 서브 셀당 하위 셀 5개) */
     @Transaction
-    suspend fun createBandalartTree(template: CreateBandalartDto? = null): Long {
+    suspend fun createBandalartTree(
+        template: CreateBandalartDto? = null,
+        today: String? = null,
+    ): Long {
+        val dailyResetEnabled = template?.dailyResetEnabled == true
         // 1. 기본 반다라트 생성
         val bandalartId =
             createBandalart(
@@ -70,6 +74,8 @@ interface BandalartDao {
                     subColor = "#111827",
                     profileEmoji = template?.profileEmoji,
                     title = template?.title,
+                    dailyResetEnabled = dailyResetEnabled,
+                    lastDailyResetDate = if (dailyResetEnabled) today else null,
                 ),
             )
 
@@ -112,6 +118,63 @@ interface BandalartDao {
     /** 기존 빈 생성 호출을 위한 호환 경계 */
     @Transaction
     suspend fun createEmptyBandalart(): Long = createBandalartTree()
+
+    /** 기존 반다라트에 템플릿 내용을 덮어쓴다. */
+    @Transaction
+    suspend fun applyTemplateToBandalart(
+        bandalartId: Long,
+        template: CreateBandalartDto,
+        today: String? = null,
+    ): Boolean {
+        val bandalart = findBandalart(bandalartId) ?: return false
+        val mainCell = findBandalartMainCell(bandalartId)?.cell ?: return false
+        val mainCellId = mainCell.id ?: return false
+
+        updateBandalart(
+            bandalart.copy(
+                title = template.title,
+                profileEmoji = template.profileEmoji,
+                isCompleted = false,
+                completionRatio = 0,
+                dailyResetEnabled = template.dailyResetEnabled,
+                lastDailyResetDate = if (template.dailyResetEnabled) today else null,
+            ),
+        )
+        updateCell(
+            mainCell.copy(
+                title = template.title.orEmpty(),
+                description = null,
+                dueDate = null,
+                isCompleted = false,
+            ),
+        )
+
+        val subCells = getChildCells(mainCellId)
+        subCells.forEachIndexed { subGoalIndex, subCell ->
+            val subGoal = template.subGoals.getOrNull(subGoalIndex)
+            updateCell(
+                subCell.copy(
+                    title = subGoal?.title,
+                    description = null,
+                    dueDate = null,
+                    isCompleted = false,
+                ),
+            )
+            val subCellId = subCell.id ?: return@forEachIndexed
+            val taskCells = getChildCells(subCellId)
+            taskCells.forEachIndexed { taskIndex, taskCell ->
+                updateCell(
+                    taskCell.copy(
+                        title = subGoal?.tasks?.getOrNull(taskIndex),
+                        description = null,
+                        dueDate = null,
+                        isCompleted = false,
+                    ),
+                )
+            }
+        }
+        return true
+    }
 
     // Read - 반다라트
     @Query("SELECT * FROM bandalarts WHERE id = :bandalartId")

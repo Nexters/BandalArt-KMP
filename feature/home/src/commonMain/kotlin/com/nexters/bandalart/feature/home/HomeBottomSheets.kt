@@ -46,6 +46,7 @@ internal fun HomeBottomSheets(
     deadlineNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus,
     deadlineReminderSchedulingHealth: DeadlineReminderSchedulingHealth,
     weeklyReviewReminderEnabled: Boolean,
+    liquidGlassEnabled: Boolean,
     weeklyReviewNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus,
     eventSink: (HomeScreen.Event) -> Unit,
     appVersion: String,
@@ -78,6 +79,7 @@ internal fun HomeBottomSheets(
                 bandalartList = updateBandalartListTitles(bandalartList).toImmutableList(),
                 currentBandalartId = bottomSheet.currentBandalartId,
                 isCreationOptionsVisible = bottomSheet.isCreationOptionsVisible,
+                isBackButtonVisible = bottomSheet.isCreationOptionsVisible && bottomSheet.replaceTargetBandalartId == null,
                 onHomeUiAction = eventSink,
             )
         }
@@ -90,6 +92,7 @@ internal fun HomeBottomSheets(
                 deadlineNotificationAuthorizationStatus = deadlineNotificationAuthorizationStatus,
                 deadlineReminderSchedulingHealth = deadlineReminderSchedulingHealth,
                 weeklyReviewReminderEnabled = weeklyReviewReminderEnabled,
+                liquidGlassEnabled = liquidGlassEnabled,
                 weeklyReviewNotificationAuthorizationStatus = weeklyReviewNotificationAuthorizationStatus,
                 appVersion = appVersion,
                 isPrivacyOptionsVisible = isPrivacyOptionsVisible,

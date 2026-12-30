@@ -33,21 +33,20 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.delete_description
 import bandalart.core.designsystem.generated.resources.ic_onboarding_en
 import bandalart.core.designsystem.generated.resources.ic_onboarding_kr
 import bandalart.core.designsystem.generated.resources.onboarding_first_title
+import bandalart.core.designsystem.generated.resources.onboarding_page_position
 import bandalart.core.designsystem.generated.resources.onboarding_second_title
 import bandalart.core.designsystem.generated.resources.onboarding_start
 import com.nexters.bandalart.core.common.Language
@@ -55,7 +54,6 @@ import com.nexters.bandalart.core.common.extension.aspectRatioBasedOnOrientation
 import com.nexters.bandalart.core.common.getLocale
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.Gray50
-import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.ui.component.BandalartButton
 import com.nexters.bandalart.core.ui.component.LottieImage
 import com.nexters.bandalart.core.ui.component.PagerIndicator
@@ -82,7 +80,7 @@ internal fun Onboarding(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
-        val pageCount = 3
+        val pageCount = 4
         val pagerState = rememberPagerState(pageCount = { pageCount })
 
         Column(
@@ -90,9 +88,12 @@ internal fun Onboarding(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(modifier = Modifier.height(16.dp))
+            val pagePosition =
+                stringResource(Res.string.onboarding_page_position, pagerState.currentPage + 1, pageCount)
             PagerIndicator(
                 pageCount = pageCount,
                 pagerState = pagerState,
+                modifier = Modifier.semantics { contentDescription = pagePosition },
             )
             // 태블릿·펼친 폴더블에서 이미지와 시작 버튼이 화면 전체 너비로 늘어나지 않게 너비를 제한한다.
             HorizontalPager(
@@ -109,15 +110,9 @@ internal fun Onboarding(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Spacer(modifier = Modifier.height(50.dp))
-                            Text(
+                            OnboardingHeading(
                                 text = stringResource(Res.string.onboarding_first_title),
                                 modifier = modifier,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                fontFamily = pretendardFontFamily(),
-                                fontWeight = FontWeight.W700,
-                                fontSize = 22.sp,
-                                lineHeight = 30.8.sp,
-                                textAlign = TextAlign.Center,
                             )
                             Spacer(modifier = Modifier.height(50.dp))
                             Card(
@@ -168,15 +163,9 @@ internal fun Onboarding(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Spacer(modifier = Modifier.height(50.dp))
-                            Text(
+                            OnboardingHeading(
                                 text = stringResource(Res.string.onboarding_second_title),
                                 modifier = modifier,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                fontFamily = pretendardFontFamily(),
-                                fontWeight = FontWeight.W700,
-                                fontSize = 22.sp,
-                                lineHeight = 30.8.sp,
-                                textAlign = TextAlign.Center,
                             )
                             Spacer(modifier = Modifier.height(50.dp))
                             Box(
@@ -233,7 +222,9 @@ internal fun Onboarding(
                         }
                     }
 
-                    2 -> {
+                    2 -> OnboardingTemplatesPage()
+
+                    3 -> {
                         OnboardingRecordPage(
                             bottomContent = {
                                 BandalartButton(

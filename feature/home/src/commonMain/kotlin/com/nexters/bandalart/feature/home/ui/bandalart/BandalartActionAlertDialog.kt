@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,12 +42,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.nexters.bandalart.core.ui.component.BandalartDialogSurface
+import com.nexters.bandalart.core.ui.component.BandalartGlassButton
 import com.nexters.bandalart.core.ui.component.bandalartDialogContentAlignment
 import com.nexters.bandalart.core.ui.component.bandalartDialogTextAlign
 import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
-import zone.ien.hig.adaptive.AdaptiveButton
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 
 @OptIn(ExperimentalAdaptiveApi::class)
@@ -140,59 +142,94 @@ fun BandalartActionAlertDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    AdaptiveButton(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .height(56.dp),
-                        onClick = onCancelClick,
-                        adaptation = {
-                            material {
+                    AdaptiveWidget(
+                        material = {
+                            Button(
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                                onClick = onCancelClick,
                                 colors =
                                     ButtonColors(
                                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
                                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                                         disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                    ),
+                            ) {
+                                Text(
+                                    text = cancelLabel,
+                                    fontSize = 16.sp,
+                                    fontFamily = pretendardFontFamily(),
+                                    fontWeight = FontWeight.W600,
+                                )
                             }
                         },
-                    ) {
-                        Text(
-                            text = cancelLabel,
-                            fontSize = 16.sp,
-                            fontFamily = pretendardFontFamily(),
-                            fontWeight = FontWeight.W600,
-                        )
-                    }
+                        cupertino = {
+                            BandalartGlassButton(
+                                onClick = onCancelClick,
+                                hazeState = null,
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                            ) {
+                                Text(
+                                    text = cancelLabel,
+                                    fontSize = 16.sp,
+                                    fontFamily = pretendardFontFamily(),
+                                    fontWeight = FontWeight.W600,
+                                )
+                            }
+                        },
+                    )
                     Spacer(modifier = Modifier.width(9.dp))
-                    AdaptiveButton(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .height(56.dp),
-                        onClick = onConfirmClick,
-                        adaptation = {
-                            material {
+                    // iOS는 네이티브 alert처럼 취소와 같은 유리 버튼으로 둔다.
+                    AdaptiveWidget(
+                        material = {
+                            Button(
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                                onClick = onConfirmClick,
                                 colors =
                                     ButtonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary,
                                         disabledContainerColor = MaterialTheme.colorScheme.primary,
                                         disabledContentColor = MaterialTheme.colorScheme.onPrimary,
-                                    )
+                                    ),
+                            ) {
+                                Text(
+                                    text = confirmLabel,
+                                    fontSize = 16.sp,
+                                    fontFamily = pretendardFontFamily(),
+                                    fontWeight = FontWeight.W600,
+                                    textAlign = TextAlign.Center,
+                                )
                             }
-                            // iOS는 네이티브 alert처럼 취소와 같은 유리 버튼으로 둔다.
                         },
-                    ) {
-                        Text(
-                            text = confirmLabel,
-                            fontSize = 16.sp,
-                            fontFamily = pretendardFontFamily(),
-                            fontWeight = FontWeight.W600,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                        cupertino = {
+                            BandalartGlassButton(
+                                onClick = onConfirmClick,
+                                hazeState = null,
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .height(56.dp),
+                            ) {
+                                Text(
+                                    text = confirmLabel,
+                                    fontSize = 16.sp,
+                                    fontFamily = pretendardFontFamily(),
+                                    fontWeight = FontWeight.W600,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        },
+                    )
                 }
                 Spacer(modifier = Modifier.height(20.dp))
             }

@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -54,10 +55,17 @@ private val LightColorScheme =
         inverseOnSurface = Gray100,
     )
 
+/**
+ * 앱 설정의 Liquid Glass 켜기/끄기 값.
+ * `staticCompositionLocalOf` 대신 일반 `compositionLocalOf`를 써서 토글 시 유리 표면만 재구성되고 전체 화면이 깜빡이지 않게 한다.
+ */
+val LocalBandalartLiquidGlassEnabled = compositionLocalOf { true }
+
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
 fun BandalartTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    liquidGlassEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colorScheme =
@@ -68,6 +76,7 @@ fun BandalartTheme(
 
     CompositionLocalProvider(
         LocalDensity provides Density(density = LocalDensity.current.density, fontScale = 1f),
+        LocalBandalartLiquidGlassEnabled provides liquidGlassEnabled,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

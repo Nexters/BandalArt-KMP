@@ -25,10 +25,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import com.nexters.bandalart.core.common.AppVersionProvider
 import com.nexters.bandalart.core.common.Language
+import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.common.RewardedAdResult
 import com.nexters.bandalart.core.domain.ads.AdTrackingPermission
 import com.nexters.bandalart.core.domain.ads.NoOpAdTrackingPermission
+import com.nexters.bandalart.core.domain.analytics.NoOpUserActionTracker
+import com.nexters.bandalart.core.domain.analytics.UserAction
+import com.nexters.bandalart.core.domain.analytics.UserActionTracker
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.core.domain.entity.UpdateBandalartEmojiEntity
 import com.nexters.bandalart.core.domain.entity.UpdateBandalartMainCellEntity
@@ -50,9 +55,12 @@ import com.nexters.bandalart.core.domain.notification.NoOpWeeklyReviewReminderRe
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewLaunchTarget
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewNotificationAuthorization
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewReminderReconciler
+import com.nexters.bandalart.core.domain.policy.shouldRequestInAppReview
 import com.nexters.bandalart.core.domain.repository.BandalartRepository
 import com.nexters.bandalart.core.domain.repository.BandalartSlotRepository
+import com.nexters.bandalart.core.domain.repository.InAppReviewRepository
 import com.nexters.bandalart.core.domain.repository.InAppUpdateRepository
+import com.nexters.bandalart.core.domain.repository.NoOpInAppReviewRepository
 import com.nexters.bandalart.core.domain.repository.SettingsRepository
 import com.nexters.bandalart.core.domain.template.BandalartTemplateId
 import com.nexters.bandalart.core.domain.widget.BandalartWidgetLaunchTarget
@@ -60,6 +68,7 @@ import com.nexters.bandalart.core.domain.widget.BufferedBandalartWidgetLaunchTar
 import com.nexters.bandalart.core.domain.widget.HomeWidgetSupport
 import com.nexters.bandalart.core.domain.widget.UnsupportedHomeWidgetSupport
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
+import com.nexters.bandalart.core.navigation.OnboardingReplayScreen
 import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.mapper.toUiModel
@@ -74,20 +83,24 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import io.github.aakira.napier.Napier
+import kotlin.time.Clock
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-@AssistedInject
+internal const val HOME_SAVE_IN_APP_REVIEW_DELAY_MILLIS = 1_200L
+internal const val HOME_SHARE_IN_APP_REVIEW_DELAY_MILLIS = 600L
+
 @Suppress("LargeClass")
-class HomePresenter(
-    @Assisted private val navigator: Navigator,
+class HomePresenter internal constructor(
+    private val navigator: Navigator,
     private val bandalartRepository: BandalartRepository,
     private val bandalartSlotRepository: BandalartSlotRepository,
     private val inAppUpdateRepository: InAppUpdateRepository,
@@ -106,7 +119,57 @@ class HomePresenter(
     private val weeklyReviewLaunchTarget: WeeklyReviewLaunchTarget = BufferedWeeklyReviewLaunchTarget(),
     private val homeWidgetSupport: HomeWidgetSupport = UnsupportedHomeWidgetSupport,
     private val adTrackingPermission: AdTrackingPermission = NoOpAdTrackingPermission,
+    private val userActionTracker: UserActionTracker = NoOpUserActionTracker,
+    private val platformFeatures: PlatformFeatures = PlatformFeatures(),
+    private val inAppReviewRepository: InAppReviewRepository = NoOpInAppReviewRepository,
+    private val currentAppVersion: () -> String = { "" },
+    private val nowEpochMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    private val saveInAppReviewDelayMillis: Long = HOME_SAVE_IN_APP_REVIEW_DELAY_MILLIS,
+    private val shareInAppReviewDelayMillis: Long = HOME_SHARE_IN_APP_REVIEW_DELAY_MILLIS,
 ) : Presenter<HomeScreen.State> {
+    @AssistedInject
+    constructor(
+        @Assisted navigator: Navigator,
+        bandalartRepository: BandalartRepository,
+        bandalartSlotRepository: BandalartSlotRepository,
+        inAppUpdateRepository: InAppUpdateRepository,
+        settingsRepository: SettingsRepository,
+        deadlineNotificationAuthorization: DeadlineNotificationAuthorization,
+        deadlineReminderReconciler: DeadlineReminderReconciler,
+        deadlineReminderScheduler: DeadlineReminderScheduler,
+        deadlineNotificationLaunchTarget: DeadlineNotificationLaunchTarget,
+        bandalartWidgetLaunchTarget: BandalartWidgetLaunchTarget,
+        weeklyReviewNotificationAuthorization: WeeklyReviewNotificationAuthorization,
+        weeklyReviewReminderReconciler: WeeklyReviewReminderReconciler,
+        weeklyReviewLaunchTarget: WeeklyReviewLaunchTarget,
+        homeWidgetSupport: HomeWidgetSupport,
+        adTrackingPermission: AdTrackingPermission,
+        userActionTracker: UserActionTracker,
+        platformFeatures: PlatformFeatures,
+        inAppReviewRepository: InAppReviewRepository,
+        appVersionProvider: AppVersionProvider,
+    ) : this(
+        navigator = navigator,
+        bandalartRepository = bandalartRepository,
+        bandalartSlotRepository = bandalartSlotRepository,
+        inAppUpdateRepository = inAppUpdateRepository,
+        settingsRepository = settingsRepository,
+        deadlineNotificationAuthorization = deadlineNotificationAuthorization,
+        deadlineReminderReconciler = deadlineReminderReconciler,
+        deadlineReminderScheduler = deadlineReminderScheduler,
+        deadlineNotificationLaunchTarget = deadlineNotificationLaunchTarget,
+        bandalartWidgetLaunchTarget = bandalartWidgetLaunchTarget,
+        weeklyReviewNotificationAuthorization = weeklyReviewNotificationAuthorization,
+        weeklyReviewReminderReconciler = weeklyReviewReminderReconciler,
+        weeklyReviewLaunchTarget = weeklyReviewLaunchTarget,
+        homeWidgetSupport = homeWidgetSupport,
+        adTrackingPermission = adTrackingPermission,
+        userActionTracker = userActionTracker,
+        platformFeatures = platformFeatures,
+        inAppReviewRepository = inAppReviewRepository,
+        currentAppVersion = appVersionProvider::getAppVersion,
+    )
+
     @Composable
     override fun present(): HomeScreen.State {
         var bandalartList by remember { mutableStateOf(persistentListOf<BandalartUiModel>()) }
@@ -119,6 +182,7 @@ class HomePresenter(
         var isExplicitSelectionTargetPending by remember { mutableStateOf(false) }
         var bandalartListRevision by remember { mutableStateOf(0L) }
         var isCreatingEmptyBandalart by remember { mutableStateOf(false) }
+        var pendingInitialCreationPromptBandalartId by remember { mutableStateOf<Long?>(null) }
         val rewardedCreateCoordinator = rememberRetained { RewardedCreateCoordinator() }
         var isUpdatingBandalartEmoji by remember { mutableStateOf(false) }
         var bottomSheet by rememberRetained { mutableStateOf<HomeScreen.BottomSheetState?>(null) }
@@ -129,6 +193,7 @@ class HomePresenter(
         var rewardedAdRequestId by rememberRetained { mutableStateOf<Long?>(null) }
         var rewardedRecoveryChecked by rememberRetained { mutableStateOf(false) }
         var pendingCreationTemplateId by rememberRetained { mutableStateOf<BandalartTemplateId?>(null) }
+        var templateRevealBandalartId by remember { mutableStateOf<Long?>(null) }
         var effect by remember { mutableStateOf<HomeScreen.Effect?>(null) }
         var requestedCompletionId by remember { mutableStateOf<Long?>(null) }
         val togglingTaskCellIds = remember { mutableSetOf<Long>() }
@@ -140,13 +205,21 @@ class HomePresenter(
             initial = DeadlineReminderTime.Default,
         )
         val weeklyReviewReminderEnabled by settingsRepository.weeklyReviewReminderEnabled.collectAsState(initial = false)
+        val liquidGlassEnabled by settingsRepository.liquidGlassEnabled.collectAsState(initial = true)
         val taskCompletionTooltipDismissed by
             settingsRepository.taskCompletionTooltipDismissed.collectAsState(initial = true)
         val routineSettingsTooltipDismissed by
             settingsRepository.routineSettingsTooltipDismissed.collectAsState(initial = true)
         val widgetGuideShown by settingsRepository.widgetGuideShown.collectAsState(initial = true)
+        val firstStreakGuideShown by
+            settingsRepository.firstStreakGuideShown.collectAsState(initial = true)
+        val firstRoutineCompletionGuideShown by
+            settingsRepository.firstRoutineCompletionGuideShown.collectAsState(initial = true)
         // 완료 축하 화면에 다녀와도 첫 완료 기록이 남도록 retained로 둔다.
         var isWidgetGuidePending by rememberRetained { mutableStateOf(false) }
+        // 공유 시트/외부 앱에서 복귀한 직후 인앱 리뷰를 요청하기 위한 플래그.
+        var pendingInAppReviewAfterShare by rememberRetained { mutableStateOf(false) }
+        var pendingInAppReviewJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
         // 홈에 처음 들어왔을 때 한 번만 광고 추적 권한과 광고 동의 확인을 시작한다.
         var isAdConsentHandled by rememberRetained { mutableStateOf(false) }
         val deadlineReminderSchedulingHealth by deadlineReminderReconciler.schedulingHealth.collectAsState()
@@ -168,6 +241,8 @@ class HomePresenter(
         var reminderToEnableAfterSettings by rememberRetained { mutableStateOf<NotificationReminder?>(null) }
         var isTaskCompletionTooltipDismissalRequested by remember { mutableStateOf(false) }
         var isRoutineSettingsTooltipDismissalRequested by remember { mutableStateOf(false) }
+        var isFirstStreakGuideRequested by remember { mutableStateOf(false) }
+        var isFirstRoutineCompletionGuideRequested by remember { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
         val recentEmojiSaveJobs = remember { mutableListOf<kotlinx.coroutines.Job>() }
         val selectionLoadGeneration = remember { longArrayOf(0L) }
@@ -209,6 +284,41 @@ class HomePresenter(
                 effect = newEffect
             } else {
                 pendingEffects.addLast(newEffect)
+            }
+        }
+
+        fun scheduleInAppReview(delayMillis: Long) {
+            pendingInAppReviewJob?.cancel()
+            pendingInAppReviewJob =
+                scope.launch {
+                    if (delayMillis > 0L) delay(delayMillis)
+                    if (bottomSheet != null || dialog != null || imageRequest != null) return@launch
+                    val appVersion = currentAppVersion()
+                    val history = inAppReviewRepository.getInAppReviewHistory()
+                    if (shouldRequestInAppReview(history, appVersion, nowEpochMillis())) {
+                        emitEffect(HomeScreen.Effect.RequestInAppReview)
+                    }
+                }
+        }
+
+        fun handleTaskCompletionGuides(
+            isDailyResetEnabled: Boolean,
+            previousStreak: Int,
+        ) {
+            if (previousStreak == 0 && !firstStreakGuideShown && !isFirstStreakGuideRequested) {
+                isFirstStreakGuideRequested = true
+                emitEffect(HomeScreen.Effect.ShowFirstStreakGuideSnackbar)
+                scope.launch { settingsRepository.markFirstStreakGuideShown() }
+                return
+            }
+            if (
+                isDailyResetEnabled &&
+                !firstRoutineCompletionGuideShown &&
+                !isFirstRoutineCompletionGuideRequested
+            ) {
+                isFirstRoutineCompletionGuideRequested = true
+                emitEffect(HomeScreen.Effect.ShowFirstRoutineCompletionGuideSnackbar)
+                scope.launch { settingsRepository.markFirstRoutineCompletionGuideShown() }
             }
         }
 
@@ -293,6 +403,7 @@ class HomePresenter(
                     weeklyReviewReminderReconciler.reconcile()
                 }
             }
+            if (enabled) userActionTracker.track(UserAction.EnableReminder(reminder.toUserActionReminder()))
         }
 
         fun authorizationOf(reminder: NotificationReminder): DeadlineNotificationAuthorization =
@@ -394,6 +505,7 @@ class HomePresenter(
             Snapshot.withMutableSnapshot {
                 if (bandalart != null && selectionLoadGeneration[0] == selectionRequest) {
                     explicitSelectionTargetId = bandalart.id
+                    pendingInitialCreationPromptBandalartId = bandalart.id
                 }
                 isExplicitSelectionTargetPending = false
             }
@@ -402,7 +514,31 @@ class HomePresenter(
             }
         }
 
-        suspend fun createBandalart(templateId: BandalartTemplateId? = null): Boolean {
+        suspend fun applyTemplateToInitialBandalart(
+            bandalartId: Long,
+            templateId: BandalartTemplateId,
+        ) {
+            val selectionRequest = beginSelectionRequest()
+            isExplicitSelectionTargetPending = true
+            val updated = bandalartRepository.applyTemplateToBandalart(bandalartId, templateId)
+            Snapshot.withMutableSnapshot {
+                if (updated != null && selectionLoadGeneration[0] == selectionRequest) {
+                    explicitSelectionTargetId = updated.id
+                }
+                isExplicitSelectionTargetPending = false
+            }
+            updated ?: return
+            templateRevealBandalartId = updated.id
+            userActionTracker.track(UserAction.CreateBandalart(templateId, isRewarded = false))
+            bottomSheet = null
+            bandalartRepository.upsertBandalartId(updated.id, updated.isCompleted)
+            emitEffect(HomeScreen.Effect.ShowCreateSnackbar)
+        }
+
+        suspend fun createBandalart(
+            templateId: BandalartTemplateId?,
+            isRewarded: Boolean,
+        ): Boolean {
             val selectionRequest = beginSelectionRequest()
             isExplicitSelectionTargetPending = true
             val bandalart = bandalartRepository.createBandalart(templateId)
@@ -413,6 +549,8 @@ class HomePresenter(
                 isExplicitSelectionTargetPending = false
             }
             bandalart ?: return false
+            templateRevealBandalartId = if (templateId != null) bandalart.id else null
+            userActionTracker.track(UserAction.CreateBandalart(templateId, isRewarded))
             bottomSheet = null
             bandalartRepository.upsertBandalartId(bandalart.id, bandalart.isCompleted)
             emitEffect(HomeScreen.Effect.ShowCreateSnackbar)
@@ -435,25 +573,27 @@ class HomePresenter(
                 }
             if (
                 rewardedCreateCoordinator.slotsResolved(
-                    canCreate = bandalartList.size < maxSlots,
+                    canCreate = !platformFeatures.isAdRequiredForExtraSlot || bandalartList.size < maxSlots,
                     currentCount = bandalartList.size,
                 )
             ) {
                 var created = false
                 try {
-                    created = createBandalart(templateId)
+                    created = createBandalart(templateId, isRewarded = false)
                 } finally {
                     rewardedCreateCoordinator.creationFinished(created, bandalartList.size)
                     pendingCreationTemplateId = null
                 }
             } else {
                 dialog = HomeScreen.DialogState.RewardedCreate
+                userActionTracker.track(UserAction.ShowRewardedCreatePrompt)
             }
         }
 
         fun confirmRewardedCreate() {
             val requestId = rewardedCreateCoordinator.confirm() ?: return
 
+            userActionTracker.track(UserAction.StartRewardedCreateAd)
             dialog = null
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 withContext(NonCancellable) {
@@ -479,7 +619,11 @@ class HomePresenter(
             requestId: Long,
             result: RewardedAdResult,
         ) {
-            when (rewardedCreateCoordinator.adFinished(requestId, result)) {
+            val completion = rewardedCreateCoordinator.adFinished(requestId, result)
+            if (completion != RewardedCompletion.IGNORED) {
+                userActionTracker.track(UserAction.FinishRewardedCreateAd(result.toUserActionAdResult()))
+            }
+            when (completion) {
                 RewardedCompletion.IGNORED -> Unit
                 RewardedCompletion.DISMISSED -> {
                     rewardedAdRequestId = null
@@ -510,7 +654,7 @@ class HomePresenter(
                                 if (pending != null) {
                                     expectedCount = pending.targetSlots
                                     created =
-                                        runRewardedOperation { createBandalart(pending.templateId) }
+                                        runRewardedOperation { createBandalart(pending.templateId, isRewarded = true) }
                                             .onFailure { exception ->
                                                 Napier.e("Failed to create rewarded bandalart", exception, tag = "RewardedAd")
                                             }.getOrDefault(false)
@@ -591,8 +735,16 @@ class HomePresenter(
             val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.Cell ?: return
             val maxLength =
                 when (language) {
-                    Language.KOREAN, Language.JAPANESE -> 15
-                    Language.ENGLISH -> 24
+                    Language.KOREAN,
+                    Language.JAPANESE,
+                    Language.CHINESE_TRADITIONAL,
+                    Language.CHINESE_SIMPLIFIED,
+                    -> 15
+                    Language.ENGLISH,
+                    Language.SPANISH,
+                    Language.GERMAN,
+                    Language.FRENCH,
+                    -> 24
                 }
             val validatedTitle =
                 title.takeIf { it.length <= maxLength } ?: currentSheet.cellData.title.orEmpty()
@@ -655,15 +807,24 @@ class HomePresenter(
                 )
         }
 
+        fun updateDailyResetDraft(enabled: Boolean) {
+            val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.Cell ?: return
+            bottomSheet =
+                currentSheet.copy(
+                    bandalartData = currentSheet.bandalartData.copy(dailyResetEnabled = enabled),
+                )
+        }
+
         suspend fun saveCell() {
             val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.Cell ?: return
             val currentBandalart = currentSheet.bandalartData
             val currentCell = currentSheet.cellData
             val title = currentCell.title?.trim()
             val dueDate = currentCell.dueDate?.ifEmpty { null }
+            val previousStreak = completionStreak
 
             when (currentSheet.cellType) {
-                CellType.MAIN ->
+                CellType.MAIN -> {
                     bandalartRepository.updateBandalartMainCell(
                         bandalartId = currentBandalart.id,
                         cellId = currentCell.id,
@@ -677,6 +838,13 @@ class HomePresenter(
                                 subColor = currentBandalart.subColor,
                             ),
                     )
+                    if (currentBandalart.dailyResetEnabled != currentSheet.initialBandalartData.dailyResetEnabled) {
+                        bandalartRepository.setDailyResetEnabled(
+                            bandalartId = currentBandalart.id,
+                            enabled = currentBandalart.dailyResetEnabled,
+                        )
+                    }
+                }
 
                 CellType.SUB ->
                     bandalartRepository.updateBandalartSubCell(
@@ -708,7 +876,12 @@ class HomePresenter(
                 !currentSheet.initialCellData.isCompleted &&
                 currentCell.isCompleted
             ) {
+                userActionTracker.track(UserAction.CompleteTask(UserAction.TaskSource.CELL_SHEET))
                 requestWidgetGuide()
+                handleTaskCompletionGuides(
+                    isDailyResetEnabled = currentBandalart.dailyResetEnabled,
+                    previousStreak = previousStreak,
+                )
             }
             bottomSheet = null
         }
@@ -720,6 +893,7 @@ class HomePresenter(
             dismissTaskCompletionTooltip()
             if (!togglingTaskCellIds.add(currentCell.id)) return
             val updatedCompletion = !currentCell.isCompleted
+            val previousStreak = completionStreak
 
             try {
                 runCatching {
@@ -734,6 +908,9 @@ class HomePresenter(
                                 isCompleted = updatedCompletion,
                             ),
                     )
+                    if (updatedCompletion) {
+                        userActionTracker.track(UserAction.CompleteTask(UserAction.TaskSource.TABLE))
+                    }
                     val activeBandalart = loadedBandalart
                     if (activeBandalart?.bandalartData?.id != currentBandalart.id) {
                         return@runCatching null
@@ -755,7 +932,13 @@ class HomePresenter(
                             refreshedCell.isCompleted == updatedCompletion
                         ) {
                             emitEffect(HomeScreen.Effect.PlayTaskCompletionHaptic(currentCell.id))
-                            if (updatedCompletion) requestWidgetGuide()
+                            if (updatedCompletion) {
+                                requestWidgetGuide()
+                                handleTaskCompletionGuides(
+                                    isDailyResetEnabled = refreshedBandalart.bandalartData.dailyResetEnabled,
+                                    previousStreak = previousStreak,
+                                )
+                            }
                         }
                     }
                 }.onFailure { exception ->
@@ -900,10 +1083,11 @@ class HomePresenter(
                         var created = false
                         try {
                             created =
-                                runRewardedOperation { createBandalart(pendingRewardedCreation.templateId) }
-                                    .onFailure { exception ->
-                                        Napier.e("Failed to recover rewarded bandalart", exception, tag = "RewardedAd")
-                                    }.getOrDefault(false)
+                                runRewardedOperation {
+                                    createBandalart(pendingRewardedCreation.templateId, isRewarded = true)
+                                }.onFailure { exception ->
+                                    Napier.e("Failed to recover rewarded bandalart", exception, tag = "RewardedAd")
+                                }.getOrDefault(false)
                         } finally {
                             rewardedCreateCoordinator.grantFinished(
                                 wasCreated = created,
@@ -953,6 +1137,7 @@ class HomePresenter(
                 val selectionRequest = beginSelectionRequest()
                 explicitSelectionTargetId = null
                 isExplicitSelectionTargetPending = false
+                pendingInitialCreationPromptBandalartId = null
                 if (bandalartList.none { it.id == targetId }) {
                     deadlineNotificationLaunchTarget.acknowledge(targetId)
                     return@LaunchedEffect
@@ -969,6 +1154,7 @@ class HomePresenter(
                 val selectionRequest = beginSelectionRequest()
                 explicitSelectionTargetId = null
                 isExplicitSelectionTargetPending = false
+                pendingInitialCreationPromptBandalartId = null
                 if (bandalartList.none { it.id == widgetTargetId }) {
                     bandalartWidgetLaunchTarget.acknowledge(widgetTargetId)
                     return@LaunchedEffect
@@ -987,7 +1173,17 @@ class HomePresenter(
                 val committed = selectBandalart(selectionRequest, explicitTargetId)
                 if (committed) {
                     explicitSelectionTargetId = null
-                    bottomSheet = null
+                    if (pendingInitialCreationPromptBandalartId == explicitTargetId) {
+                        pendingInitialCreationPromptBandalartId = null
+                        bottomSheet =
+                            HomeScreen.BottomSheetState.BandalartList(
+                                currentBandalartId = explicitTargetId,
+                                isCreationOptionsVisible = true,
+                                replaceTargetBandalartId = explicitTargetId,
+                            )
+                    } else {
+                        bottomSheet = null
+                    }
                 }
                 return@LaunchedEffect
             }
@@ -1097,6 +1293,7 @@ class HomePresenter(
             deadlineReminderSchedulingHealth = deadlineReminderSchedulingHealth,
             deadlinePermissionRequestId = deadlinePermissionRequestId,
             weeklyReviewReminderEnabled = weeklyReviewReminderEnabled,
+            liquidGlassEnabled = liquidGlassEnabled,
             weeklyReviewNotificationAuthorizationStatus = weeklyReviewNotificationAuthorizationStatus,
             showRoutineSettingsTooltip =
                 !routineSettingsTooltipDismissed &&
@@ -1120,6 +1317,7 @@ class HomePresenter(
                     imageRequest == null &&
                     rewardedAdRequestId == null,
             completionStreak = completionStreak,
+            templateRevealBandalartId = templateRevealBandalartId,
             effect = effect,
         ) { event ->
             when (event) {
@@ -1128,7 +1326,17 @@ class HomePresenter(
                     explicitSelectionTargetId = event.bandalartId
                 }
 
-                HomeScreen.Event.AddBandalart -> scope.launch { requestCreateBandalart() }
+                HomeScreen.Event.AddBandalart -> {
+                    val replaceTargetId =
+                        (bottomSheet as? HomeScreen.BottomSheetState.BandalartList)?.replaceTargetBandalartId
+                    if (replaceTargetId != null) {
+                        bottomSheet = null
+                        userActionTracker.track(UserAction.CreateBandalart(templateId = null, isRewarded = false))
+                        emitEffect(HomeScreen.Effect.ShowDirectCreateGuideSnackbar)
+                    } else {
+                        scope.launch { requestCreateBandalart() }
+                    }
+                }
                 HomeScreen.Event.OpenBandalartCreationOptions -> {
                     val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.BandalartList
                     currentSheet?.let { bottomSheet = it.copy(isCreationOptionsVisible = true) }
@@ -1138,7 +1346,13 @@ class HomePresenter(
                     currentSheet?.let { bottomSheet = it.copy(isCreationOptionsVisible = false) }
                 }
                 is HomeScreen.Event.CreateBandalartFromTemplate -> {
-                    scope.launch { requestCreateBandalart(event.templateId) }
+                    val replaceTargetId =
+                        (bottomSheet as? HomeScreen.BottomSheetState.BandalartList)?.replaceTargetBandalartId
+                    if (replaceTargetId != null) {
+                        scope.launch { applyTemplateToInitialBandalart(replaceTargetId, event.templateId) }
+                    } else {
+                        scope.launch { requestCreateBandalart(event.templateId) }
+                    }
                 }
                 HomeScreen.Event.ConfirmRewardedCreate -> confirmRewardedCreate()
                 is HomeScreen.Event.RewardedAdFinished -> {
@@ -1155,6 +1369,10 @@ class HomePresenter(
                 HomeScreen.Event.OpenCloudBackup -> {
                     bottomSheet = null
                     navigator.goTo(CloudBackupScreen(entryPoint = CloudBackupScreen.EntryPoint.SETTINGS))
+                }
+                HomeScreen.Event.OpenOnboardingReplay -> {
+                    bottomSheet = null
+                    navigator.goTo(OnboardingReplayScreen)
                 }
                 HomeScreen.Event.OpenEmoji -> {
                     if (!isUpdatingBandalartEmoji) openEmoji()
@@ -1232,6 +1450,9 @@ class HomePresenter(
                         mainColor = event.mainColor,
                         subColor = event.subColor,
                     )
+
+                is HomeScreen.Event.UpdateDailyResetDraft ->
+                    updateDailyResetDraft(event.enabled)
 
                 HomeScreen.Event.OpenDatePicker -> {
                     val currentSheet = bottomSheet as? HomeScreen.BottomSheetState.Cell
@@ -1330,6 +1551,9 @@ class HomePresenter(
                 is HomeScreen.Event.SelectThemeMode -> {
                     scope.launch { settingsRepository.setThemeMode(event.themeMode) }
                 }
+                is HomeScreen.Event.SetLiquidGlassEnabled -> {
+                    scope.launch { settingsRepository.setLiquidGlassEnabled(event.enabled) }
+                }
 
                 is HomeScreen.Event.SetDeadlineReminderEnabled -> {
                     if (!event.enabled) {
@@ -1359,6 +1583,10 @@ class HomePresenter(
                 }
 
                 HomeScreen.Event.DeadlineReminderForegrounded -> {
+                    if (pendingInAppReviewAfterShare) {
+                        pendingInAppReviewAfterShare = false
+                        scheduleInAppReview(shareInAppReviewDelayMillis)
+                    }
                     scope.launch {
                         val isDeadlineGranted = refreshAuthorizationStatus(NotificationReminder.DEADLINE).isGranted()
                         val isWeeklyReviewGranted =
@@ -1367,9 +1595,15 @@ class HomePresenter(
                         reminderToEnableAfterSettings = null
                         when (reminderToEnable) {
                             NotificationReminder.DEADLINE ->
-                                if (isDeadlineGranted) settingsRepository.setDeadlineReminderEnabled(true)
+                                if (isDeadlineGranted) {
+                                    settingsRepository.setDeadlineReminderEnabled(true)
+                                    userActionTracker.track(UserAction.EnableReminder(UserAction.Reminder.DEADLINE))
+                                }
                             NotificationReminder.WEEKLY_REVIEW ->
-                                if (isWeeklyReviewGranted) settingsRepository.setWeeklyReviewReminderEnabled(true)
+                                if (isWeeklyReviewGranted) {
+                                    settingsRepository.setWeeklyReviewReminderEnabled(true)
+                                    userActionTracker.track(UserAction.EnableReminder(UserAction.Reminder.WEEKLY_REVIEW))
+                                }
                             null -> Unit
                         }
                         deadlineReminderReconciler.reconcileAll()
@@ -1406,13 +1640,46 @@ class HomePresenter(
                 }
 
                 HomeScreen.Event.ContactSupport -> emitEffect(HomeScreen.Effect.OpenSupportMail)
-                HomeScreen.Event.RequestShare -> imageRequest = HomeScreen.ImageRequest.Share
+                HomeScreen.Event.RequestShare -> {
+                    userActionTracker.track(UserAction.ShareImage(UserAction.ImageSource.HOME))
+                    imageRequest = HomeScreen.ImageRequest.Share
+                }
                 HomeScreen.Event.RequestSave -> {
+                    userActionTracker.track(UserAction.SaveImage(UserAction.ImageSource.HOME))
                     isDropDownMenuOpened = false
                     imageRequest = HomeScreen.ImageRequest.Save
                 }
 
-                HomeScreen.Event.ImageRequestHandled -> imageRequest = null
+                HomeScreen.Event.ImageRequestHandled -> {
+                    val handledRequest = imageRequest
+                    imageRequest = null
+                    when (handledRequest) {
+                        HomeScreen.ImageRequest.Save -> scheduleInAppReview(saveInAppReviewDelayMillis)
+                        HomeScreen.ImageRequest.Share -> pendingInAppReviewAfterShare = true
+                        is HomeScreen.ImageRequest.Complete, null -> Unit
+                    }
+                }
+
+                is HomeScreen.Event.ShareSheetCompleted -> {
+                    pendingInAppReviewAfterShare = false
+                    if (event.completed) {
+                        scheduleInAppReview(shareInAppReviewDelayMillis)
+                    }
+                }
+
+                is HomeScreen.Event.InAppReviewAttempted -> {
+                    if (event.launched) {
+                        val appVersion = currentAppVersion()
+                        if (appVersion.isNotBlank()) {
+                            scope.launch {
+                                inAppReviewRepository.recordInAppReviewRequested(
+                                    requestedAtEpochMillis = nowEpochMillis(),
+                                    appVersion = appVersion,
+                                )
+                            }
+                        }
+                    }
+                }
                 is HomeScreen.Event.CaptureFinished -> {
                     val request = imageRequest as? HomeScreen.ImageRequest.Complete
                     if (request != null) {
@@ -1466,6 +1733,19 @@ private enum class NotificationReminder {
     DEADLINE,
     WEEKLY_REVIEW,
 }
+
+private fun NotificationReminder.toUserActionReminder(): UserAction.Reminder =
+    when (this) {
+        NotificationReminder.DEADLINE -> UserAction.Reminder.DEADLINE
+        NotificationReminder.WEEKLY_REVIEW -> UserAction.Reminder.WEEKLY_REVIEW
+    }
+
+private fun RewardedAdResult.toUserActionAdResult(): UserAction.AdResult =
+    when (this) {
+        RewardedAdResult.REWARDED -> UserAction.AdResult.REWARDED
+        RewardedAdResult.DISMISSED -> UserAction.AdResult.DISMISSED
+        RewardedAdResult.FAILED -> UserAction.AdResult.FAILED
+    }
 
 private data class LoadedBandalart(
     val bandalartData: BandalartUiModel,

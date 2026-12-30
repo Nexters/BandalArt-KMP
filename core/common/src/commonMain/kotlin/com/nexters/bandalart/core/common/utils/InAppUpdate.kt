@@ -19,3 +19,6 @@ package com.nexters.bandalart.core.common.utils
 const val MANDATORY_UPDATE_PRIORITY_THRESHOLD = 4
 
 fun isMandatoryUpdate(updatePriority: Int): Boolean = updatePriority >= MANDATORY_UPDATE_PRIORITY_THRESHOLD
+
+/** 우선순위 0(일반 배포)은 Play 자동 업데이트에 맡기고, 1~3으로 배포한 버전만 선택 업데이트를 안내한다. */
+fun shouldPromptFlexibleUpdate(updatePriority: Int): Boolean = updatePriority in 1 until MANDATORY_UPDATE_PRIORITY_THRESHOLD

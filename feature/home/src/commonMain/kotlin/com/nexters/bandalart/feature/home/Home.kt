@@ -16,6 +16,10 @@
 
 package com.nexters.bandalart.feature.home
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.EaseOutBack
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,12 +35,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,19 +56,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.min
 import bandalart.core.designsystem.generated.resources.Res
+import bandalart.core.designsystem.generated.resources.bandalart_create_direct_guide
 import bandalart.core.designsystem.generated.resources.create_bandalart
 import bandalart.core.designsystem.generated.resources.delete_bandalart
+import bandalart.core.designsystem.generated.resources.home_first_routine_completion_guide
+import bandalart.core.designsystem.generated.resources.home_first_streak_guide
 import bandalart.core.designsystem.generated.resources.rewarded_ad_unavailable
 import bandalart.core.designsystem.generated.resources.rewarded_slot_error
 import bandalart.core.designsystem.generated.resources.routine_settings_reset_complete
@@ -76,6 +90,7 @@ import com.nexters.bandalart.core.common.AppVersionProvider
 import com.nexters.bandalart.core.common.AdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.BannerAdHost
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.InAppReviewGateway
 import com.nexters.bandalart.core.common.RewardedAdGateway
 import com.nexters.bandalart.core.common.RewardedAdPurpose
 import com.nexters.bandalart.core.common.RewardedAdResult
@@ -85,44 +100,38 @@ import com.nexters.bandalart.core.common.SupportMailOpenResult
 import com.nexters.bandalart.core.common.extension.captureToGraphicsLayer
 import com.nexters.bandalart.core.common.openWithClipboardFallback
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
+import com.nexters.bandalart.core.designsystem.theme.bandalartOverlayTextStyle
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
+import com.nexters.bandalart.core.ui.PlatformTaskCompletionHaptic
+import com.nexters.bandalart.core.ui.isReduceMotionEnabled
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartChartData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartList
 import com.nexters.bandalart.feature.home.ui.HomeHeader
 import com.nexters.bandalart.feature.home.ui.HomeShareButton
-import com.kyant.backdrop.backdrops.layerBackdrop
+import com.nexters.bandalart.feature.home.ui.OffscreenStoryShareCapture
+import androidx.compose.runtime.CompositionLocalProvider
+import com.nexters.bandalart.core.ui.LocalPlatformFeatures
+import com.nexters.bandalart.core.ui.component.HOME_HAZE_SOURCE_Z_INDEX
+import com.nexters.bandalart.core.ui.component.LocalHomeHazeState
 import com.nexters.bandalart.feature.home.ui.HOME_TOP_BAR_HEIGHT
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import zone.ien.hig.adaptive.Theme
 import zone.ien.hig.adaptive.currentTheme
-import androidx.compose.runtime.CompositionLocalProvider
-import com.kyant.backdrop.backdrops.LayerBackdrop
-import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.nexters.bandalart.core.ui.component.LocalDialogBackdrop
-import com.nexters.bandalart.core.ui.component.LocalSheetBackdrop
-import com.nexters.bandalart.core.ui.component.LocalSheetLayer
-import zone.ien.hig.utils.rememberDefaultBackdrop
 import com.nexters.bandalart.feature.home.ui.HomeTopBar
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartChart
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
-import io.github.compose.jindong.Jindong
-import io.github.compose.jindong.core.model.HapticIntensity
-import io.github.compose.jindong.dsl.Haptic
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import multiplatform.network.cmptoast.showToast
 import org.jetbrains.compose.resources.getString
-import kotlin.time.Duration.Companion.milliseconds
 
-private const val SNACKBAR_DURATION_MILLIS = 1500L
 internal const val HOME_SCROLL_TAG = "home_scroll"
 
 // 가용 너비가 높이의 0.9배 이상이면 정보 | 표 2단으로 배치한다.
@@ -150,17 +159,13 @@ internal fun Home(
     bannerAdHost: BannerAdHost,
     rewardedAdGateway: RewardedAdGateway,
     adPrivacyOptionsHost: AdPrivacyOptionsHost,
+    inAppReviewGateway: InAppReviewGateway,
 ) {
     val isPrivacyOptionsRequired by adPrivacyOptionsHost.isRequired.collectAsState()
-    val homeGraphicsLayer = rememberGraphicsLayer()
+    val storyShareGraphicsLayer = rememberGraphicsLayer()
     val completeGraphicsLayer = rememberGraphicsLayer()
-    // iOS 홈 콘텐츠 기록. Liquid Glass 상단 바·공유 버튼과 다이얼로그 면이 이 기록을 비춘다.
-    val glassBackdrop = rememberDefaultBackdrop()
-    // iOS 시트 면·내용 기록. 시트가 떠 있는 동안 다이얼로그 면은 홈 기록 위에 이 기록을 겹쳐 비춘다.
-    // 시트를 닫은 뒤에는 마지막 기록이 남아 있으므로 합성하지 않는다.
-    val sheetLayer = rememberLayerBackdrop()
-    val homeWithSheetBackdrop = rememberCombinedBackdrop(glassBackdrop, sheetLayer)
-    val dialogBackdrop = if (state.bottomSheet != null) homeWithSheetBackdrop else glassBackdrop
+    // iOS 홈 콘텐츠와 시트를 함께 기록하는 Haze 2 상태. 유리 상단 바·공유 버튼·드롭다운·시트·다이얼로그가 이 기록을 비춘다.
+    val homeHazeState = rememberHazeState()
     val updateSnackbarHostState = remember { SnackbarHostState() }
     val appVersion = remember(appVersionProvider) { appVersionProvider.getAppVersion() }
     var isAppForeground by remember { mutableStateOf(true) }
@@ -217,18 +222,15 @@ internal fun Home(
 
     HandleHomeEffects(
         state = state,
-        homeGraphicsLayer = homeGraphicsLayer,
+        storyShareGraphicsLayer = storyShareGraphicsLayer,
         completeGraphicsLayer = completeGraphicsLayer,
         imageHandlerProvider = imageHandlerProvider,
         appVersion = appVersion,
         supportMailLauncher = supportMailLauncher,
+        inAppReviewGateway = inAppReviewGateway,
     )
 
-    CompositionLocalProvider(
-        LocalSheetBackdrop provides glassBackdrop,
-        LocalSheetLayer provides sheetLayer,
-        LocalDialogBackdrop provides dialogBackdrop,
-    ) {
+    CompositionLocalProvider(LocalHomeHazeState provides homeHazeState) {
         HomeBottomSheets(
             bottomSheet = state.bottomSheet,
             recentEmojis = state.recentEmojis,
@@ -239,97 +241,120 @@ internal fun Home(
             deadlineNotificationAuthorizationStatus = state.deadlineNotificationAuthorizationStatus,
             deadlineReminderSchedulingHealth = state.deadlineReminderSchedulingHealth,
             weeklyReviewReminderEnabled = state.weeklyReviewReminderEnabled,
+            liquidGlassEnabled = state.liquidGlassEnabled,
             weeklyReviewNotificationAuthorizationStatus = state.weeklyReviewNotificationAuthorizationStatus,
             eventSink = state.eventSink,
             appVersion = appVersion,
             isPrivacyOptionsVisible = isPrivacyOptionsRequired,
             onOpenPrivacyOptions = adPrivacyOptionsHost::show,
         )
-    }
-    CompositionLocalProvider(LocalDialogBackdrop provides dialogBackdrop) {
         HomeDialogs(
             dialog = state.dialog,
             bandalartData = state.bandalartData,
             eventSink = state.eventSink,
         )
-    }
 
-    HomeContent(
-        bandalartListSize = state.bandalartList.size,
-        bandalartData = state.bandalartData,
-        bandalartCellData = state.bandalartCellData,
-        isDropDownMenuOpened = state.isDropDownMenuOpened,
-        showRoutineSettingsTooltip = state.showRoutineSettingsTooltip,
-        completionStreak = state.completionStreak,
-        showTaskCompletionTooltip = state.showTaskCompletionTooltip,
-        isBannerCreativeVisible = state.isBannerCreativeVisible(),
-        eventSink = state.eventSink,
-        homeGraphicsLayer = homeGraphicsLayer,
-        completeGraphicsLayer = completeGraphicsLayer,
-        updateSnackbarHostState = updateSnackbarHostState,
-        bannerAdHost = bannerAdHost,
-        glassBackdrop = glassBackdrop,
-        modifier = modifier,
-    )
+        if (state.imageRequest == HomeScreen.ImageRequest.Share &&
+            state.bandalartData != null &&
+            state.bandalartCellData != null
+        ) {
+            OffscreenStoryShareCapture(
+                bandalartData = state.bandalartData,
+                bandalartCellData = state.bandalartCellData,
+                completionStreak = state.completionStreak,
+                graphicsLayer = storyShareGraphicsLayer,
+            )
+        }
+
+        HomeContent(
+            bandalartListSize = state.bandalartList.size,
+            bandalartData = state.bandalartData,
+            bandalartCellData = state.bandalartCellData,
+            isDropDownMenuOpened = state.isDropDownMenuOpened,
+            showRoutineSettingsTooltip = state.showRoutineSettingsTooltip,
+            completionStreak = state.completionStreak,
+            showTaskCompletionTooltip = state.showTaskCompletionTooltip,
+            templateRevealEnabled = state.templateRevealBandalartId == state.bandalartData?.id && state.imageRequest == null,
+            isBannerCreativeVisible = state.isBannerCreativeVisible(),
+            eventSink = state.eventSink,
+            completeGraphicsLayer = completeGraphicsLayer,
+            updateSnackbarHostState = updateSnackbarHostState,
+            bannerAdHost = bannerAdHost,
+            homeHazeState = homeHazeState,
+            modifier = modifier,
+        )
+    }
 }
 
 @Composable
 private fun HandleHomeEffects(
     state: HomeScreen.State,
-    homeGraphicsLayer: GraphicsLayer,
+    storyShareGraphicsLayer: GraphicsLayer,
     completeGraphicsLayer: GraphicsLayer,
     imageHandlerProvider: ImageHandlerProvider,
     appVersion: String,
     supportMailLauncher: SupportMailLauncher,
+    inAppReviewGateway: InAppReviewGateway,
 ) {
     val showSnackbar = LocalShowSnackbar.current
+    val currentEventSink by rememberUpdatedState(state.eventSink)
     val hapticEffect = state.effect as? HomeScreen.Effect.PlayTaskCompletionHaptic
 
     if (hapticEffect != null) {
-        Jindong(hapticEffect.taskCellId) {
-            Haptic(
-                duration = TASK_COMPLETION_HAPTIC_MILLIS.milliseconds,
-                intensity = HapticIntensity.MEDIUM,
-            )
-        }
+        PlatformTaskCompletionHaptic(
+            key = hapticEffect.taskCellId,
+            durationMillis = TASK_COMPLETION_HAPTIC_MILLIS,
+        )
     }
 
     LaunchedEffect(state.effect) {
         when (state.effect) {
             HomeScreen.Effect.ShowCreateSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.create_bandalart), showSnackbar)
+                showSnackbar(getString(Res.string.create_bandalart))
+            }
+
+            HomeScreen.Effect.ShowDirectCreateGuideSnackbar -> {
+                showSnackbar(getString(Res.string.bandalart_create_direct_guide))
             }
 
             HomeScreen.Effect.ShowDeleteSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.delete_bandalart), showSnackbar)
+                showSnackbar(getString(Res.string.delete_bandalart))
             }
 
             HomeScreen.Effect.ShowAdUnavailableSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.rewarded_ad_unavailable), showSnackbar)
+                showSnackbar(getString(Res.string.rewarded_ad_unavailable))
             }
 
             HomeScreen.Effect.ShowSlotErrorSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.rewarded_slot_error), showSnackbar)
+                showSnackbar(getString(Res.string.rewarded_slot_error))
             }
 
             HomeScreen.Effect.ShowDeadlineReminderTestSentSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.settings_deadline_reminder_test_sent), showSnackbar)
+                showSnackbar(getString(Res.string.settings_deadline_reminder_test_sent))
             }
 
             HomeScreen.Effect.ShowDeadlineReminderTestFailedSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.settings_deadline_reminder_test_failed), showSnackbar)
+                showSnackbar(getString(Res.string.settings_deadline_reminder_test_failed))
             }
 
             HomeScreen.Effect.ShowCompletionResetSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.routine_settings_reset_complete), showSnackbar)
+                showSnackbar(getString(Res.string.routine_settings_reset_complete))
             }
 
             HomeScreen.Effect.ShowCompletionResetNoChangesSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.routine_settings_reset_no_changes), showSnackbar)
+                showSnackbar(getString(Res.string.routine_settings_reset_no_changes))
+            }
+
+            HomeScreen.Effect.ShowFirstStreakGuideSnackbar -> {
+                showSnackbar(getString(Res.string.home_first_streak_guide))
+            }
+
+            HomeScreen.Effect.ShowFirstRoutineCompletionGuideSnackbar -> {
+                showSnackbar(getString(Res.string.home_first_routine_completion_guide))
             }
 
             HomeScreen.Effect.ShowMainGoalToast -> {
-                showToast(getString(Res.string.please_input_main_goal))
+                showSnackbar(getString(Res.string.please_input_main_goal))
             }
 
             HomeScreen.Effect.OpenSupportMail -> {
@@ -346,11 +371,13 @@ private fun HandleHomeEffects(
                         ),
                     )
                 if (result != SupportMailOpenResult.OPENED) {
-                    showSnackbarForDuration(
-                        getString(Res.string.settings_contact_fallback),
-                        showSnackbar,
-                    )
+                    showSnackbar(getString(Res.string.settings_contact_fallback))
                 }
+            }
+
+            HomeScreen.Effect.RequestInAppReview -> {
+                val launched = inAppReviewGateway.requestReview()
+                state.eventSink(HomeScreen.Event.InAppReviewAttempted(launched))
             }
 
             is HomeScreen.Effect.PlayTaskCompletionHaptic -> Unit
@@ -369,13 +396,22 @@ private fun HandleHomeEffects(
 
         when (request) {
             HomeScreen.ImageRequest.Share -> {
-                imageHandlerProvider.externalShareForBitmap(homeGraphicsLayer.toImageBitmap())
+                if (state.bandalartData != null && state.bandalartCellData != null) {
+                    // 오프스크린 9:16 스토리 카드의 컴포지션과 draw 기록이 완료된 뒤 비트맵을 추출한다.
+                    withFrameNanos { }
+                    imageHandlerProvider.externalShareForBitmap(
+                        bitmap = storyShareGraphicsLayer.toImageBitmap(),
+                        onShareCompleted = { completed ->
+                            currentEventSink(HomeScreen.Event.ShareSheetCompleted(completed))
+                        },
+                    )
+                }
                 state.eventSink(HomeScreen.Event.ImageRequestHandled)
             }
 
             HomeScreen.ImageRequest.Save -> {
                 imageHandlerProvider.saveImageToGallery(completeGraphicsLayer.toImageBitmap())
-                showToast(getString(Res.string.save_bandalart_image))
+                showSnackbar(getString(Res.string.save_bandalart_image))
                 state.eventSink(HomeScreen.Event.ImageRequestHandled)
             }
 
@@ -393,17 +429,7 @@ private fun HandleHomeEffects(
 
 private const val TASK_COMPLETION_HAPTIC_MILLIS = 50
 private const val DAILY_RESET_CHECK_INTERVAL_MILLIS = 60_000L
-
-private suspend fun showSnackbarForDuration(
-    message: String,
-    showSnackbar: suspend (String) -> Boolean,
-) {
-    coroutineScope {
-        val snackbarJob = launch { showSnackbar(message) }
-        delay(SNACKBAR_DURATION_MILLIS)
-        snackbarJob.cancel()
-    }
-}
+private const val HOME_HAZE_KEY = "home"
 
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
@@ -415,13 +441,13 @@ internal fun HomeContent(
     showRoutineSettingsTooltip: Boolean,
     completionStreak: Int,
     showTaskCompletionTooltip: Boolean,
+    templateRevealEnabled: Boolean = false,
     isBannerCreativeVisible: Boolean,
     eventSink: (HomeScreen.Event) -> Unit,
-    homeGraphicsLayer: GraphicsLayer,
     completeGraphicsLayer: GraphicsLayer,
     updateSnackbarHostState: SnackbarHostState,
     bannerAdHost: BannerAdHost,
-    glassBackdrop: LayerBackdrop,
+    homeHazeState: HazeState,
     modifier: Modifier = Modifier,
 ) {
     val isContentReady = bandalartCellData != null && bandalartData != null
@@ -443,9 +469,9 @@ internal fun HomeContent(
                     showRoutineSettingsTooltip = showRoutineSettingsTooltip,
                     completionStreak = completionStreak,
                     showTaskCompletionTooltip = showTaskCompletionTooltip,
+                    templateRevealEnabled = templateRevealEnabled,
                     isBannerCreativeVisible = isBannerCreativeVisible,
                     eventSink = eventSink,
-                    homeGraphicsLayer = homeGraphicsLayer,
                     completeGraphicsLayer = completeGraphicsLayer,
                     updateSnackbarHostState = updateSnackbarHostState,
                     bannerAdHost = bannerAdHost,
@@ -473,7 +499,6 @@ internal fun HomeContent(
                                     },
                                     onHomeUiAction = eventSink,
                                     modifier = headerModifier.onSizeChanged { headerHeight = with(density) { it.height.toDp() } },
-                                    dropDownMenuBackdrop = glassBackdrop,
                                 )
                             }
                         }
@@ -486,6 +511,7 @@ internal fun HomeContent(
                                     onTaskCompletionTooltipDismissed = {
                                         eventSink(HomeScreen.Event.DismissTaskCompletionTooltip)
                                     },
+                                    templateRevealEnabled = templateRevealEnabled,
                                     onHomeUiAction = eventSink,
                                     modifier =
                                         Modifier
@@ -495,7 +521,7 @@ internal fun HomeContent(
                             }
                         }
                         val shareButton: @Composable (Modifier) -> Unit = { shareModifier ->
-                            if (isContentReady) {
+                            if (LocalPlatformFeatures.current.isImageShareVisible && isContentReady) {
                                 HomeShareButton(
                                     onShareButtonClick = {
                                         eventSink(HomeScreen.Event.RequestShare)
@@ -512,7 +538,13 @@ internal fun HomeContent(
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .then(if (isCupertino) Modifier.layerBackdrop(glassBackdrop) else Modifier),
+                                    .then(
+                                        if (isCupertino) {
+                                            Modifier.hazeSource(homeHazeState, zIndex = HOME_HAZE_SOURCE_Z_INDEX, key = HOME_HAZE_KEY)
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
                         ) {
                             Column(
                                 modifier =
@@ -558,7 +590,6 @@ internal fun HomeContent(
                                     ) {
                                         Box {
                                             Row(
-                                                modifier = Modifier.captureBandalartToGraphicsLayer(homeGraphicsLayer),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 // 표 상자 안쪽 좌측 여백만큼 정보 열 시작에도 여백을 줘 좌우 여백을 맞춘다.
@@ -593,11 +624,7 @@ internal fun HomeContent(
                                             viewportHeight - topBarHeight - headerHeight - shareButtonHeight - 16.dp - 32.dp,
                                             MIN_SINGLE_COLUMN_BOARD_SIZE,
                                         )
-                                    Column(
-                                        modifier =
-                                            Modifier
-                                                .captureBandalartToGraphicsLayer(homeGraphicsLayer),
-                                    ) {
+                                    Column {
                                         header(Modifier)
                                         chart(boardSize)
                                         Spacer(modifier = Modifier.height(16.dp))
@@ -613,13 +640,13 @@ internal fun HomeContent(
                             HomeTopBar(
                                 bandalartCount = bandalartListSize,
                                 onHomeUiAction = eventSink,
-                                backdrop = glassBackdrop,
+                                hazeState = homeHazeState,
                                 modifier = Modifier.align(Alignment.TopCenter),
                             )
-                            if (isContentReady && !isWide) {
+                            if (LocalPlatformFeatures.current.isImageShareVisible && isContentReady && !isWide) {
                                 HomeShareButton(
                                     onShareButtonClick = { eventSink(HomeScreen.Event.RequestShare) },
-                                    backdrop = glassBackdrop,
+                                    hazeState = homeHazeState,
                                     // 표 크기 계산이 떠 있는 버튼 높이만큼 비워 두도록 측정한다. 넓은 세로 화면(iPad)에서 표와 겹치지 않게 한다.
                                     modifier =
                                         Modifier
@@ -630,7 +657,7 @@ internal fun HomeContent(
                             }
                         }
 
-                        SnackbarHost(
+                        UpdateSnackbarHost(
                             hostState = updateSnackbarHostState,
                             modifier = Modifier.align(Alignment.BottomCenter),
                         )
@@ -657,9 +684,9 @@ private fun ShortWideHomeContent(
     showRoutineSettingsTooltip: Boolean,
     completionStreak: Int,
     showTaskCompletionTooltip: Boolean,
+    templateRevealEnabled: Boolean = false,
     isBannerCreativeVisible: Boolean,
     eventSink: (HomeScreen.Event) -> Unit,
-    homeGraphicsLayer: GraphicsLayer,
     completeGraphicsLayer: GraphicsLayer,
     updateSnackbarHostState: SnackbarHostState,
     bannerAdHost: BannerAdHost,
@@ -671,12 +698,8 @@ private fun ShortWideHomeContent(
         )
     val infoWidth = viewportWidth - boardSize - BOARD_HORIZONTAL_PADDING
     Box(modifier = Modifier.fillMaxSize()) {
-        // 공유 이미지에는 정보 열과 표만 들어가도록 상단 바·공유 버튼·광고는 캡처 영역 밖에 겹쳐 둔다.
         Row(
-            modifier =
-                Modifier
-                    .fillMaxHeight()
-                    .captureBandalartToGraphicsLayer(homeGraphicsLayer),
+            modifier = Modifier.fillMaxHeight(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -711,6 +734,7 @@ private fun ShortWideHomeContent(
                         onTaskCompletionTooltipDismissed = {
                             eventSink(HomeScreen.Event.DismissTaskCompletionTooltip)
                         },
+                        templateRevealEnabled = templateRevealEnabled,
                         onHomeUiAction = eventSink,
                         modifier =
                             Modifier
@@ -732,7 +756,7 @@ private fun ShortWideHomeContent(
                 onHomeUiAction = eventSink,
             )
             Spacer(modifier = Modifier.weight(1f))
-            if (bandalartData != null && bandalartCellData != null) {
+            if (LocalPlatformFeatures.current.isImageShareVisible && bandalartData != null && bandalartCellData != null) {
                 HomeShareButton(
                     onShareButtonClick = {
                         eventSink(HomeScreen.Event.RequestShare)
@@ -746,12 +770,91 @@ private fun ShortWideHomeContent(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        SnackbarHost(
+        UpdateSnackbarHost(
             hostState = updateSnackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
 }
+
+@Composable
+private fun UpdateSnackbarHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
+    SnackbarHost(
+        hostState = hostState,
+        modifier = modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+        snackbar = { data -> UpdateSnackbar(data = data) },
+    )
+}
+
+@Composable
+private fun UpdateSnackbar(
+    data: SnackbarData,
+    modifier: Modifier = Modifier,
+) {
+    val overlayStyle = bandalartOverlayTextStyle()
+    val reduceMotion = isReduceMotionEnabled()
+    val entranceProgress = remember { Animatable(if (reduceMotion) 1f else 0f) }
+
+    LaunchedEffect(data, reduceMotion) {
+        if (reduceMotion) {
+            entranceProgress.snapTo(1f)
+        } else {
+            entranceProgress.snapTo(0f)
+            entranceProgress.animateTo(1f, tween(UPDATE_SNACKBAR_ENTRANCE_MILLIS, easing = EaseOutBack))
+        }
+    }
+
+    Surface(
+        modifier =
+            modifier
+                .widthIn(min = 120.dp, max = 360.dp)
+                .graphicsLayer {
+                    val progress = if (reduceMotion) 1f else entranceProgress.value
+                    val scale = UPDATE_SNACKBAR_START_SCALE + (1f - UPDATE_SNACKBAR_START_SCALE) * progress
+                    scaleX = scale
+                    scaleY = scale
+                    translationY = UPDATE_SNACKBAR_SLIDE_DISTANCE.toPx() * (1f - progress)
+                    alpha = progress.coerceIn(0f, 1f)
+                },
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.94f),
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        shadowElevation = 8.dp,
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.12f)),
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 20.dp, top = 8.dp, end = if (data.visuals.actionLabel != null) 8.dp else 20.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = data.visuals.message,
+                color = MaterialTheme.colorScheme.inverseOnSurface,
+                style = overlayStyle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).padding(vertical = 4.dp),
+            )
+            data.visuals.actionLabel?.let { actionLabel ->
+                Spacer(modifier = Modifier.width(8.dp))
+                TextButton(onClick = { data.performAction() }) {
+                    Text(
+                        text = actionLabel,
+                        color = MaterialTheme.colorScheme.inversePrimary,
+                        style = overlayStyle.copy(fontWeight = FontWeight.W700),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val UPDATE_SNACKBAR_ENTRANCE_MILLIS = 320
+private const val UPDATE_SNACKBAR_START_SCALE = 0.90f
+private val UPDATE_SNACKBAR_SLIDE_DISTANCE = 18.dp
 
 @Composable
 internal fun Modifier.captureBandalartToGraphicsLayer(graphicsLayer: GraphicsLayer): Modifier =
@@ -782,11 +885,10 @@ private fun HomeScreenPreview() {
             showTaskCompletionTooltip = false,
             isBannerCreativeVisible = true,
             eventSink = {},
-            homeGraphicsLayer = rememberGraphicsLayer(),
             completeGraphicsLayer = rememberGraphicsLayer(),
             updateSnackbarHostState = remember { SnackbarHostState() },
             bannerAdHost = com.nexters.bandalart.core.common.NoOpBannerAdHost,
-            glassBackdrop = rememberDefaultBackdrop(),
+            homeHazeState = rememberHazeState(),
         )
     }
 }

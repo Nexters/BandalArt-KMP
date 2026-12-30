@@ -17,7 +17,8 @@
 package com.nexters.bandalart.core.database
 
 import android.content.Context
-import androidx.room.Room
+import androidx.room3.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
@@ -91,6 +92,7 @@ class BandalartDatabaseMigrationTest {
                 Room
                     .databaseBuilder(context, BandalartDatabase::class.java, databaseName)
                     .addBandalartMigrations()
+                    .setDriver(AndroidSQLiteDriver())
                     .build()
             try {
                 val migrated = database.bandalartDao.getBandalart(1L)

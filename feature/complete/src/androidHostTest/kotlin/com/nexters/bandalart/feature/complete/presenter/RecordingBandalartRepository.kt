@@ -52,6 +52,11 @@ internal class RecordingBandalartRepository : BandalartRepository {
 
     override suspend fun createBandalart(templateId: BandalartTemplateId?): BandalartEntity? = error("Not used")
 
+    override suspend fun applyTemplateToBandalart(
+        bandalartId: Long,
+        templateId: BandalartTemplateId,
+    ): BandalartEntity? = error("Not used")
+
     override fun getBandalartList(): Flow<List<BandalartEntity>> = emptyFlow()
 
     override suspend fun getBandalart(bandalartId: Long): BandalartEntity = error("Not used")

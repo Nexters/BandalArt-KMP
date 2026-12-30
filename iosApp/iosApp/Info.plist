@@ -19,6 +19,11 @@
        <string>ko</string>
        <string>en</string>
        <string>ja</string>
+       <string>zh-Hant</string>
+       <string>zh-Hans</string>
+       <string>es</string>
+       <string>de</string>
+       <string>fr</string>
     </array>
     <key>CFBundleName</key>
     <string>$(PRODUCT_NAME)</string>
@@ -36,7 +41,7 @@
     <key>CFBundlePackageType</key>
     <string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.9.0</string>
+    <string>1.11.3</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>CADisableMinimumFrameDurationOnPhone</key>

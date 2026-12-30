@@ -9,15 +9,18 @@ internal class KmpFirebasePlugin : BuildLogicPlugin(
 
         kotlin {
             with(sourceSets) {
-                commonMain.dependencies {
+                androidMain.dependencies {
+                    implementation(firebaseBom)
+                    implementation(libs.firebase.common)
                     implementation(libs.kmp.firebase.analytics)
                     implementation(libs.kmp.firebase.crashlytics)
                     implementation(libs.kmp.firebase.config)
                 }
 
-                androidMain.dependencies {
-                    implementation(firebaseBom)
-                    implementation(libs.firebase.common)
+                iosMain.dependencies {
+                    implementation(libs.kmp.firebase.analytics)
+                    implementation(libs.kmp.firebase.crashlytics)
+                    implementation(libs.kmp.firebase.config)
                 }
             }
         }

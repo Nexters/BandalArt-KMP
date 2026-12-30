@@ -13,6 +13,19 @@
     <!-- Onboarding.kt -->
     <string name="onboarding_first_title">복잡하고 막막한\n만다라트 계획표는 이제 안녕!</string>
     <string name="onboarding_second_title">이제 반다라트와 함께\n부담 없이 계획을 세워봐요</string>
+    <string name="onboarding_page_position">전체 %2$d단계 중 %1$d단계</string>
+    <string name="onboarding_templates_title">템플릿으로 가볍게 시작해요</string>
+    <string name="onboarding_templates_message">‘%1$s’에서 원하는 템플릿을 고르고 내 목표에 맞게 바꿔 보세요.</string>
+    <string name="onboarding_template_job">취업 준비</string>
+    <string name="onboarding_template_workout">운동 습관</string>
+    <string name="onboarding_template_study">공부 계획</string>
+    <string name="onboarding_template_money">재테크 습관</string>
+    <string name="onboarding_template_travel">여행 준비</string>
+    <string name="onboarding_template_new_year">새해 목표</string>
+    <string name="onboarding_template_eating">건강한 식습관</string>
+    <string name="onboarding_template_reading">독서 습관</string>
+    <string name="onboarding_template_home">집 정리</string>
+    <string name="onboarding_template_routine">하루 루틴</string>
     <string name="onboarding_start">시작하기</string>
     <string name="onboarding_record_title">작은 실천이 쌓이는 걸\n확인해요</string>
     <string name="onboarding_record_message">완료한 날과 할 일이 기록으로 남아요.\n나의 꾸준함을 한눈에 돌아보세요.</string>
@@ -46,6 +59,10 @@
     <string name="home_empty_title">메인목표를 입력해주세요</string>
     <string name="home_complete_ratio">달성률 %1$d%</string>
     <string name="home_completion_streak">🔥 %1$d일 연속</string>
+    <string name="home_completion_streak_empty">오늘 첫 기록</string>
+    <string name="home_daily_reset_badge">매일 반복</string>
+    <string name="home_first_streak_guide">오늘 첫 기록! 내일도 하나 완료하면 연속 기록이 쌓여요</string>
+    <string name="home_first_routine_completion_guide">오늘 완료! 내일 다시 체크할 수 있어요</string>
     <string name="home_complete">달성 완료!</string>
 
     <!-- BandalartChart.kt -->
@@ -79,6 +96,9 @@
     <string name="settings_theme_dark">다크 모드</string>
     <string name="settings_cloud_backup_body">데이터를 백업하거나 백업에서 복원해요</string>
     <string name="settings_app_info">앱 정보</string>
+    <string name="settings_liquid_glass">Liquid Glass 효과</string>
+    <string name="settings_liquid_glass_body">끄면 버튼과 시트를 불투명하게 표시해요</string>
+    <string name="settings_onboarding_replay">온보딩 다시 보기</string>
     <string name="settings_contact">문의하기</string>
     <string name="settings_contact_subject">[반다라트 문의]</string>
     <string name="settings_contact_body">문의 내용을 작성해 주세요.\n\n---\n앱 버전: %1$s\n운영체제: %2$s</string>
@@ -207,6 +227,7 @@
     <string name="rewarded_ad_unavailable">광고를 불러오지 못해 광고 없이 계속할게요.</string>
     <string name="rewarded_slot_error">반다라트 슬롯을 확인하지 못했어요. 다시 시도해 주세요.</string>
     <string name="save_bandalart_image">반다라트가 갤러리에 저장되었어요.</string>
+    <string name="save_bandalart_image_failed">이미지를 저장하지 못했어요. 다시 시도해 주세요.</string>
     <string name="delete_bandalart">반다라트가 삭제되었어요.</string>
 
     <!-- image descrption -->
@@ -257,6 +278,7 @@
     <string name="bandalart_create_title">새 반다라트 만들기</string>
     <string name="bandalart_create_direct_title">직접 만들기</string>
     <string name="bandalart_create_direct_summary">빈 반다라트부터 자유롭게 채워요</string>
+    <string name="bandalart_create_direct_guide">가운데 메인 목표를 눌러 시작해 보세요</string>
     <string name="bandalart_create_template_section">템플릿으로 빠르게 시작</string>
     <string name="bandalart_create_template_request">원하는 템플릿 요청하기</string>
     <string name="back_description">뒤로 가기</string>

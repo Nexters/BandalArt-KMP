@@ -50,6 +50,9 @@ fun String.toFormatDate(locale: Locale): String {
         Language.ENGLISH -> "~$year, $month/$day"
         Language.KOREAN -> "~${year}년 ${month}월 ${day}일"
         Language.JAPANESE -> "~${year}年 ${month}月 ${day}日"
+        Language.CHINESE_TRADITIONAL, Language.CHINESE_SIMPLIFIED -> "~${year}年${month}月${day}日"
+        Language.SPANISH, Language.FRENCH -> "~$day/$month/$year"
+        Language.GERMAN -> "~$day.$month.$year"
     }
 }
 
@@ -59,6 +62,9 @@ fun String.toStringLocalDateTime(locale: Locale): String {
         Language.ENGLISH -> "${dueDate.year}, ${dueDate.monthValue}/${dueDate.dayOfMonth}"
         Language.KOREAN -> "${dueDate.year}년 ${dueDate.monthValue}월 ${dueDate.dayOfMonth}일"
         Language.JAPANESE -> "${dueDate.year}年 ${dueDate.monthValue}月 ${dueDate.dayOfMonth}日"
+        Language.CHINESE_TRADITIONAL, Language.CHINESE_SIMPLIFIED -> "${dueDate.year}年${dueDate.monthValue}月${dueDate.dayOfMonth}日"
+        Language.SPANISH, Language.FRENCH -> "${dueDate.dayOfMonth}/${dueDate.monthValue}/${dueDate.year}"
+        Language.GERMAN -> "${dueDate.dayOfMonth}.${dueDate.monthValue}.${dueDate.year}"
     }
 }
 

@@ -84,7 +84,7 @@ jobs:
             -   name: Setup Android SDK
                 uses: android-actions/setup-android@v4
                 with:
-                    packages: platform-tools platforms;android-37.1
+                    packages: platform-tools platforms;android-37.2
 
             -   name: Setup Gradle
                 uses: gradle/actions/setup-gradle@v6
@@ -115,6 +115,58 @@ jobs:
         steps:
             -   uses: actions/checkout@v7
 
+            # Keep the complete release validation on this required macOS job.
+            # A separate runner allocation can stall otherwise green PRs.
+            -   name: Setup Ruby
+                uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1
+                with:
+                    bundler-cache: true
+
+            -   name: Install pinned actionlint
+                run: |
+                    set -euo pipefail
+                    case "$(uname -m)" in
+                        arm64)
+                            ACTIONLINT_ARCHIVE=actionlint_1.7.7_darwin_arm64.tar.gz
+                            ACTIONLINT_SHA256=2693315b9093aeacb4ebd91a993fea54fc215057bf0da2659056b4bc033873db
+                            ;;
+                        x86_64)
+                            ACTIONLINT_ARCHIVE=actionlint_1.7.7_darwin_amd64.tar.gz
+                            ACTIONLINT_SHA256=28e5de5a05fc558474f638323d736d822fff183d2d492f0aecb2b73cc44584f5
+                            ;;
+                        *)
+                            echo "Unsupported runner architecture" >&2
+                            exit 1
+                            ;;
+                    esac
+                    curl --fail --silent --show-error --location \
+                        "https://github.com/rhysd/actionlint/releases/download/v1.7.7/$ACTIONLINT_ARCHIVE" \
+                        --output "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE"
+                    printf '%s  %s\n' \
+                        "$ACTIONLINT_SHA256" \
+                        "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" | shasum -a 256 --check
+                    tar -xzf "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" -C "$RUNNER_TEMP" actionlint
+
+            -   name: Run release CD validation
+                run: |
+                    "$RUNNER_TEMP/actionlint" \
+                        .github/workflows/android-ci.yml \
+                        .github/workflows/ios-cache-seed.yml \
+                        .github/workflows/play-store-screenshots.yml \
+                        .github/workflows/release-cd.yml
+                    bundle exec ruby fastlane/test/app_store_connect_builds_test.rb
+                    bundle exec ruby fastlane/test/plist_file_test.rb
+                    bundle exec ruby fastlane/test/provisioning_profile_test.rb
+                    bundle exec ruby fastlane/test/signing_configuration_test.rb
+                    bundle exec ruby fastlane/test/testflight_test_ads_test.rb
+                    bundle exec ruby fastlane/test/ios_ci_cache_test.rb
+                    bundle exec ruby fastlane/test/android_update_priority_test.rb
+                    bundle exec ruby fastlane/test/android_version_test.rb
+                    python3 -m unittest scripts.tests.test_play_release_scripts
+                    python3 -m unittest scripts.tests.test_play_screenshot_upload
+                    bundle exec fastlane lanes
+                    xmllint --noout iosApp/iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme
+
             -   name: Setup JDK 21
                 uses: actions/setup-java@v5
                 with:
@@ -124,7 +176,7 @@ jobs:
             -   name: Setup Android SDK
                 uses: android-actions/setup-android@v4
                 with:
-                    packages: platform-tools platforms;android-37.1
+                    packages: platform-tools platforms;android-37.2
 
             -   name: Setup Gradle
                 uses: gradle/actions/setup-gradle@v6
@@ -162,7 +214,7 @@ jobs:
             -   name: Setup Android SDK
                 uses: android-actions/setup-android@v4
                 with:
-                    packages: platform-tools platforms;android-37.1
+                    packages: platform-tools platforms;android-37.2
 
             -   name: Setup Gradle
                 uses: gradle/actions/setup-gradle@v6
@@ -191,6 +243,7 @@ jobs:
         env:
             DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
             IOS_DERIVED_DATA_PATH: ${{ github.workspace }}/build/ios-derived-data
+            GRADLE_OPTS: "-Dorg.gradle.daemon=true"
 
         steps:
             -   uses: actions/checkout@v7
@@ -204,7 +257,7 @@ jobs:
             -   name: Setup Android SDK
                 uses: android-actions/setup-android@v4
                 with:
-                    packages: platform-tools platforms;android-37.1
+                    packages: platform-tools platforms;android-37.2
 
             -   name: Setup Gradle
                 uses: gradle/actions/setup-gradle@v6
@@ -252,9 +305,33 @@ jobs:
                         ${{ env.IOS_DERIVED_DATA_PATH }}/Build/Products/Debug-iphonesimulator/IosWidgetShared.framework
                     key: ios-kmp-frameworks-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode-version.outputs.hash }}-${{ hashFiles('iosWidgetShared/**', 'composeApp/**', 'core/**', 'feature/**', 'build-logic/**', '*.gradle.kts', 'gradle/**', 'gradle.properties') }}
 
-            -   name: Reuse cached Kotlin frameworks
-                if: steps.kmp-framework-cache.outputs.cache-hit == 'true'
-                run: ruby fastlane/scripts/prepare_cached_kmp_frameworks.rb iosApp/iosApp.xcodeproj/project.pbxproj
+            -   name: Report iOS cache restore results
+                env:
+                    DEPENDENCY_CACHE_HIT: ${{ steps.ios-dependency-cache.outputs.cache-hit }}
+                    DEPENDENCY_CACHE_KEY: ${{ steps.ios-dependency-cache.outputs.cache-matched-key }}
+                    BUILD_CACHE_HIT: ${{ steps.ios-build-cache.outputs.cache-hit }}
+                    BUILD_CACHE_KEY: ${{ steps.ios-build-cache.outputs.cache-matched-key }}
+                    KMP_CACHE_HIT: ${{ steps.kmp-framework-cache.outputs.cache-hit }}
+                    KMP_CACHE_KEY: ${{ steps.kmp-framework-cache.outputs.cache-matched-key }}
+                run: |
+                    report_cache() {
+                        if test "$2" = "true"; then
+                            printf -- '- %s: exact hit\n' "$1"
+                        elif test -n "$3"; then
+                            printf -- '- %s: fallback hit\n' "$1"
+                        else
+                            printf -- '- %s: miss\n' "$1"
+                        fi
+                    }
+                    {
+                        printf '## iOS cache restore results\n'
+                        report_cache 'Dependencies' "$DEPENDENCY_CACHE_HIT" "$DEPENDENCY_CACHE_KEY"
+                        report_cache 'Xcode intermediates' "$BUILD_CACHE_HIT" "$BUILD_CACHE_KEY"
+                        report_cache 'Kotlin frameworks' "$KMP_CACHE_HIT" "$KMP_CACHE_KEY"
+                    } | tee -a "$GITHUB_STEP_SUMMARY"
+
+            -   name: Reuse cached Kotlin frameworks or time their build
+                run: ruby fastlane/scripts/prepare_cached_kmp_frameworks.rb iosApp/iosApp.xcodeproj/project.pbxproj --timing
 
             -   name: Generate build properties
                 env:
@@ -268,18 +345,6 @@ jobs:
                     printf 'KEY_ALIAS=%s\n' "$KEY_ALIAS" >> keystore.properties
                     printf 'KEY_PASSWORD=%s\n' "$KEY_PASSWORD" >> keystore.properties
 
-            # Wait for boot completion right before launch so the simulator boots while the app builds.
-            -   name: Start iOS simulator boot
-                run: |
-                    SIMULATOR_UDID="$(
-                        xcrun simctl list devices available -j |
-                            jq -r '[.devices[][] | select(.isAvailable == true and (.name | startswith("iPhone")))] | first | .udid'
-                    )"
-                    test -n "$SIMULATOR_UDID"
-                    test "$SIMULATOR_UDID" != "null"
-                    xcrun simctl boot "$SIMULATOR_UDID" 2>/dev/null || true
-                    printf 'SIMULATOR_UDID=%s\n' "$SIMULATOR_UDID" >> "$GITHUB_ENV"
-
             -   name: Build iOS host app
                 run: |
                     printf 'IOS_BUILD_STARTED=%s\n' "$(date +%s)" >> "$GITHUB_ENV"
@@ -289,13 +354,21 @@ jobs:
                         -scheme iosApp \
                         -configuration Debug \
                         -sdk iphonesimulator \
-                        -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+                        -destination "generic/platform=iOS Simulator" \
                         -derivedDataPath "$IOS_DERIVED_DATA_PATH" \
                         -showBuildTimingSummary \
                         ARCHS=arm64 \
+                        ONLY_ACTIVE_ARCH=YES \
                         CODE_SIGNING_ALLOWED=NO \
                         OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED="${{ steps.kmp-framework-cache.outputs.cache-hit == 'true' && 'YES' || 'NO' }}" \
                         build 2>&1 | tee "$RUNNER_TEMP/ios-xcodebuild.log"
+
+            -   name: Stop Gradle daemon
+                if: always()
+                run: |
+                    if pgrep -f 'org\.gradle\.launcher\.daemon\.bootstrap\.GradleDaemon' >/dev/null 2>&1; then
+                        ./gradlew --stop || true
+                    fi
 
             -   name: Report iOS build performance
                 if: always()
@@ -330,7 +403,8 @@ jobs:
                         printf -- '- KMP frameworks: `%s`\n' "$(cache_state "$KMP_CACHE_HIT" "$KMP_CACHE_KEY")"
                         if test -f "$RUNNER_TEMP/ios-xcodebuild.log"; then
                             printf '\n```text\n'
-                            sed -n '/Build Timing Summary/,$p' "$RUNNER_TEMP/ios-xcodebuild.log" | head -40
+                            awk '/^KMP_TIMING module=(composeApp|iosWidgetShared) event=(start|end)( |$)/' "$RUNNER_TEMP/ios-xcodebuild.log"
+                            awk '/Build Timing Summary/{found=1} found && ++lines <= 40' "$RUNNER_TEMP/ios-xcodebuild.log"
                             printf '```\n'
                         fi
                     } >> "$GITHUB_STEP_SUMMARY"
@@ -343,8 +417,17 @@ jobs:
                         test -f "$APP_BUNDLE/$locale.lproj/Localizable.strings"
                     done
 
-            -   name: Wait for iOS simulator boot
-                run: xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+            -   name: Boot iOS simulator
+                run: |
+                    SIMULATOR_UDID="$(
+                        xcrun simctl list devices available -j |
+                            jq -r '[.devices[][] | select(.isAvailable == true and (.name | startswith("iPhone")))] | first | .udid'
+                    )"
+                    test -n "$SIMULATOR_UDID"
+                    test "$SIMULATOR_UDID" != "null"
+                    printf 'SIMULATOR_UDID=%s\n' "$SIMULATOR_UDID" >> "$GITHUB_ENV"
+                    xcrun simctl boot "$SIMULATOR_UDID" 2>/dev/null || true
+                    xcrun simctl bootstatus "$SIMULATOR_UDID" -b
 
             -   name: Launch iOS app
                 run: |
@@ -357,6 +440,10 @@ jobs:
                         sleep 1
                     done
                     xcrun simctl terminate "$SIMULATOR_UDID" com.nexters.bandalart.iosApp
+
+            -   name: Shutdown iOS simulator
+                if: ${{ always() && env.SIMULATOR_UDID != '' }}
+                run: xcrun simctl shutdown "$SIMULATOR_UDID" 2>/dev/null || true
 
             -   name: Save iOS dependency cache
                 if: ${{ success() && steps.ios-dependency-cache.outputs.cache-hit != 'true' }}
@@ -388,66 +475,6 @@ jobs:
                         ${{ env.IOS_DERIVED_DATA_PATH }}/Build/Products/Debug-iphonesimulator/IosWidgetShared.framework
                     key: ${{ steps.kmp-framework-cache.outputs.cache-primary-key }}
 
-    release_cd:
-        name: Release CD validation
-        runs-on: xcode-27
-        timeout-minutes: 15
-        env:
-            DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
-        if: ${{ !github.event.pull_request.draft && !contains(github.event.pull_request.labels.*.name, 'skip-ci') }}
-
-        steps:
-            -   uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-
-            -   name: Setup Ruby
-                uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1
-                with:
-                    bundler-cache: true
-
-            -   name: Install pinned actionlint
-                run: |
-                    set -euo pipefail
-                    case "$(uname -m)" in
-                        arm64)
-                            ACTIONLINT_ARCHIVE=actionlint_1.7.7_darwin_arm64.tar.gz
-                            ACTIONLINT_SHA256=2693315b9093aeacb4ebd91a993fea54fc215057bf0da2659056b4bc033873db
-                            ;;
-                        x86_64)
-                            ACTIONLINT_ARCHIVE=actionlint_1.7.7_darwin_amd64.tar.gz
-                            ACTIONLINT_SHA256=28e5de5a05fc558474f638323d736d822fff183d2d492f0aecb2b73cc44584f5
-                            ;;
-                        *)
-                            echo "Unsupported runner architecture" >&2
-                            exit 1
-                            ;;
-                    esac
-                    curl --fail --silent --show-error --location \
-                        "https://github.com/rhysd/actionlint/releases/download/v1.7.7/$ACTIONLINT_ARCHIVE" \
-                        --output "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE"
-                    printf '%s  %s\n' \
-                        "$ACTIONLINT_SHA256" \
-                        "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" | shasum -a 256 --check
-                    tar -xzf "$RUNNER_TEMP/$ACTIONLINT_ARCHIVE" -C "$RUNNER_TEMP" actionlint
-
-            -   name: Run release CD validation
-                run: |
-                    "$RUNNER_TEMP/actionlint" \
-                        .github/workflows/android-ci.yml \
-                        .github/workflows/ios-cache-seed.yml \
-                        .github/workflows/play-store-screenshots.yml \
-                        .github/workflows/release-cd.yml
-                    bundle exec ruby fastlane/test/app_store_connect_builds_test.rb
-                    bundle exec ruby fastlane/test/plist_file_test.rb
-                    bundle exec ruby fastlane/test/provisioning_profile_test.rb
-                    bundle exec ruby fastlane/test/signing_configuration_test.rb
-                    bundle exec ruby fastlane/test/testflight_test_ads_test.rb
-                    bundle exec ruby fastlane/test/ios_ci_cache_test.rb
-                    bundle exec ruby fastlane/test/android_update_priority_test.rb
-                    python3 -m unittest scripts.tests.test_play_release_scripts
-                    python3 -m unittest scripts.tests.test_play_screenshot_upload
-                    bundle exec fastlane lanes
-                    xmllint --noout iosApp/iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme
-
     ci-build:
         name: ci-build
         runs-on: ubuntu-latest
@@ -458,7 +485,6 @@ jobs:
             - unit_tests
             - android
             - ios
-            - release_cd
 
         steps:
             -   name: Verify required jobs
@@ -467,15 +493,14 @@ jobs:
                     UNIT_TESTS_RESULT: ${{ needs.unit_tests.result }}
                     ANDROID_RESULT: ${{ needs.android.result }}
                     IOS_RESULT: ${{ needs.ios.result }}
-                    RELEASE_CD_RESULT: ${{ needs.release_cd.result }}
                     CHANGES_RESULT: ${{ needs.changes.result }}
                 run: |
                     test "$CHANGES_RESULT" = "success"
                     test "$QUALITY_RESULT" = "success"
+                    # Includes the full Release CD validation before unit tests.
                     test "$UNIT_TESTS_RESULT" = "success"
                     test "$ANDROID_RESULT" = "success"
                     case "$IOS_RESULT" in
                         success|skipped) ;;
                         *) exit 1 ;;
                     esac
-                    test "$RELEASE_CD_RESULT" = "success"

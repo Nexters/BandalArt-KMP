@@ -40,6 +40,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -62,6 +63,7 @@ import bandalart.core.designsystem.generated.resources.backup_title
 import bandalart.core.designsystem.generated.resources.clear_description
 import bandalart.core.designsystem.generated.resources.ic_cloud_download
 import bandalart.core.designsystem.generated.resources.ic_notifications_outlined
+import bandalart.core.designsystem.generated.resources.ic_replay
 import bandalart.core.designsystem.generated.resources.settings_app_info
 import bandalart.core.designsystem.generated.resources.settings_appearance
 import bandalart.core.designsystem.generated.resources.settings_cloud_backup_body
@@ -75,6 +77,9 @@ import bandalart.core.designsystem.generated.resources.settings_deadline_reminde
 import bandalart.core.designsystem.generated.resources.settings_deadline_reminder_overflow
 import bandalart.core.designsystem.generated.resources.settings_deadline_reminder_section
 import bandalart.core.designsystem.generated.resources.settings_contact
+import bandalart.core.designsystem.generated.resources.settings_liquid_glass
+import bandalart.core.designsystem.generated.resources.settings_liquid_glass_body
+import bandalart.core.designsystem.generated.resources.settings_onboarding_replay
 import bandalart.core.designsystem.generated.resources.settings_privacy_options
 import bandalart.core.designsystem.generated.resources.settings_theme_dark
 import bandalart.core.designsystem.generated.resources.settings_theme_light
@@ -86,6 +91,7 @@ import bandalart.core.designsystem.generated.resources.settings_weekly_review_op
 import bandalart.core.designsystem.generated.resources.settings_weekly_review_reminder
 import bandalart.core.designsystem.generated.resources.settings_weekly_review_reminder_body
 import bandalart.core.designsystem.generated.resources.settings_weekly_review_reminder_dialog_title
+import com.nexters.bandalart.core.ui.component.BandalartGlassIconButton
 import com.nexters.bandalart.core.ui.component.BandalartSheetContent
 import com.nexters.bandalart.core.ui.component.bandalartSheetContainerColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetBackgroundColor
@@ -95,17 +101,20 @@ import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.domain.entity.ThemeMode
 import com.nexters.bandalart.core.domain.notification.DeadlineNotificationAuthorizationStatus
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderSchedulingHealth
+import com.nexters.bandalart.core.ui.LocalPlatformFeatures
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartActionAlertDialog
 import com.nexters.bandalart.feature.home.ui.bottomSheetContentWindowInsets
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
-import zone.ien.hig.adaptive.AdaptiveIconButton
 import zone.ien.hig.adaptive.AdaptiveSwitch
+import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
+import zone.ien.hig.adaptive.Theme
+import zone.ien.hig.adaptive.currentTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalAdaptiveApi::class)
 @Composable
 internal fun SettingsBottomSheet(
     themeMode: ThemeMode,
@@ -114,6 +123,7 @@ internal fun SettingsBottomSheet(
     deadlineNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus,
     deadlineReminderSchedulingHealth: DeadlineReminderSchedulingHealth,
     weeklyReviewReminderEnabled: Boolean,
+    liquidGlassEnabled: Boolean,
     weeklyReviewNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus,
     appVersion: String,
     onHomeUiAction: (HomeScreen.Event) -> Unit,
@@ -121,6 +131,7 @@ internal fun SettingsBottomSheet(
     isPrivacyOptionsVisible: Boolean = false,
     onOpenPrivacyOptions: () -> Unit = {},
 ) {
+    val platformFeatures = LocalPlatformFeatures.current
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showDeadlineReminderConfirmation by remember { mutableStateOf(false) }
     var showDeadlineReminderTimePicker by remember { mutableStateOf(false) }
@@ -186,24 +197,36 @@ internal fun SettingsBottomSheet(
                         .padding(bottom = 24.dp),
             ) {
                 SettingsHeader(onCloseClick = { onHomeUiAction(HomeScreen.Event.DismissBottomSheet) })
-                SettingsSectionTitle(text = stringResource(Res.string.settings_appearance))
-                Column(
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ThemeMode.entries.forEach { mode ->
-                        ThemeModeRow(
-                            mode = mode,
-                            selected = mode == themeMode,
-                            onClick = { onHomeUiAction(HomeScreen.Event.SelectThemeMode(mode)) },
-                        )
+                if (platformFeatures.isThemeSelectable) {
+                    SettingsSectionTitle(text = stringResource(Res.string.settings_appearance))
+                    Column(
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ThemeMode.entries.forEach { mode ->
+                            ThemeModeRow(
+                                mode = mode,
+                                selected = mode == themeMode,
+                                onClick = { onHomeUiAction(HomeScreen.Event.SelectThemeMode(mode)) },
+                            )
+                        }
                     }
                 }
-                Spacer(modifier = Modifier.height(28.dp))
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
+                // Liquid Glass는 iOS(Cupertino)에서만 그리므로 Android에는 설정을 보이지 않는다.
+                if (currentTheme == Theme.Cupertino) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    LiquidGlassRow(
+                        enabled = liquidGlassEnabled,
+                        onToggle = { enabled -> onHomeUiAction(HomeScreen.Event.SetLiquidGlassEnabled(enabled)) },
+                    )
+                }
+                if (platformFeatures.isThemeSelectable) {
+                    Spacer(modifier = Modifier.height(28.dp))
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
                 if (deadlineNotificationAuthorizationStatus != DeadlineNotificationAuthorizationStatus.UNSUPPORTED) {
                     // 앱 설정이 켜져 있어도 권한을 아직 묻지 않았으면(재설치·복원, 권한 회수) 예약이 모두 취소된 상태라 꺼짐으로 보여 준다.
                     // 사용자가 다시 켜면 확인 팝업과 권한 요청을 거친다.
@@ -266,17 +289,24 @@ internal fun SettingsBottomSheet(
                     color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
-                SettingsCloudBackupRow(
-                    onClick = { onHomeUiAction(HomeScreen.Event.OpenCloudBackup) },
-                )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                )
+                if (platformFeatures.isCloudBackupVisible) {
+                    SettingsCloudBackupRow(
+                        onClick = { onHomeUiAction(HomeScreen.Event.OpenCloudBackup) },
+                    )
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
                 SettingsSectionTitle(text = stringResource(Res.string.settings_app_info))
-                SettingsContactRow(
-                    onClick = { onHomeUiAction(HomeScreen.Event.ContactSupport) },
+                SettingsOnboardingReplayRow(
+                    onClick = { onHomeUiAction(HomeScreen.Event.OpenOnboardingReplay) },
                 )
+                if (platformFeatures.isContactVisible) {
+                    SettingsContactRow(
+                        onClick = { onHomeUiAction(HomeScreen.Event.ContactSupport) },
+                    )
+                }
                 if (isPrivacyOptionsVisible) {
                     SettingsPrivacyOptionsRow(onClick = onOpenPrivacyOptions)
                 }
@@ -421,6 +451,44 @@ private fun WeeklyReviewReminderRow(
 
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
+private fun LiquidGlassRow(
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable { onToggle(!enabled) }
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.settings_liquid_glass),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 15.sp,
+                fontFamily = pretendardFontFamily(),
+                fontWeight = FontWeight.W600,
+            )
+            Text(
+                text = stringResource(Res.string.settings_liquid_glass_body),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                fontFamily = pretendardFontFamily(),
+                lineHeight = 18.sp,
+                modifier = Modifier.padding(top = 4.dp, end = 12.dp),
+            )
+        }
+        AdaptiveSwitch(
+            checked = enabled,
+            onCheckedChange = onToggle,
+        )
+    }
+}
+
+@OptIn(ExperimentalAdaptiveApi::class)
+@Composable
 private fun DeadlineReminderRow(
     enabled: Boolean,
     authorizationStatus: DeadlineNotificationAuthorizationStatus,
@@ -509,6 +577,43 @@ private fun SettingsPrivacyOptionsRow(onClick: () -> Unit) {
 }
 
 @Composable
+private fun SettingsOnboardingReplayRow(onClick: () -> Unit) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = vectorResource(Res.drawable.ic_replay),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Text(
+            text = stringResource(Res.string.settings_onboarding_replay),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 15.sp,
+            fontFamily = pretendardFontFamily(),
+            fontWeight = FontWeight.W600,
+            letterSpacing = (-0.3).sp,
+            lineHeight = 21.sp,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
 private fun SettingsContactRow(onClick: () -> Unit) {
     Row(
         modifier =
@@ -566,13 +671,28 @@ private fun SettingsHeader(onCloseClick: () -> Unit) {
             lineHeight = 28.sp,
         )
         Spacer(modifier = Modifier.weight(1f))
-        AdaptiveIconButton(onClick = onCloseClick) {
+        val closeIcon: @Composable () -> Unit = {
             Icon(
                 imageVector = Icons.Default.Clear,
                 contentDescription = stringResource(Res.string.clear_description),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
+        AdaptiveWidget(
+            material = {
+                IconButton(
+                    onClick = onCloseClick,
+                    content = closeIcon,
+                )
+            },
+            cupertino = {
+                BandalartGlassIconButton(
+                    onClick = onCloseClick,
+                    hazeState = null,
+                    content = closeIcon,
+                )
+            },
+        )
     }
 }
 

@@ -28,11 +28,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -44,9 +45,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.backup_back
 import bandalart.core.designsystem.generated.resources.backup_created
@@ -78,6 +77,8 @@ import com.nexters.bandalart.core.common.RewardedAdResult
 import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
+import com.nexters.bandalart.core.ui.component.BandalartGlassButton
+import com.nexters.bandalart.core.ui.component.BandalartGlassIconButton
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartActionAlertDialog
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.zacsweers.metro.AppScope
@@ -86,27 +87,16 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import zone.ien.hig.CupertinoLiquidButton
-import zone.ien.hig.CupertinoLiquidButtonDefaults
-import zone.ien.hig.ExperimentalCupertinoApi
-import zone.ien.hig.adaptive.AdaptiveButton
 import zone.ien.hig.adaptive.AdaptiveCircularProgressIndicator
-import zone.ien.hig.adaptive.AdaptiveIconButton
 import zone.ien.hig.adaptive.AdaptiveTextButton
 import zone.ien.hig.adaptive.AdaptiveWidget
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
-import zone.ien.hig.utils.rememberDefaultBackdrop
-
-private const val SNACKBAR_DURATION_MILLIS = 1500L
 
 @CircuitInject(CloudBackupScreen::class, AppScope::class)
 @Inject
-@OptIn(ExperimentalAdaptiveApi::class, ExperimentalCupertinoApi::class)
+@OptIn(ExperimentalAdaptiveApi::class)
 @Composable
 internal fun CloudBackup(
     state: CloudBackupUiState,
@@ -134,7 +124,7 @@ internal fun CloudBackup(
     LaunchedEffect(state.effect) {
         when (state.effect) {
             CloudBackupUiState.Effect.ShowAdUnavailableSnackbar -> {
-                showSnackbarForDuration(getString(Res.string.rewarded_ad_unavailable), showSnackbar)
+                showSnackbar(getString(Res.string.rewarded_ad_unavailable))
                 state.eventSink(CloudBackupUiState.Event.ConsumeEffect)
             }
             null -> Unit
@@ -190,14 +180,7 @@ internal fun CloudBackup(
                         style = MaterialTheme.typography.titleMedium,
                         fontFamily = pretendardFontFamily(),
                         fontWeight = FontWeight.SemiBold,
-                        autoSize =
-                            TextAutoSize.StepBased(
-                                minFontSize = 12.sp,
-                                maxFontSize = 16.sp,
-                                stepSize = 0.5.sp,
-                            ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     if (state.isLoading) {
                         Row(
@@ -208,14 +191,15 @@ internal fun CloudBackup(
                             AdaptiveCircularProgressIndicator()
                             Text(
                                 text = stringResource(Res.string.backup_loading),
-                                fontFamily = pretendardFontFamily(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                     state.result?.let { result ->
                         Text(
                             text = stringResource(result.messageResource()),
-                            fontFamily = pretendardFontFamily(),
+                            style = MaterialTheme.typography.bodyMedium,
                             color =
                                 if (result == CloudBackupUiState.Result.ERROR) {
                                     MaterialTheme.colorScheme.error
@@ -229,26 +213,32 @@ internal fun CloudBackup(
             }
             Spacer(modifier = Modifier.weight(1f))
             if (state.entryPoint == CloudBackupScreen.EntryPoint.SETTINGS) {
-                AdaptiveButton(
-                    onClick = { state.eventSink(CloudBackupUiState.Event.CreateBackup) },
-                    enabled = state.isSupported && !state.isLoading && state.rewardedAdRequestId == null,
-                    modifier = Modifier.fillMaxWidth(),
-                    adaptation = {
-                        cupertino {
-                            val primary = MaterialTheme.colorScheme.primary
-                            colors =
-                                CupertinoLiquidButtonDefaults.glassProminentButtonColors(
-                                    lightTintColor = primary,
-                                    darkTintColor = primary,
-                                )
-                        }
-                    },
-                ) {
+                val isCreateEnabled = state.isSupported && !state.isLoading && state.rewardedAdRequestId == null
+                val createLabel: @Composable RowScope.() -> Unit = {
                     Text(
                         text = stringResource(Res.string.backup_now),
                         fontFamily = pretendardFontFamily(),
                     )
                 }
+                AdaptiveWidget(
+                    material = {
+                        Button(
+                            onClick = { state.eventSink(CloudBackupUiState.Event.CreateBackup) },
+                            enabled = isCreateEnabled,
+                            modifier = Modifier.fillMaxWidth(),
+                            content = createLabel,
+                        )
+                    },
+                    cupertino = {
+                        BandalartGlassButton(
+                            onClick = { state.eventSink(CloudBackupUiState.Event.CreateBackup) },
+                            enabled = isCreateEnabled,
+                            modifier = Modifier.fillMaxWidth(),
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            content = createLabel,
+                        )
+                    },
+                )
             }
             val isRestoreEnabled =
                 state.isSupported &&
@@ -272,9 +262,8 @@ internal fun CloudBackup(
                     )
                 },
                 cupertino = {
-                    CupertinoLiquidButton(
+                    BandalartGlassButton(
                         onClick = { state.eventSink(CloudBackupUiState.Event.RestoreBackup) },
-                        backdrop = rememberDefaultBackdrop(),
                         enabled = isRestoreEnabled,
                         modifier = Modifier.fillMaxWidth(),
                         content = restoreLabel,
@@ -320,12 +309,26 @@ private fun BackupHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showBack) {
-            AdaptiveIconButton(onClick = onBack) {
+            val backIcon: @Composable () -> Unit = {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(Res.string.backup_back),
                 )
             }
+            AdaptiveWidget(
+                material = {
+                    IconButton(
+                        onClick = onBack,
+                        content = backIcon,
+                    )
+                },
+                cupertino = {
+                    BandalartGlassIconButton(
+                        onClick = onBack,
+                        content = backIcon,
+                    )
+                },
+            )
             // iOS Liquid Glass 버튼은 배경이 있어 제목과 붙어 보이므로 간격을 둔다. Android는 기존 간격을 유지한다.
             AdaptiveWidget(
                 material = {},
@@ -367,17 +370,6 @@ private fun CreateBackupConfirmationDialog(eventSink: (CloudBackupUiState.Event)
         onConfirmClick = { eventSink(CloudBackupUiState.Event.ConfirmCreateBackup) },
         onCancelClick = { eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation) },
     )
-}
-
-private suspend fun showSnackbarForDuration(
-    message: String,
-    showSnackbar: suspend (String) -> Boolean,
-) {
-    coroutineScope {
-        val snackbarJob = launch { showSnackbar(message) }
-        delay(SNACKBAR_DURATION_MILLIS)
-        snackbarJob.cancel()
-    }
 }
 
 private fun String.toDisplayDateTime(): String =

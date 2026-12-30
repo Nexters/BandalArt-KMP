@@ -21,6 +21,7 @@ import android.app.Application
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
@@ -28,11 +29,13 @@ import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader
+import com.nexters.bandalart.MainActivity
 import com.nexters.bandalart.R
 import com.nexters.bandalart.core.common.RewardedAdGateway
 import com.nexters.bandalart.core.common.RewardedAdPurpose
 import com.nexters.bandalart.core.common.RewardedAdResult
 import java.lang.ref.WeakReference
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CoroutineScope
@@ -40,6 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 class AndroidRewardedAdGateway(
     application: Application,
@@ -64,14 +68,30 @@ class AndroidRewardedAdGateway(
         purpose: RewardedAdPurpose,
     ): RewardedAdResult =
         withContext(Dispatchers.Main.immediate) {
-            if (!awaitAdsInitialized()) return@withContext RewardedAdResult.FAILED
+            if (withTimeoutOrNull(PREPARATION_TIMEOUT_MILLIS) { awaitAdsInitialized() } != true) {
+                return@withContext RewardedAdResult.FAILED
+            }
             val request =
                 requests[requestId]
                     ?: RewardedAdRequest(requestId, purpose).also { newRequest ->
                         requests[requestId] = newRequest
+                        mainHandler.postDelayed(
+                            {
+                                if (isCurrent(newRequest)) {
+                                    Log.w(TAG, "Rewarded ad preparation timed out")
+                                    finishRequest(newRequest, RewardedAdResult.FAILED)
+                                }
+                            },
+                            PREPARATION_TIMEOUT_MILLIS,
+                        )
                         load(newRequest)
                     }
-            request.result.await()
+            try {
+                request.result.await()
+            } catch (exception: CancellationException) {
+                consumeOnMain(requestId)
+                throw exception
+            }
         }
 
     override fun consume(requestId: Long) {
@@ -97,11 +117,6 @@ class AndroidRewardedAdGateway(
     }
 
     private fun load(request: RewardedAdRequest) {
-        if (resumedActivity.get() == null) {
-            finishRequest(request, RewardedAdResult.FAILED)
-            return
-        }
-
         val adRequest =
             AdRequest
                 .Builder(application.getString(request.purpose.adUnitResource))
@@ -189,6 +204,7 @@ class AndroidRewardedAdGateway(
     }
 
     override fun onActivityResumed(activity: Activity) {
+        if (activity !is MainActivity) return
         resumedActivity = WeakReference(activity)
         val adsToShow = pendingLoadedAds.toMap()
         pendingLoadedAds.clear()
@@ -225,6 +241,7 @@ class AndroidRewardedAdGateway(
         result: RewardedAdResult,
     ) {
         if (requests[request.requestId] !== request) return
+        pendingLoadedAds.remove(request)
         when (request.lifecycle.finish()) {
             RewardedAdFinishAction.COMPLETE -> request.result.complete(result)
             RewardedAdFinishAction.COMPLETE_AND_REMOVE -> {
@@ -236,6 +253,8 @@ class AndroidRewardedAdGateway(
     }
 
     private companion object {
+        const val TAG = "RewardedAd"
+        const val PREPARATION_TIMEOUT_MILLIS = 20_000L
         const val DISMISS_CALLBACK_GRACE_PERIOD_MILLIS = 1_000L
         const val ACTIVITY_REATTACH_GRACE_PERIOD_MILLIS = 2_000L
     }

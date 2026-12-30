@@ -9,20 +9,10 @@ import androidx.compose.ui.unit.sp
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.krona_one_regular
 import bandalart.core.designsystem.generated.resources.neurimbo_gothic_regular
-import bandalart.core.designsystem.generated.resources.pretendard_bold
-import bandalart.core.designsystem.generated.resources.pretendard_medium
-import bandalart.core.designsystem.generated.resources.pretendard_regular
-import bandalart.core.designsystem.generated.resources.pretendard_semi_bold
 import org.jetbrains.compose.resources.Font
 
 @Composable
-fun pretendardFontFamily() =
-    FontFamily(
-        Font(Res.font.pretendard_bold, FontWeight.Bold, FontStyle.Normal),
-        Font(Res.font.pretendard_medium, FontWeight.Medium, FontStyle.Normal),
-        Font(Res.font.pretendard_regular, FontWeight.Normal, FontStyle.Normal),
-        Font(Res.font.pretendard_semi_bold, FontWeight.SemiBold, FontStyle.Normal),
-    )
+expect fun pretendardFontFamily(): FontFamily
 
 @Composable
 fun neurimboGothicRegularFontFamily() =

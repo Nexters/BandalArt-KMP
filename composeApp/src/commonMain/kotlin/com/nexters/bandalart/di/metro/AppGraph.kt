@@ -21,6 +21,8 @@ import com.nexters.bandalart.core.common.AdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.BannerAdHost
 import com.nexters.bandalart.core.common.ExitDialogHost
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.InAppReviewGateway
+import com.nexters.bandalart.core.common.PlatformFeatures
 import com.nexters.bandalart.core.common.RewardedAdGateway
 import com.nexters.bandalart.core.common.SupportMailLauncher
 import com.nexters.bandalart.core.data.backup.BackupApiConfig
@@ -31,11 +33,13 @@ import com.nexters.bandalart.core.datastore.BandalartDataStore
 import com.nexters.bandalart.core.datastore.BandalartDataStoreFactory
 import com.nexters.bandalart.core.datastore.InAppUpdateDataStore
 import com.nexters.bandalart.core.domain.ads.AdTrackingPermission
+import com.nexters.bandalart.core.domain.analytics.UserActionTracker
 import com.nexters.bandalart.core.domain.repository.BandalartRepository
 import com.nexters.bandalart.core.domain.repository.BandalartSlotRepository
 import com.nexters.bandalart.core.domain.repository.BandalartWidgetRepository
 import com.nexters.bandalart.core.domain.widget.BandalartWidgetLaunchTarget
 import com.nexters.bandalart.core.domain.widget.HomeWidgetSupport
+import com.nexters.bandalart.core.domain.repository.InAppReviewRepository
 import com.nexters.bandalart.core.domain.repository.InAppUpdateRepository
 import com.nexters.bandalart.core.domain.repository.OnboardingRepository
 import com.nexters.bandalart.core.domain.repository.SettingsRepository
@@ -65,6 +69,7 @@ interface PlatformBindings {
     val exitDialogHost: ExitDialogHost
     val adPrivacyOptionsHost: AdPrivacyOptionsHost
     val imageHandlerProvider: ImageHandlerProvider
+    val inAppReviewGateway: InAppReviewGateway
     val supportMailLauncher: SupportMailLauncher
     val rewardedAdGateway: RewardedAdGateway
     val deadlineReminderScheduler: DeadlineReminderScheduler
@@ -75,6 +80,7 @@ interface PlatformBindings {
     val adTrackingPermission: AdTrackingPermission
     val deviceBackupKeyProvider: DeviceBackupKeyProvider
     val backupApiConfig: BackupApiConfig
+    val platformFeatures: PlatformFeatures
 }
 
 @DependencyGraph(
@@ -95,12 +101,14 @@ interface AppGraph {
     val exitDialogHost: ExitDialogHost
     val adPrivacyOptionsHost: AdPrivacyOptionsHost
     val imageHandlerProvider: ImageHandlerProvider
+    val inAppReviewGateway: InAppReviewGateway
     val supportMailLauncher: SupportMailLauncher
     val rewardedAdGateway: RewardedAdGateway
     val bandalartRepository: BandalartRepository
     val bandalartWidgetRepository: BandalartWidgetRepository
     val bandalartWidgetLaunchTarget: BandalartWidgetLaunchTarget
     val bandalartSlotRepository: BandalartSlotRepository
+    val inAppReviewRepository: InAppReviewRepository
     val inAppUpdateRepository: InAppUpdateRepository
     val onboardingRepository: OnboardingRepository
     val settingsRepository: SettingsRepository
@@ -114,6 +122,8 @@ interface AppGraph {
     val weeklyReviewNotificationAuthorization: WeeklyReviewNotificationAuthorization
     val weeklyReviewReminderReconciler: WeeklyReviewReminderReconciler
     val weeklyReviewLaunchTarget: WeeklyReviewLaunchTarget
+    val userActionTracker: UserActionTracker
+    val platformFeatures: PlatformFeatures
     val circuit: Circuit
 
     @DependencyGraph.Factory

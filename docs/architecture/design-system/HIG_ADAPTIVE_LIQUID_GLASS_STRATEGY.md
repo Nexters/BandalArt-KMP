@@ -242,6 +242,13 @@ PR은 단계마다 하나로 나눈다.
 - 시트 안 버튼(`rememberDefaultBackdrop()` 사용): 시트 기록을 쓰면 자기 자신을 기록하는 layer를 그리게 되어 뺀다.
 - 클라우드 백업 확인 다이얼로그, 네트워크·서버 오류 다이얼로그, 휴대폰 가로 홈: #503 범위 밖 항목 그대로.
 
+#### 앱 안 켜기/끄기 토글 (#513)
+
+- iOS 설정 시트에만 "리퀴드 글래스" 토글을 둔다. 기본값은 켜짐이고 기기에만 저장한다(백업 제외).
+- `BandalartTheme`이 `LocalCupertinoReduceTransparency`를 내려 준다. 끄면 `true`(불투명), 켜면 `null`(시스템 "투명도 줄이기"를 따름)이다. `false`는 시스템 설정을 무시하므로 쓰지 않는다.
+- 이 Local은 compose-hig 27.3.0([compose-hig#140](https://github.com/ienground/compose-hig/pull/140))부터 있다. 27.3.0은 Kotlin 2.5.0, Compose Multiplatform 1.13.0, Android compileSdk 37.2가 필요하다.
+- 홈 드롭다운 메뉴는 켰을 때 시트·다이얼로그와 같은 유리로 보이게 한다. hig 기본 덧칠은 불투명도가 라이트 82%, 다크 86%라 켬·끔 차이가 보이지 않았다. 메뉴 면은 hig가 그리므로 덧칠은 시트와 같은 색을 넘기고, 불투명 바탕과 채도 보정은 `rememberBandalartMenuBackdrop()`으로 배경에 미리 입힌다. 메뉴는 뒤 화면을 어둡게 하지 않으므로 dim은 뺀다. 끄면 hig의 불투명 색을 그대로 쓴다.
+
 ### 7. iOS 단독 배포
 
 - 적용이 끝나면 iOS만 TestFlight로 배포한다. Android 배포와 묶지 않는다.
