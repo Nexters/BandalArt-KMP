@@ -150,17 +150,17 @@ class HomePresenterUserActionTest {
         recordsAfter(
             expected =
                 listOf(
-                    UserAction.ShareImage(UserAction.ImageSource.HOME),
+                    UserAction.ShareImage(UserAction.ImageSource.HOME, UserAction.ImageRatio.SQUARE),
                     UserAction.SaveImage(UserAction.ImageSource.HOME),
                 ),
         ) { state ->
-            state.eventSink(HomeScreen.Event.RequestShare(ShareRatio.STORY))
+            state.eventSink(HomeScreen.Event.RequestShare(ShareRatio.SQUARE))
             state.eventSink(HomeScreen.Event.RequestSave)
         }
 
     @Test
-    fun openingShareSheetWithoutSharingIsNotRecorded() =
-        recordsAfter(expected = emptyList()) { state ->
+    fun closingShareSheetWithoutSharingRecordsOnlyOpening() =
+        recordsAfter(expected = listOf(UserAction.OpenShareSheet)) { state ->
             state.eventSink(HomeScreen.Event.OpenShareSheet)
             state.eventSink(HomeScreen.Event.DismissBottomSheet)
         }

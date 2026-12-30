@@ -63,9 +63,21 @@ sealed class UserAction(
         val result: AdResult,
     ) : UserAction("rewarded_create_result", mapOf("result" to result.value))
 
+    /** 홈에서 공유 이미지의 비율을 고르는 시트를 열었다. */
+    data object OpenShareSheet : UserAction("open_share_sheet")
+
+    /** 이미지를 공유했다. 비율을 고르지 않는 화면에서는 [ratio]가 null이다. */
     data class ShareImage(
         val source: ImageSource,
-    ) : UserAction("share_image", mapOf("source" to source.value))
+        val ratio: ImageRatio? = null,
+    ) : UserAction(
+            name = "share_image",
+            params =
+                buildMap {
+                    put("source", source.value)
+                    ratio?.let { put("ratio", it.value) }
+                },
+        )
 
     data class SaveImage(
         val source: ImageSource,
@@ -95,6 +107,15 @@ sealed class UserAction(
     ) {
         HOME("home"),
         COMPLETE("complete"),
+    }
+
+    enum class ImageRatio(
+        val value: String,
+    ) {
+        STORY("9:16"),
+        PORTRAIT("4:5"),
+        SQUARE("1:1"),
+        WIDE("16:9"),
     }
 
     enum class Reminder(
