@@ -1,4 +1,2 @@
-Share your Bandalart as a vertical image (9:16) for stories.
-Daily repeat settings and streaks are easier to find.
-We’ve refined the fonts and animations.
-Start with one free board and watch an ad to unlock each additional slot.
+Shared images now include a QR code that opens the Bandalart website.
+We’ve refined the colors and layout of shared images.
