@@ -22,7 +22,19 @@ import org.junit.jupiter.api.Test
 
 class InAppUpdatePolicyTest {
     @Test
-    fun priorityBelowFourUsesFlexibleFlow() {
+    fun normalReleaseDoesNotPromptFlexibleUpdate() {
+        assertFalse(shouldPromptFlexibleUpdate(updatePriority = 0))
+    }
+
+    @Test
+    fun onlyPriorityOneToThreePromptsFlexibleUpdate() {
+        assertTrue(shouldPromptFlexibleUpdate(updatePriority = 1))
+        assertTrue(shouldPromptFlexibleUpdate(updatePriority = 3))
+        assertFalse(shouldPromptFlexibleUpdate(updatePriority = 4))
+    }
+
+    @Test
+    fun priorityBelowFourIsNotMandatory() {
         assertFalse(isMandatoryUpdate(updatePriority = 0))
         assertFalse(isMandatoryUpdate(updatePriority = 3))
     }

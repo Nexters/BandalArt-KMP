@@ -12,6 +12,7 @@
 ## 현재 기준 가이드
 
 - [AdMob 광고 ID와 운영 검증 가이드](features/ads/ADMOB_AD_ID_POLICY_GUIDE.md)
+- [Android 인앱 업데이트 우선순위(0~5) 가이드](features/updates/IN_APP_UPDATE_PRIORITY_GUIDE.md)
 - [Compose와 Circuit 상태 수명 가이드](architecture/state/COMPOSE_STATE_LIFETIME_GUIDE.md)
 - [Coordinator 패턴과 현재 적용 위치](architecture/coordinator/COORDINATOR_PATTERN_GUIDE.md)
 - [Circuit Screen과 CommonParcelize 가이드](architecture/circuit/CIRCUIT_SCREEN_PARCELIZE_GUIDE.md)

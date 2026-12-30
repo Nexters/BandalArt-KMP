@@ -46,7 +46,7 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
-import com.nexters.bandalart.core.common.utils.isMandatoryUpdate
+import com.nexters.bandalart.core.common.utils.shouldPromptFlexibleUpdate
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -129,7 +129,7 @@ internal fun FlexibleUpdateEffect(
 
                     appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                         appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
-                        !isMandatoryUpdate(appUpdateInfo.updatePriority()) -> {
+                        shouldPromptFlexibleUpdate(appUpdateInfo.updatePriority()) -> {
                         currentOnUpdateAvailable(appUpdateInfo.availableVersionCode())
                     }
                 }
@@ -147,7 +147,7 @@ internal fun FlexibleUpdateEffect(
                 appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                     appUpdateInfo.availableVersionCode() == requestedVersionCode &&
                     appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
-                    !isMandatoryUpdate(appUpdateInfo.updatePriority())
+                    shouldPromptFlexibleUpdate(appUpdateInfo.updatePriority())
 
             if (canStartUpdate) {
                 updateManager.startUpdateFlowForResult(
