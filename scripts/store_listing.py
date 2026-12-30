@@ -54,6 +54,7 @@ def verify_baseline(remote, baseline, changes):
             raise ValueError("Store baseline changed or locale is missing; recheck before editing")
 
 
+# 이 앱은 Play가 변경을 자동으로 심사에 보내므로 changesNotSentForReview를 붙이면 400으로 거절된다.
 def stage_play(version, baseline, changes):
     service, _ = build_service(Path(os.environ["PLAY_SERVICE_ACCOUNT_PATH"]))
     edits = service.edits()
@@ -70,7 +71,7 @@ def stage_play(version, baseline, changes):
         for locale, fields in changes.items():
             listing.patch(**target, language=locale, body=fields).execute()
         edits.validate(**target).execute()
-        edits.commit(**target, changesNotSentForReview=True, changesInReviewBehavior="ERROR_IF_IN_REVIEW").execute()
+        edits.commit(**target, changesInReviewBehavior="ERROR_IF_IN_REVIEW").execute()
         committed = True
     finally:
         if not committed:
@@ -139,7 +140,10 @@ def main():
     if not changes:
         return
     (stage_play if args.platform == "android" else stage_ios)(args.version, baseline, changes)
-    print("Listing text staged. Review in the store console; nothing was submitted by this command.")
+    if args.platform == "android":
+        print("Listing text committed. Google Play sends it for review automatically.")
+    else:
+        print("Listing text staged. Review in the store console; nothing was submitted by this command.")
 
 
 if __name__ == "__main__":

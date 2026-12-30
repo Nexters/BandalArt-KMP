@@ -23,8 +23,9 @@ bundle exec fastlane ios validate_listing
 
 승인된 뒤에만 `upload_listing confirm:stage app:<공개 패키지 또는 앱 ID> version:<정확한 버전>`을
 각 플랫폼에 실행한다. Android는 기존 `PLAY_SERVICE_ACCOUNT_PATH`를 읽어
-프로덕션 완료 릴리스 이름을 확인하고, 한 건의 listing edit을 검증한 뒤 리뷰 제출을
-하지 않는 옵션(`changesNotSentForReview=true`, `ERROR_IF_IN_REVIEW`)으로 저장한다.
+프로덕션 완료 릴리스 이름을 확인하고, 한 건의 listing edit을 검증한 뒤 반영한다.
+이 앱은 변경이 자동으로 심사에 제출되므로 실행하면 곧 공개된다. 이미 심사 중인 변경이 있으면
+`ERROR_IF_IN_REVIEW`로 중단한다.
 동일 서비스 계정으로 배포나 스크린샷 편집이 진행 중이면 동시에 실행하지 않는다.
 iOS는 인증된 `asc`와 이미 만들어진 편집 가능 버전이 필요하다. 쓰기 전에 모든 대상
 언어와 원래 값을 확인한다. App Store Connect는 여러 PATCH를 원자적으로 적용하지
