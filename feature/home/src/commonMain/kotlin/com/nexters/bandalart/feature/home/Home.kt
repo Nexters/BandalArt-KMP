@@ -111,7 +111,7 @@ import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartData
 import com.nexters.bandalart.feature.home.model.dummy.dummyBandalartList
 import com.nexters.bandalart.feature.home.ui.HomeHeader
 import com.nexters.bandalart.feature.home.ui.HomeShareButton
-import com.nexters.bandalart.feature.home.ui.OffscreenStoryShareCapture
+import com.nexters.bandalart.feature.home.ui.OffscreenShareCapture
 import androidx.compose.runtime.CompositionLocalProvider
 import com.nexters.bandalart.core.ui.LocalPlatformFeatures
 import com.nexters.bandalart.core.ui.component.HOME_HAZE_SOURCE_Z_INDEX
@@ -162,7 +162,7 @@ internal fun Home(
     inAppReviewGateway: InAppReviewGateway,
 ) {
     val isPrivacyOptionsRequired by adPrivacyOptionsHost.isRequired.collectAsState()
-    val storyShareGraphicsLayer = rememberGraphicsLayer()
+    val shareGraphicsLayer = rememberGraphicsLayer()
     val completeGraphicsLayer = rememberGraphicsLayer()
     // iOS 홈 콘텐츠와 시트를 함께 기록하는 Haze 2 상태. 유리 상단 바·공유 버튼·드롭다운·시트·다이얼로그가 이 기록을 비춘다.
     val homeHazeState = rememberHazeState()
@@ -222,7 +222,7 @@ internal fun Home(
 
     HandleHomeEffects(
         state = state,
-        storyShareGraphicsLayer = storyShareGraphicsLayer,
+        shareGraphicsLayer = shareGraphicsLayer,
         completeGraphicsLayer = completeGraphicsLayer,
         imageHandlerProvider = imageHandlerProvider,
         appVersion = appVersion,
@@ -235,6 +235,9 @@ internal fun Home(
             bottomSheet = state.bottomSheet,
             recentEmojis = state.recentEmojis,
             bandalartList = state.bandalartList,
+            bandalartData = state.bandalartData,
+            bandalartCellData = state.bandalartCellData,
+            completionStreak = state.completionStreak,
             themeMode = state.themeMode,
             deadlineReminderEnabled = state.deadlineReminderEnabled,
             deadlineReminderTime = state.deadlineReminderTime,
@@ -254,15 +257,17 @@ internal fun Home(
             eventSink = state.eventSink,
         )
 
-        if (state.imageRequest == HomeScreen.ImageRequest.Share &&
+        val shareRequest = state.imageRequest as? HomeScreen.ImageRequest.Share
+        if (shareRequest != null &&
             state.bandalartData != null &&
             state.bandalartCellData != null
         ) {
-            OffscreenStoryShareCapture(
+            OffscreenShareCapture(
+                ratio = shareRequest.ratio,
                 bandalartData = state.bandalartData,
                 bandalartCellData = state.bandalartCellData,
                 completionStreak = state.completionStreak,
-                graphicsLayer = storyShareGraphicsLayer,
+                graphicsLayer = shareGraphicsLayer,
             )
         }
 
@@ -289,7 +294,7 @@ internal fun Home(
 @Composable
 private fun HandleHomeEffects(
     state: HomeScreen.State,
-    storyShareGraphicsLayer: GraphicsLayer,
+    shareGraphicsLayer: GraphicsLayer,
     completeGraphicsLayer: GraphicsLayer,
     imageHandlerProvider: ImageHandlerProvider,
     appVersion: String,
@@ -395,12 +400,12 @@ private fun HandleHomeEffects(
         withFrameNanos { }
 
         when (request) {
-            HomeScreen.ImageRequest.Share -> {
+            is HomeScreen.ImageRequest.Share -> {
                 if (state.bandalartData != null && state.bandalartCellData != null) {
-                    // 오프스크린 9:16 스토리 카드의 컴포지션과 draw 기록이 완료된 뒤 비트맵을 추출한다.
+                    // 오프스크린 공유 카드의 컴포지션과 draw 기록이 완료된 뒤 비트맵을 추출한다.
                     withFrameNanos { }
                     imageHandlerProvider.externalShareForBitmap(
-                        bitmap = storyShareGraphicsLayer.toImageBitmap(),
+                        bitmap = shareGraphicsLayer.toImageBitmap(),
                         onShareCompleted = { completed ->
                             currentEventSink(HomeScreen.Event.ShareSheetCompleted(completed))
                         },
@@ -524,7 +529,7 @@ internal fun HomeContent(
                             if (LocalPlatformFeatures.current.isImageShareVisible && isContentReady) {
                                 HomeShareButton(
                                     onShareButtonClick = {
-                                        eventSink(HomeScreen.Event.RequestShare)
+                                        eventSink(HomeScreen.Event.OpenShareSheet)
                                     },
                                     modifier = shareModifier.onSizeChanged { shareButtonHeight = with(density) { it.height.toDp() } },
                                 )
@@ -645,7 +650,7 @@ internal fun HomeContent(
                             )
                             if (LocalPlatformFeatures.current.isImageShareVisible && isContentReady && !isWide) {
                                 HomeShareButton(
-                                    onShareButtonClick = { eventSink(HomeScreen.Event.RequestShare) },
+                                    onShareButtonClick = { eventSink(HomeScreen.Event.OpenShareSheet) },
                                     hazeState = homeHazeState,
                                     // 표 크기 계산이 떠 있는 버튼 높이만큼 비워 두도록 측정한다. 넓은 세로 화면(iPad)에서 표와 겹치지 않게 한다.
                                     modifier =
@@ -759,7 +764,7 @@ private fun ShortWideHomeContent(
             if (LocalPlatformFeatures.current.isImageShareVisible && bandalartData != null && bandalartCellData != null) {
                 HomeShareButton(
                     onShareButtonClick = {
-                        eventSink(HomeScreen.Event.RequestShare)
+                        eventSink(HomeScreen.Event.OpenShareSheet)
                     },
                 )
             }

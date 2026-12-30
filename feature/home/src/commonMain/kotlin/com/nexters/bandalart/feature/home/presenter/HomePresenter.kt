@@ -73,6 +73,7 @@ import com.nexters.bandalart.feature.complete.CompleteScreen
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.mapper.toUiModel
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
+import com.nexters.bandalart.feature.home.model.ShareRatio
 import com.nexters.bandalart.feature.home.model.CellType
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.retained.rememberRetained
@@ -1640,9 +1641,15 @@ class HomePresenter internal constructor(
                 }
 
                 HomeScreen.Event.ContactSupport -> emitEffect(HomeScreen.Effect.OpenSupportMail)
-                HomeScreen.Event.RequestShare -> {
-                    userActionTracker.track(UserAction.ShareImage(UserAction.ImageSource.HOME))
-                    imageRequest = HomeScreen.ImageRequest.Share
+                HomeScreen.Event.OpenShareSheet -> {
+                    userActionTracker.track(UserAction.OpenShareSheet)
+                    bottomSheet = HomeScreen.BottomSheetState.Share
+                }
+                is HomeScreen.Event.RequestShare -> {
+                    // iOS는 루트 화면 위에 시스템 공유 시트를 띄우므로 비율 선택 시트를 먼저 닫는다.
+                    bottomSheet = null
+                    userActionTracker.track(UserAction.ShareImage(UserAction.ImageSource.HOME, event.ratio.toUserActionImageRatio()))
+                    imageRequest = HomeScreen.ImageRequest.Share(event.ratio)
                 }
                 HomeScreen.Event.RequestSave -> {
                     userActionTracker.track(UserAction.SaveImage(UserAction.ImageSource.HOME))
@@ -1655,7 +1662,7 @@ class HomePresenter internal constructor(
                     imageRequest = null
                     when (handledRequest) {
                         HomeScreen.ImageRequest.Save -> scheduleInAppReview(saveInAppReviewDelayMillis)
-                        HomeScreen.ImageRequest.Share -> pendingInAppReviewAfterShare = true
+                        is HomeScreen.ImageRequest.Share -> pendingInAppReviewAfterShare = true
                         is HomeScreen.ImageRequest.Complete, null -> Unit
                     }
                 }
@@ -1738,6 +1745,14 @@ private fun NotificationReminder.toUserActionReminder(): UserAction.Reminder =
     when (this) {
         NotificationReminder.DEADLINE -> UserAction.Reminder.DEADLINE
         NotificationReminder.WEEKLY_REVIEW -> UserAction.Reminder.WEEKLY_REVIEW
+    }
+
+private fun ShareRatio.toUserActionImageRatio(): UserAction.ImageRatio =
+    when (this) {
+        ShareRatio.STORY -> UserAction.ImageRatio.STORY
+        ShareRatio.PORTRAIT -> UserAction.ImageRatio.PORTRAIT
+        ShareRatio.SQUARE -> UserAction.ImageRatio.SQUARE
+        ShareRatio.WIDE -> UserAction.ImageRatio.WIDE
     }
 
 private fun RewardedAdResult.toUserActionAdResult(): UserAction.AdResult =
