@@ -62,7 +62,7 @@ service account는 `client_email`만 기대 계정과 일치하는지 검사하�
 - "기본값이 `0`이니 묻지 않아도 된다." → 꼭 알려야 하는 버전을 `0`으로 게시하면 값을 고칠 수 없어 새 versionCode로 다시 배포해야 한다.
 - "지난 배포에서 골랐다." → 우선순위는 버전마다 정하는 값이라 이전 선택은 이번 배포의 승인이 아니다.
 
-통과 조건: 사용자가 이번 배포의 priority를 직접 말했거나 골랐다. 정책 근거는 [IN_APP_UPDATE_FOREGROUND_STRATEGY.md](../../../../docs/features/updates/IN_APP_UPDATE_FOREGROUND_STRATEGY.md)다.
+통과 조건: 사용자가 이번 배포의 priority를 직접 말했거나 골랐다. 우선순위별 동작은 [IN_APP_UPDATE_PRIORITY_GUIDE.md](../../../../docs/features/updates/IN_APP_UPDATE_PRIORITY_GUIDE.md)를 따른다.
 
 ### 6. 최종 확인
 
