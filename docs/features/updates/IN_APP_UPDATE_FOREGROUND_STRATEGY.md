@@ -93,7 +93,7 @@ sequenceDiagram
             else 나중에 선택 또는 취소
                 Home->>Home: 거절한 versionCode 저장
             end
-        else 업데이트 없음 또는 Immediate 대상
+        else 업데이트 없음, priority 0 또는 Immediate 대상
             Home->>Home: Flexible flow를 시작하지 않음
         end
     end
@@ -116,7 +116,7 @@ sequenceDiagram
         Activity->>Activity: Immediate coordinator는 no-op
         opt Home이 현재 화면
             Home->>Play: 기존 Flexible Update 검사
-            Play-->>Home: 선택 업데이트 안내
+            Play-->>Home: priority 1..3이면 선택 업데이트 안내
         end
     end
 ```
@@ -130,6 +130,8 @@ sequenceDiagram
 - Release CD의 Android 입력은 `0..5` 중 하나를 명시한다.
 - 기본값은 `0`이며 앱에서 업데이트를 안내하지 않고 Play 자동 업데이트에 맡긴다. 잦은 배포마다 안내가 반복되는 것을 막기 위해 2026-12-30에 바꿨다.
 - 사용자에게 알릴 주요 업데이트만 `1..3`으로 올려 선택 업데이트를 안내한다.
+- Play는 설치된 버전과 최신 버전 사이 모든 버전의 priority를 트랙과 무관하게 반영한다. `0`이 아닌 버전을 건너뛴 사용자에게는 이후 `0` 배포에서도 안내가 뜰 수 있다.
+- 같은 이유로 Internal Testing에만 올린 `0`이 아닌 버전도 프로덕션 사용자에게 영향을 준다. 특히 `4..5`는 강제 업데이트로 이어지므로 테스트 목적으로 올리지 않는다.
 - 긴급 차단이 필요한 release만 `4` 또는 `5`를 명시한다.
 - Gradle Play Publisher에도 안전한 기본값 `0`을 고정하고, workflow가 선택한 값은 publish task의 `--update-priority`로 전달한다.
 - 업로드 전 source SHA·versionCode·track·status와 함께 선택한 priority를 출력한다.
@@ -183,6 +185,8 @@ sequenceDiagram
 - Android 컴파일과 CI는 commit/push 단계에서 실행
 
 ### Internal Testing
+
+> `0`이 아닌 priority는 프로덕션 사용자에게도 영향을 주므로, 아래 `1` 이상 항목은 실제로 그 priority로 출시할 버전에서만 확인한다.
 
 1. priority `0` 버전: 업데이트 안내가 뜨지 않음. priority `1` 버전: 기존 선택 업데이트 bottom sheet와 설치 Snackbar 유지
 2. priority `4` patch 버전: cold start에서 Immediate Update 표시
