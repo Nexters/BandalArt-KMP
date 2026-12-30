@@ -42,7 +42,29 @@ service account는 `client_email`만 기대 계정과 일치하는지 검사하�
 4. Android application module에서 versionName/versionCode를 읽고 AAB에 들어갈 값과 일치하는지 확인한다.
 5. 현재 versionCode가 이미 사용된 최대값 이하면 build와 upload를 실행하지 않는다.
 
-### 5. 최종 확인
+### 5. 인앱 업데이트 우선순위 선택
+
+1. 사용자가 이번 배포의 우선순위를 말하지 않았으면 아래 세 가지 중 하나를 고르게 묻는다. 추천은 `0`이다.
+
+| 선택 | priority | 앱 동작 |
+| --- | --- | --- |
+| 안내 안 함 (추천) | `0` | 앱에서 안내하지 않고 Play 자동 업데이트에 맡긴다. |
+| 선택 안내 | `1` | 홈에서 업데이트를 안내하고, 사용자가 미룰 수 있다. |
+| 강제 업데이트 | `4` | 업데이트해야 앱을 쓸 수 있다. 데이터 손실·실행 불가 같은 긴급 수정에만 쓴다. |
+
+   - 앱은 `1..3`을 서로 같게, `4..5`를 서로 같게 처리하므로 여섯 값을 모두 나열하지 않는다. 사용자가 `2`, `3`, `5`를 직접 지정하면 그대로 쓴다.
+2. `1` 이상을 고르면 다음 영향을 알리고 다시 확인받는다. 이유: Play는 중간 버전의 priority를 트랙과 무관하게 반영하고, 게시한 뒤에는 값을 바꿀 수 없다.
+   - 이 버전을 건너뛴 사용자에게는 이후 `0` 배포에서도 안내나 강제 업데이트가 뜰 수 있다.
+   - Internal Testing에만 올려도 프로덕션 사용자에게 영향을 준다. 테스트 목적으로 `1` 이상을 쓰지 않는다.
+
+이 단계를 건너뛰려는 핑계와 틀린 이유:
+
+- "기본값이 `0`이니 묻지 않아도 된다." → 꼭 알려야 하는 버전을 `0`으로 게시하면 값을 고칠 수 없어 새 versionCode로 다시 배포해야 한다.
+- "지난 배포에서 골랐다." → 우선순위는 버전마다 정하는 값이라 이전 선택은 이번 배포의 승인이 아니다.
+
+통과 조건: 사용자가 이번 배포의 priority를 직접 말했거나 골랐다. 정책 근거는 [IN_APP_UPDATE_FOREGROUND_STRATEGY.md](../../../../docs/features/updates/IN_APP_UPDATE_FOREGROUND_STRATEGY.md)다.
+
+### 6. 최종 확인
 
 실제 업로드 직전에 아래 내용을 표시하고 `Y` 또는 명시적 승인 응답을 받는다.
 
@@ -51,21 +73,22 @@ service account는 `client_email`만 기대 계정과 일치하는지 검사하�
 - versionName/versionCode
 - Play 전체 track의 기존 최대 versionCode
 - 배포 대상 `Internal Testing`
+- 인앱 업데이트 priority와 앱 동작
 - release notes
 - 실행할 Android clean bundle 및 upload task
 
-### 6. Android clean AAB 검증과 업로드
+### 7. Android clean AAB 검증과 업로드
 
 1. `./gradlew clean :androidApp:bundleRelease --no-configuration-cache`로 기존 생성물을 제거하고 운영 AdMob 광고 ID가 포함된 release AAB를 먼저 생성한다.
 2. 생성된 AAB의 versionName/versionCode, 크기와 Compose resource namespace를 검사한다.
    - 제거된 source set의 generated resource namespace가 남아 있으면 업로드하지 않는다.
    - 저장소가 사용하는 resource namespace가 없으면 업로드하지 않는다.
    - Rewarded와 Banner 운영 광고 ID가 모두 포함됐는지 확인하고 공식 Google 테스트 광고 단위 ID가 하나라도 포함됐으면 업로드하지 않는다.
-3. 사전 검증이 통과하면 `./gradlew publishReleaseBundle --no-configuration-cache`로 검증된 소스와 산출물 상태에서 업로드한다.
+3. 사전 검증이 통과하면 `./gradlew :androidApp:publishReleaseBundle --update-priority <5단계 값> --no-configuration-cache`로 검증된 소스와 산출물 상태에서 업로드한다.
 4. 배포 산출물 생성이 목적이므로 이 workflow에서는 Android release build를 실행할 수 있다.
-5. upload target이 Internal track이고 의도한 release status인지 task 설정과 결과에서 확인한다.
+5. upload target이 Internal track이고 의도한 release status인지 task 설정과 결과에서 확인한다. priority는 `uv run scripts/play_next_version_code.py --verify-track internal --expect-version-code <versionCode> --expect-update-priority <5단계 값>`이 성공해야 통과다.
 6. 실패하면 즉시 중단하고 secret을 가린 실패 단계와 원인을 보고한다.
-7. 성공하면 AAB, package, versionName/versionCode, track과 결과를 보고한다.
+7. 성공하면 AAB, package, versionName/versionCode, track, priority와 결과를 보고한다.
 8. Internal artifact에는 운영 광고 ID가 포함되므로 테스트 중 실제 광고를 클릭하지 않도록 안내한다.
 
 ## 제약
@@ -75,3 +98,15 @@ service account는 `client_email`만 기대 계정과 일치하는지 검사하�
 - versionCode를 추측하거나 자동 override하지 않는다.
 - 사용자가 Android Internal Testing 배포를 요청하지 않은 상태에서 실제 upload를 실행하지 않는다.
 - 일반 검증 목적의 별도 release build를 이 workflow에 덧붙이지 않는다.
+
+## 관리 정보
+
+- owner: easyhooon
+- 검토일: 2026-12-30
+- 다음 검토: 인앱 업데이트 priority 정책이나 Android 배포 task가 바뀔 때
+
+### 변경 이력
+
+| 날짜 | 변경 |
+| --- | --- |
+| 2026-12-30 | 5단계 인앱 업데이트 우선순위 선택을 추가하고 업로드 명령과 사후 검증에 priority를 반영. 실제 업로드로는 아직 검증하지 않음 |
