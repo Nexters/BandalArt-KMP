@@ -48,7 +48,7 @@ PR #215에서 foreground 누락은 보강했지만 강제 여부는 여전히 ve
 2. `UPDATE_AVAILABLE`
    - `updatePriority() >= 4`이고 Immediate가 허용되면 flow를 시작한다.
 3. 그 외
-   - 아무 작업도 하지 않는다. priority `0..3`인 선택 업데이트는 Home의 기존 effect가 담당한다.
+   - 아무 작업도 하지 않는다. priority `1..3`인 선택 업데이트는 Home의 기존 effect가 담당하고, priority `0`은 안내하지 않는다.
 
 fresh launch의 첫 `onResume`은 Splash가 이미 최초 검사를 담당하므로 Activity 검사를 생략한다. saved instance state가 있는 복원 진입은 Splash가 현재 화면이라는 보장이 없으므로 첫 resume부터 검사한다.
 
@@ -79,7 +79,7 @@ sequenceDiagram
     else 강제 업데이트 대상 아님
         Splash->>Home: 온보딩 상태 확인 후 화면 이동
         Home->>Play: Home RESUMED 시 AppUpdateInfo 조회
-        alt priority 0..3이며 Flexible 허용
+        alt priority 1..3이며 Flexible 허용
             Play-->>Home: 선택 업데이트 가능
             Home-->>User: 업데이트 안내 bottom sheet
             alt 사용자가 업데이트 진행 선택
@@ -128,7 +128,8 @@ sequenceDiagram
 플랫폼별 version source, SemVer 선택 기준과 전체 배포 절차는 [Fastlane CD 복구 전략의 버전 관리](../../releases/automation/FASTLANE_CD_RECOVERY_STRATEGY.md#버전-관리와-실패-처리)를 canonical 운영 규칙으로 따른다.
 
 - Release CD의 Android 입력은 `0..5` 중 하나를 명시한다.
-- 기본값은 `0`이며 일반 기능·patch 배포 모두 선택 업데이트다.
+- 기본값은 `0`이며 앱에서 업데이트를 안내하지 않고 Play 자동 업데이트에 맡긴다. 잦은 배포마다 안내가 반복되는 것을 막기 위해 2026-12-30에 바꿨다.
+- 사용자에게 알릴 주요 업데이트만 `1..3`으로 올려 선택 업데이트를 안내한다.
 - 긴급 차단이 필요한 release만 `4` 또는 `5`를 명시한다.
 - Gradle Play Publisher에도 안전한 기본값 `0`을 고정하고, workflow가 선택한 값은 publish task의 `--update-priority`로 전달한다.
 - 업로드 전 source SHA·versionCode·track·status와 함께 선택한 priority를 출력한다.
@@ -174,7 +175,7 @@ sequenceDiagram
 
 ### 자동
 
-- priority `0..3` 선택 업데이트, `4..5` 강제 업데이트 경계 테스트
+- priority `0` 안내 없음, `1..3` 선택 업데이트, `4..5` 강제 업데이트 경계 테스트
 - minor priority `0`과 patch priority `4`가 versionCode와 무관하게 분류되는 회귀 테스트
 - Play API priority 생략=`0`, 일치·불일치 사후 검증 테스트
 - 기존 Home Presenter rejection 테스트
@@ -183,7 +184,7 @@ sequenceDiagram
 
 ### Internal Testing
 
-1. priority `0` minor 버전: 기존 선택 업데이트 bottom sheet와 설치 Snackbar 유지
+1. priority `0` 버전: 업데이트 안내가 뜨지 않음. priority `1` 버전: 기존 선택 업데이트 bottom sheet와 설치 Snackbar 유지
 2. priority `4` patch 버전: cold start에서 Immediate Update 표시
 3. priority `4` 배포 전 앱 실행 → background → 배포 전파 후 foreground: Immediate Update 표시
 4. Immediate Update 진행 중 background/foreground: flow 재개
