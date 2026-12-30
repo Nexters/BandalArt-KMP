@@ -19,6 +19,7 @@ package com.nexters.bandalart.core.database.entity
 data class CreateBandalartDto(
     val title: String? = null,
     val profileEmoji: String? = null,
+    val mainColor: String = "#3FFFBA",
     val subGoals: List<CreateBandalartSubGoalDto> = emptyList(),
     val dailyResetEnabled: Boolean = false,
 )

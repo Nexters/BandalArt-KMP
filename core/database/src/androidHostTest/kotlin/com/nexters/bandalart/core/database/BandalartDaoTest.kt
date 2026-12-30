@@ -109,6 +109,7 @@ class BandalartDaoTest {
                         CreateBandalartDto(
                             title = "운동 습관",
                             profileEmoji = "💪",
+                            mainColor = "#3FF3FF",
                             subGoals =
                                 listOf(
                                     CreateBandalartSubGoalDto(
@@ -125,6 +126,7 @@ class BandalartDaoTest {
 
                 assertEquals("운동 습관", bandalart.title)
                 assertEquals("💪", bandalart.profileEmoji)
+                assertEquals("#3FF3FF", bandalart.mainColor)
                 assertEquals("운동 습관", mainCell.cell.title)
                 assertEquals(4, mainCell.children.size)
                 assertEquals("운동 계획", mainCell.children.first().title)
@@ -190,6 +192,7 @@ class BandalartDaoTest {
                             CreateBandalartDto(
                                 title = "운동 습관",
                                 profileEmoji = "💪",
+                                mainColor = "#3FF3FF",
                                 subGoals =
                                     listOf(
                                         CreateBandalartSubGoalDto(
@@ -209,6 +212,7 @@ class BandalartDaoTest {
                 assertEquals(initialCellCount, rowCount("bandalart_cells"))
                 assertEquals("운동 습관", bandalart.title)
                 assertEquals("💪", bandalart.profileEmoji)
+                assertEquals("#3FF3FF", bandalart.mainColor)
                 assertEquals("운동 습관", mainCell.cell.title)
                 assertEquals("운동 계획", mainCell.children.first().title)
                 assertEquals(listOf("주간 횟수 정하기", "운동 시간 확보"), firstSubTasks.take(2).map { it.title })

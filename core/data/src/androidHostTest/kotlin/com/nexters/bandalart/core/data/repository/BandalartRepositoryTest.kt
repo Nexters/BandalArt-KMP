@@ -133,6 +133,7 @@ class DefaultBandalartRepositoryTest {
                 CreateBandalartDto(
                     title = template.title,
                     profileEmoji = template.profileEmoji,
+                    mainColor = template.id.mainColor,
                     subGoals =
                         template.subGoals.map { subGoal ->
                             CreateBandalartSubGoalDto(subGoal.title, subGoal.tasks)
@@ -174,6 +175,7 @@ class DefaultBandalartRepositoryTest {
                 CreateBandalartDto(
                     title = template.title,
                     profileEmoji = template.profileEmoji,
+                    mainColor = template.id.mainColor,
                     subGoals =
                         template.subGoals.map { subGoal ->
                             CreateBandalartSubGoalDto(subGoal.title, subGoal.tasks)
@@ -220,6 +222,7 @@ class DefaultBandalartRepositoryTest {
                 CreateBandalartDto(
                     title = template.title,
                     profileEmoji = template.profileEmoji,
+                    mainColor = template.id.mainColor,
                     subGoals =
                         template.subGoals.map { subGoal ->
                             CreateBandalartSubGoalDto(subGoal.title, subGoal.tasks)

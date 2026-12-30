@@ -78,6 +78,14 @@ class BandalartTemplateCatalogTest {
     }
 
     @Test
+    fun eachTemplateHasItsOwnMainColor() {
+        val colors = BandalartTemplateId.entries.map { it.mainColor }
+
+        assertEquals(colors.size, colors.distinct().size)
+        assertTrue(colors.all { it.matches(Regex("#[0-9A-F]{6}")) })
+    }
+
+    @Test
     fun habitTemplatesEnableDailyResetByDefaultAcrossAllLanguages() {
         val expectedRoutineIds =
             setOf(

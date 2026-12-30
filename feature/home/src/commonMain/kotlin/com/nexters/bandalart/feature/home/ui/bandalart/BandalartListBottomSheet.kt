@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,6 +83,7 @@ import com.nexters.bandalart.core.ui.component.bandalartSheetTintColor
 import com.nexters.bandalart.core.ui.component.bandalartSheetWindowInsets
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.common.getLocale
+import com.nexters.bandalart.core.common.extension.toColor
 import com.nexters.bandalart.core.domain.template.BandalartTemplate
 import com.nexters.bandalart.core.domain.template.BandalartTemplateCatalog
 import com.nexters.bandalart.core.domain.template.BandalartTemplateLanguage
@@ -406,11 +408,22 @@ private fun TemplateOptionRow(
 ) {
     CreationOptionRow(
         icon = {
-            Text(
-                text = template.profileEmoji,
-                fontSize = 28.sp,
-                textAlign = TextAlign.Center,
-            )
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            color = template.id.mainColor.toColor(),
+                            shape = RoundedCornerShape(12.dp),
+                        ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = template.profileEmoji,
+                    fontSize = 24.sp,
+                    textAlign = TextAlign.Center,
+                )
+            }
         },
         title = template.title,
         summary = template.summary,

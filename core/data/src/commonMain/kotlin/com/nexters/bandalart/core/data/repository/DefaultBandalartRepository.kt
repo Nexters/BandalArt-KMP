@@ -300,6 +300,7 @@ private fun com.nexters.bandalart.core.domain.template.BandalartTemplate.toCreat
     CreateBandalartDto(
         title = title,
         profileEmoji = profileEmoji,
+        mainColor = id.mainColor,
         subGoals =
             subGoals.map { subGoal ->
                 CreateBandalartSubGoalDto(
