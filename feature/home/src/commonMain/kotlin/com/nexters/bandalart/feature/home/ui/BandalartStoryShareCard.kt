@@ -73,7 +73,7 @@ import org.jetbrains.compose.resources.vectorResource
 
 internal val STORY_SHARE_CARD_WIDTH = 360.dp
 internal val STORY_SHARE_CARD_HEIGHT = 640.dp
-private val STORY_SHARE_BOARD_SIZE = 330.dp
+private val STORY_SHARE_BOARD_SIZE = 312.dp
 private const val STORY_SHARE_PROGRESS_MAX = 100f
 
 /**
@@ -134,7 +134,7 @@ internal fun BandalartStoryShareCard(
                 .background(MaterialTheme.colorScheme.background),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(modifier = Modifier.height(36.dp))
+        Spacer(modifier = Modifier.height(28.dp))
         Spacer(modifier = Modifier.weight(1f))
 
         Column(
@@ -172,7 +172,7 @@ internal fun BandalartStoryShareCard(
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        .background(MaterialTheme.colorScheme.surfaceContainer),
             ) {
                 if (progressFraction > 0f) {
                     Box(
@@ -208,7 +208,7 @@ internal fun BandalartStoryShareCard(
                     .padding(horizontal = 16.dp),
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(40.dp))
     }
 }
 
@@ -283,8 +283,8 @@ private fun StoryShareWatermark(modifier: Modifier = Modifier) {
         modifier =
             modifier
                 .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -339,7 +339,7 @@ private fun StoryShareWatermark(modifier: Modifier = Modifier) {
 }
 
 private const val STORY_SHARE_BRAND_TAGLINE = "5×5 Mandalart"
-private val STORY_SHARE_QR_SIZE = 44.dp
+private val STORY_SHARE_QR_SIZE = 60.dp
 
 @Preview
 @Composable
