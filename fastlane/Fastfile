@@ -201,7 +201,7 @@ def store_listing(platform, options, apply: false)
     args += ["--apply", "--app", options[:app].to_s, "--version", options[:version].to_s]
   end
   stdout, _stderr, status = Open3.capture3(*args, chdir: REPO_ROOT)
-  UI.user_error!("Listing validation or store staging failed. Check the local plan and store console before retrying.") unless status.success?
+  UI.user_error!("Listing validation or store update failed. Check the local plan and store console before retrying.") unless status.success?
   UI.message(stdout.strip)
 end
 
@@ -211,7 +211,7 @@ platform :android do
     store_listing("android", options)
   end
 
-  desc "Stage the reviewed listing text only (never upload a binary or submit for review)"
+  desc "Publish the reviewed listing text only; Google Play sends it for review automatically"
   lane :upload_listing do |options|
     store_listing("android", options, apply: true)
   end

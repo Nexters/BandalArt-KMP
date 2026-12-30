@@ -20,7 +20,7 @@ class StoreListingTest(unittest.TestCase):
 
     @patch.dict("os.environ", {"PLAY_SERVICE_ACCOUNT_PATH": "/fixture/unused"})
     @patch("store_listing.build_service")
-    def test_play_stages_only_listing_without_sending_for_review(self, builder):
+    def test_play_commits_only_listing_and_stops_if_in_review(self, builder):
         service = MagicMock()
         builder.return_value = (service, None)
         edits = service.edits.return_value
@@ -34,7 +34,7 @@ class StoreListingTest(unittest.TestCase):
             packageName=listing.PACKAGE_NAME, editId="edit", language="ko-KR", body={"shortDescription": "제안"},
         )
         edits.commit.assert_called_once_with(packageName=listing.PACKAGE_NAME, editId="edit",
-                                             changesNotSentForReview=True, changesInReviewBehavior="ERROR_IF_IN_REVIEW")
+                                             changesInReviewBehavior="ERROR_IF_IN_REVIEW")
         edits.delete.assert_not_called()
 
     @patch("store_listing.asc")
