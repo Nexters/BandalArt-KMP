@@ -28,6 +28,7 @@ import com.nexters.bandalart.ads.AndroidBannerAdHost
 import com.nexters.bandalart.ads.AndroidExitDialogHost
 import com.nexters.bandalart.ads.AndroidRewardedAdGateway
 import com.nexters.bandalart.ads.DelegatingRewardedAdGateway
+import com.nexters.bandalart.billing.AndroidPremiumPurchaseGateway
 import com.nexters.bandalart.core.data.backup.BackupApiConfig
 import com.nexters.bandalart.di.metro.AppGraph
 import com.nexters.bandalart.di.metro.createAndroidAppGraph
@@ -68,6 +69,7 @@ class BandalartApplication : Application() {
 
         val rewardedAdGateway = DelegatingRewardedAdGateway()
         val inAppReviewGateway = AndroidInAppReviewGateway(this)
+        val premiumPurchaseGateway = AndroidPremiumPurchaseGateway.create(this, applicationScope)
         val bannerAdHost = AndroidBannerAdHost(adsInitializer::awaitInitialized)
         val exitDialogHost = AndroidExitDialogHost(adsInitializer::awaitInitialized)
         appGraph =
@@ -78,6 +80,7 @@ class BandalartApplication : Application() {
                 adPrivacyOptionsHost = adConsentManager,
                 rewardedAdGateway = rewardedAdGateway,
                 inAppReviewGateway = inAppReviewGateway,
+                premiumPurchaseGateway = premiumPurchaseGateway,
                 backupApiConfig =
                     BackupApiConfig(
                         url = BuildConfig.SUPABASE_URL,
@@ -120,6 +123,7 @@ class BandalartApplication : Application() {
 
         observeBandalartChangesForWidgets()
         ProcessLifecycleOwner.get().lifecycle.addObserver(widgetProcessLifecycleObserver)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(premiumPurchaseGateway)
     }
 
     internal fun reconcileDeadlineRemindersOnUserLaunch() {
