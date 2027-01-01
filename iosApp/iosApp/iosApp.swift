@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     let deadlineReminderLifecycleBridge = DeadlineReminderLifecycleBridge()
     let adsBridge = IosAdsBridgeImpl()
     let deviceBackupKeyBridge = IosDeviceBackupKeyBridgeImpl()
+    let purchaseBridge = IosPurchaseBridgeImpl()
     let widgetLaunchBridge = IosWidgetLaunchBridge()
     let widgetRuntimeBridge = IosWidgetRuntimeBridge(
         selectionWriter: IosWidgetSelectionWriterImpl(),
@@ -47,6 +48,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             forKey: "app_group_container_available"
         )
         crashlytics.log("Application did finish launching")
+        purchaseBridge.start()
         // UMP 동의 양식은 key window가 있어야 띄울 수 있어 앱이 active가 된 뒤 시작한다.
         // cold launch에서도 전달되는 앱 수준 알림을 쓴다. start()는 중복 호출을 무시하고,
         // 동의 양식은 홈에서 ATT 확인을 마친 뒤에만 띄운다.
@@ -57,6 +59,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.adsBridge.start()
+                self?.purchaseBridge.refreshEntitlements()
             }
         }
         UNUserNotificationCenter.current().delegate = self
@@ -174,6 +177,7 @@ struct iosApp: App {
                 deadlineReminderLifecycleBridge: appDelegate.deadlineReminderLifecycleBridge,
                 adsBridge: appDelegate.adsBridge,
                 deviceBackupKeyBridge: appDelegate.deviceBackupKeyBridge,
+                purchaseBridge: appDelegate.purchaseBridge,
                 widgetLaunchBridge: appDelegate.widgetLaunchBridge,
                 widgetRuntimeBridge: appDelegate.widgetRuntimeBridge
             )

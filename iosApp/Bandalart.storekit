@@ -1,0 +1,58 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "F4D2A1C0",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4900",
+      "familyShareable" : false,
+      "internalID" : "B4ND4L4RT01",
+      "localizations" : [
+        {
+          "description" : "한 번 구매하면 광고 없이 반다라트를 계속 만들 수 있어요.",
+          "displayName" : "광고 제거 평생권",
+          "locale" : "ko"
+        },
+        {
+          "description" : "Buy once to keep making BandalArts without ads.",
+          "displayName" : "Remove ads forever",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "一度の購入で広告なしのままマンダラートを作り続けられます。",
+          "displayName" : "広告削除 永久パス",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "bandalart_premium",
+      "referenceName" : "BandalArt Premium Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "ko",
+    "_storefront" : "KOR",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
