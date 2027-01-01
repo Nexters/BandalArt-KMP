@@ -57,6 +57,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun HomeDialogs(
     dialog: HomeScreen.DialogState?,
     bandalartData: BandalartUiModel?,
+    premiumPrice: String?,
     eventSink: (HomeScreen.Event) -> Unit,
 ) {
     when (dialog) {
@@ -81,8 +82,12 @@ internal fun HomeDialogs(
         }
         HomeScreen.DialogState.RewardedCreate -> {
             RewardedBandalartAlertDialog(
+                premiumPrice = premiumPrice,
                 onConfirmClick = {
                     eventSink(HomeScreen.Event.ConfirmRewardedCreate)
+                },
+                onPurchasePremiumClick = {
+                    eventSink(HomeScreen.Event.PurchasePremium)
                 },
                 onCancelClick = {
                     eventSink(HomeScreen.Event.DismissDialog)

@@ -18,6 +18,7 @@ package com.nexters.bandalart.feature.backup.presenter
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,9 @@ import com.nexters.bandalart.core.domain.backup.BackupMetadata
 import com.nexters.bandalart.core.domain.backup.CloudBackupRepository
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderReconciler
 import com.nexters.bandalart.core.domain.notification.NoOpDeadlineReminderReconciler
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
+import com.nexters.bandalart.core.domain.repository.NoOpPremiumRepository
+import com.nexters.bandalart.core.domain.repository.PremiumRepository
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
 import com.nexters.bandalart.feature.backup.CloudBackupUiState
 import com.nexters.bandalart.feature.home.HomeScreen
@@ -40,6 +44,7 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -49,10 +54,15 @@ class CloudBackupPresenter(
     @Assisted private val navigator: Navigator,
     private val repository: CloudBackupRepository,
     private val deadlineReminderReconciler: DeadlineReminderReconciler = NoOpDeadlineReminderReconciler,
+    private val premiumRepository: PremiumRepository = NoOpPremiumRepository,
 ) : Presenter<CloudBackupUiState> {
     @Composable
     override fun present(): CloudBackupUiState {
         val scope = rememberCoroutineScope()
+        // 확인 전 상태와 무료를 구분하지 않아도 되므로 Boolean으로 줄여 불필요한 재구성을 막는다.
+        val isPremium by remember(premiumRepository) {
+            premiumRepository.status.map { it == PremiumStatus.PREMIUM }
+        }.collectAsState(initial = false)
         var metadata by remember {
             mutableStateOf(
                 screen.backupCount?.let { count ->
@@ -146,6 +156,7 @@ class CloudBackupPresenter(
             showCreateBackupConfirmation = showCreateBackupConfirmation,
             showRestoreConfirmation = showRestoreConfirmation,
             rewardedAdRequestId = rewardedAdRequestId,
+            isPremium = isPremium,
             effect = effect,
             result = result,
         ) { event ->
@@ -159,7 +170,7 @@ class CloudBackupPresenter(
                 CloudBackupUiState.Event.ConfirmCreateBackup -> {
                     if (showCreateBackupConfirmation && rewardedAdRequestId == null) {
                         showCreateBackupConfirmation = false
-                        rewardedAdRequestId = Random.nextLong()
+                        if (isPremium) createBackup() else rewardedAdRequestId = Random.nextLong()
                     }
                 }
                 CloudBackupUiState.Event.DismissCreateBackupConfirmation -> showCreateBackupConfirmation = false

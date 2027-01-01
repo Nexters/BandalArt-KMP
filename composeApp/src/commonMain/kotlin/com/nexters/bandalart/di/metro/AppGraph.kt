@@ -36,6 +36,8 @@ import com.nexters.bandalart.core.domain.ads.AdTrackingPermission
 import com.nexters.bandalart.core.domain.analytics.UserActionTracker
 import com.nexters.bandalart.core.domain.repository.BandalartRepository
 import com.nexters.bandalart.core.domain.repository.BandalartSlotRepository
+import com.nexters.bandalart.core.domain.premium.PremiumPurchaseGateway
+import com.nexters.bandalart.core.domain.repository.PremiumRepository
 import com.nexters.bandalart.core.domain.repository.BandalartWidgetRepository
 import com.nexters.bandalart.core.domain.widget.BandalartWidgetLaunchTarget
 import com.nexters.bandalart.core.domain.widget.HomeWidgetSupport
@@ -78,6 +80,7 @@ interface PlatformBindings {
     val weeklyReviewReminderScheduler: WeeklyReviewReminderScheduler
     val homeWidgetSupport: HomeWidgetSupport
     val adTrackingPermission: AdTrackingPermission
+    val premiumPurchaseGateway: PremiumPurchaseGateway
     val deviceBackupKeyProvider: DeviceBackupKeyProvider
     val backupApiConfig: BackupApiConfig
     val platformFeatures: PlatformFeatures
@@ -108,6 +111,7 @@ interface AppGraph {
     val bandalartWidgetRepository: BandalartWidgetRepository
     val bandalartWidgetLaunchTarget: BandalartWidgetLaunchTarget
     val bandalartSlotRepository: BandalartSlotRepository
+    val premiumRepository: PremiumRepository
     val inAppReviewRepository: InAppReviewRepository
     val inAppUpdateRepository: InAppUpdateRepository
     val onboardingRepository: OnboardingRepository

@@ -52,6 +52,8 @@ import bandalart.core.designsystem.generated.resources.backup_created
 import bandalart.core.designsystem.generated.resources.action_cancel
 import bandalart.core.designsystem.generated.resources.backup_create_confirm
 import bandalart.core.designsystem.generated.resources.backup_create_confirm_body
+import bandalart.core.designsystem.generated.resources.backup_create_confirm_body_premium
+import bandalart.core.designsystem.generated.resources.backup_create_confirm_premium
 import bandalart.core.designsystem.generated.resources.backup_create_confirm_title
 import bandalart.core.designsystem.generated.resources.backup_description
 import bandalart.core.designsystem.generated.resources.backup_error
@@ -132,7 +134,7 @@ internal fun CloudBackup(
     }
 
     if (state.showCreateBackupConfirmation) {
-        CreateBackupConfirmationDialog(state.eventSink)
+        CreateBackupConfirmationDialog(isPremium = state.isPremium, eventSink = state.eventSink)
     }
     if (state.showRestoreConfirmation) {
         RestoreConfirmationDialog(state.eventSink)
@@ -359,13 +361,20 @@ private fun RestoreConfirmationDialog(eventSink: (CloudBackupUiState.Event) -> U
 }
 
 @Composable
-private fun CreateBackupConfirmationDialog(eventSink: (CloudBackupUiState.Event) -> Unit) {
+private fun CreateBackupConfirmationDialog(
+    isPremium: Boolean,
+    eventSink: (CloudBackupUiState.Event) -> Unit,
+) {
     BandalartActionAlertDialog(
         icon = Res.drawable.ic_cloud_download,
         iconContentDescription = stringResource(Res.string.backup_now),
         title = stringResource(Res.string.backup_create_confirm_title),
-        message = stringResource(Res.string.backup_create_confirm_body),
-        confirmLabel = stringResource(Res.string.backup_create_confirm),
+        message =
+            stringResource(
+                if (isPremium) Res.string.backup_create_confirm_body_premium else Res.string.backup_create_confirm_body,
+            ),
+        confirmLabel =
+            stringResource(if (isPremium) Res.string.backup_create_confirm_premium else Res.string.backup_create_confirm),
         cancelLabel = stringResource(Res.string.action_cancel),
         onConfirmClick = { eventSink(CloudBackupUiState.Event.ConfirmCreateBackup) },
         onCancelClick = { eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation) },

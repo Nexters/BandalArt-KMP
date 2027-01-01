@@ -36,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -80,6 +81,10 @@ import bandalart.core.designsystem.generated.resources.settings_contact
 import bandalart.core.designsystem.generated.resources.settings_liquid_glass
 import bandalart.core.designsystem.generated.resources.settings_liquid_glass_body
 import bandalart.core.designsystem.generated.resources.settings_onboarding_replay
+import bandalart.core.designsystem.generated.resources.settings_premium_active
+import bandalart.core.designsystem.generated.resources.settings_premium_body
+import bandalart.core.designsystem.generated.resources.settings_premium_restore
+import bandalart.core.designsystem.generated.resources.settings_premium_title
 import bandalart.core.designsystem.generated.resources.settings_privacy_options
 import bandalart.core.designsystem.generated.resources.settings_theme_dark
 import bandalart.core.designsystem.generated.resources.settings_theme_light
@@ -101,6 +106,7 @@ import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
 import com.nexters.bandalart.core.domain.entity.ThemeMode
 import com.nexters.bandalart.core.domain.notification.DeadlineNotificationAuthorizationStatus
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderSchedulingHealth
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
 import com.nexters.bandalart.core.ui.LocalPlatformFeatures
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.nexters.bandalart.feature.home.ui.bandalart.BandalartActionAlertDialog
@@ -126,6 +132,8 @@ internal fun SettingsBottomSheet(
     liquidGlassEnabled: Boolean,
     weeklyReviewNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus,
     appVersion: String,
+    premiumStatus: PremiumStatus,
+    premiumPrice: String?,
     onHomeUiAction: (HomeScreen.Event) -> Unit,
     modifier: Modifier = Modifier,
     isPrivacyOptionsVisible: Boolean = false,
@@ -289,6 +297,19 @@ internal fun SettingsBottomSheet(
                     color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
+                // 스토어가 가격을 주지 않는 플랫폼에서는 이미 산 사용자에게만 행을 보인다.
+                if (premiumStatus == PremiumStatus.PREMIUM || premiumPrice != null) {
+                    SettingsPremiumRow(
+                        isPremium = premiumStatus == PremiumStatus.PREMIUM,
+                        price = premiumPrice,
+                        onPurchaseClick = { onHomeUiAction(HomeScreen.Event.PurchasePremium) },
+                        onRestoreClick = { onHomeUiAction(HomeScreen.Event.RestorePremium) },
+                    )
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp),
+                    )
+                }
                 if (platformFeatures.isCloudBackupVisible) {
                     SettingsCloudBackupRow(
                         onClick = { onHomeUiAction(HomeScreen.Event.OpenCloudBackup) },
@@ -337,6 +358,80 @@ internal fun SettingsBottomSheet(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SettingsPremiumRow(
+    isPremium: Boolean,
+    price: String?,
+    onPurchaseClick: () -> Unit,
+    onRestoreClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(enabled = !isPremium, onClick = onPurchaseClick)
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Star,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(Res.string.settings_premium_title),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 15.sp,
+                fontFamily = pretendardFontFamily(),
+                fontWeight = FontWeight.W600,
+            )
+            Text(
+                text =
+                    if (isPremium) {
+                        stringResource(Res.string.settings_premium_active)
+                    } else {
+                        stringResource(Res.string.settings_premium_body, price.orEmpty())
+                    },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                fontFamily = pretendardFontFamily(),
+                lineHeight = 18.sp,
+                modifier = Modifier.padding(top = 4.dp, end = 12.dp),
+            )
+        }
+        if (!isPremium) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+    if (!isPremium) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = onRestoreClick)
+                    .padding(start = 62.dp, end = 24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(Res.string.settings_premium_restore),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+                fontFamily = pretendardFontFamily(),
+                fontWeight = FontWeight.W600,
+            )
         }
     }
 }

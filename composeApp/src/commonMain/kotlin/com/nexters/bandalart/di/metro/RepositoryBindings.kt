@@ -37,6 +37,7 @@ import com.nexters.bandalart.core.data.repository.DefaultDeadlineReminderProject
 import com.nexters.bandalart.core.data.repository.DefaultInAppReviewRepository
 import com.nexters.bandalart.core.data.repository.DefaultInAppUpdateRepository
 import com.nexters.bandalart.core.data.repository.DefaultOnboardingRepository
+import com.nexters.bandalart.core.data.repository.DefaultPremiumRepository
 import com.nexters.bandalart.core.data.repository.DefaultSettingsRepository
 import com.nexters.bandalart.core.database.BandalartDao
 import com.nexters.bandalart.core.datastore.BandalartDataStore
@@ -50,6 +51,8 @@ import com.nexters.bandalart.core.domain.widget.BufferedBandalartWidgetLaunchTar
 import com.nexters.bandalart.core.domain.repository.InAppReviewRepository
 import com.nexters.bandalart.core.domain.repository.InAppUpdateRepository
 import com.nexters.bandalart.core.domain.repository.OnboardingRepository
+import com.nexters.bandalart.core.domain.premium.PremiumPurchaseGateway
+import com.nexters.bandalart.core.domain.repository.PremiumRepository
 import com.nexters.bandalart.core.domain.repository.SettingsRepository
 import com.nexters.bandalart.core.domain.backup.CloudBackupRepository
 import com.nexters.bandalart.core.domain.backup.DeviceBackupKeyProvider
@@ -104,6 +107,13 @@ object RepositoryBindings {
     @SingleIn(AppScope::class)
     fun provideBandalartSlotRepository(bandalartDataStore: BandalartDataStore): BandalartSlotRepository =
         DefaultBandalartSlotRepository(bandalartDataStore)
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providePremiumRepository(
+        premiumPurchaseGateway: PremiumPurchaseGateway,
+        bandalartDataStore: BandalartDataStore,
+    ): PremiumRepository = DefaultPremiumRepository(premiumPurchaseGateway, bandalartDataStore)
 
     @Provides
     @SingleIn(AppScope::class)

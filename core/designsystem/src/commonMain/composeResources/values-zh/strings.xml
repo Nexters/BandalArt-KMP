@@ -119,6 +119,8 @@
     <string name="backup_create_confirm_title">要备份到云端吗？</string>
     <string name="backup_create_confirm_body">请完整观看广告以完成云备份。</string>
     <string name="backup_create_confirm">观看广告并备份</string>
+    <string name="backup_create_confirm_body_premium">将此设备上的 BandalArt 数据备份到云端。</string>
+    <string name="backup_create_confirm_premium">备份</string>
     <string name="backup_restore">从备份恢复</string>
     <string name="backup_start_fresh">重新开始</string>
     <string name="backup_loading">处理中…</string>
@@ -228,6 +230,17 @@
     <string name="rewarded_create_dialog_confirm">观看广告并添加</string>
     <string name="rewarded_ad_unavailable">广告加载失败，将直接为您继续。</string>
     <string name="rewarded_slot_error">无法确认 Bandalart 栏位，请重试。</string>
+    <string name="settings_premium_title">永久去除广告</string>
+    <string name="settings_premium_body">一次购买，即可无广告地持续创建 BandalArt。%1$s</string>
+    <string name="settings_premium_active">你已拥有终身版，不会再显示广告。</string>
+    <string name="settings_premium_restore">恢复购买</string>
+    <string name="rewarded_create_dialog_premium">%1$s 永久去除广告</string>
+    <string name="premium_purchased">购买成功，之后不会再显示广告。</string>
+    <string name="premium_purchase_pending">正在等待付款确认，确认后将启用终身版。</string>
+    <string name="premium_purchase_failed">购买失败，请稍后再试。</string>
+    <string name="premium_restored">已恢复终身版购买。</string>
+    <string name="premium_restore_not_found">没有可恢复的终身版购买记录。</string>
+    <string name="premium_restore_failed">无法恢复购买记录，请稍后再试。</string>
     <string name="save_bandalart_image">Bandalart 已保存到相册。</string>
     <string name="save_bandalart_image_failed">图片保存失败，请重试。</string>
     <string name="delete_bandalart">已删除 Bandalart。</string>

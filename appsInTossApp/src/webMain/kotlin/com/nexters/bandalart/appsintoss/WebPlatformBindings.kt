@@ -30,6 +30,7 @@ import com.nexters.bandalart.core.data.backup.BackupApiConfig
 import com.nexters.bandalart.core.database.BandalartDatabaseFactory
 import com.nexters.bandalart.core.datastore.BandalartDataStoreFactory
 import com.nexters.bandalart.core.domain.ads.NoOpAdTrackingPermission
+import com.nexters.bandalart.core.domain.premium.NoOpPremiumPurchaseGateway
 import com.nexters.bandalart.core.domain.backup.DeviceBackupKeyProvider
 import com.nexters.bandalart.core.domain.notification.NoOpDeadlineNotificationAuthorization
 import com.nexters.bandalart.core.domain.notification.NoOpDeadlineReminderScheduler
@@ -81,6 +82,7 @@ internal class WebPlatformBindings(
     override val weeklyReviewReminderScheduler = NoOpWeeklyReviewReminderScheduler
     override val homeWidgetSupport = UnsupportedHomeWidgetSupport
     override val adTrackingPermission = NoOpAdTrackingPermission
+    override val premiumPurchaseGateway = NoOpPremiumPurchaseGateway
     override val backupApiConfig = BackupApiConfig(url = "", publishableKey = "")
     override val deviceBackupKeyProvider = DeviceBackupKeyProvider { null }
 

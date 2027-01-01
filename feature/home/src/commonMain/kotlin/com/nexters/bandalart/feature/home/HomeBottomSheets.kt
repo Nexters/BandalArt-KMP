@@ -23,6 +23,7 @@ import bandalart.core.designsystem.generated.resources.bandalart_list_empty_titl
 import com.nexters.bandalart.core.domain.entity.ThemeMode
 import com.nexters.bandalart.core.domain.notification.DeadlineNotificationAuthorizationStatus
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderSchedulingHealth
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
 import kotlinx.datetime.LocalTime
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.feature.home.model.BandalartUiModel
@@ -52,6 +53,8 @@ internal fun HomeBottomSheets(
     deadlineReminderSchedulingHealth: DeadlineReminderSchedulingHealth,
     weeklyReviewReminderEnabled: Boolean,
     liquidGlassEnabled: Boolean,
+    premiumStatus: PremiumStatus,
+    premiumPrice: String?,
     weeklyReviewNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus,
     eventSink: (HomeScreen.Event) -> Unit,
     appVersion: String,
@@ -98,6 +101,8 @@ internal fun HomeBottomSheets(
                 deadlineReminderSchedulingHealth = deadlineReminderSchedulingHealth,
                 weeklyReviewReminderEnabled = weeklyReviewReminderEnabled,
                 liquidGlassEnabled = liquidGlassEnabled,
+                premiumStatus = premiumStatus,
+                premiumPrice = premiumPrice,
                 weeklyReviewNotificationAuthorizationStatus = weeklyReviewNotificationAuthorizationStatus,
                 appVersion = appVersion,
                 isPrivacyOptionsVisible = isPrivacyOptionsVisible,

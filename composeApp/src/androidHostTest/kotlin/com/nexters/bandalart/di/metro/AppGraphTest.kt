@@ -80,6 +80,7 @@ class AppGraphTest {
         assertSame(appGraph.bandalartWidgetRepository, appGraph.bandalartWidgetRepository)
         assertSame(appGraph.bandalartWidgetLaunchTarget, appGraph.bandalartWidgetLaunchTarget)
         assertSame(appGraph.bandalartSlotRepository, appGraph.bandalartSlotRepository)
+        assertSame(appGraph.premiumRepository, appGraph.premiumRepository)
         assertSame(appGraph.inAppReviewRepository, appGraph.inAppReviewRepository)
         assertSame(appGraph.inAppUpdateRepository, appGraph.inAppUpdateRepository)
         assertSame(appGraph.onboardingRepository, appGraph.onboardingRepository)

@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.domain.entity.ThemeMode
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
+import com.nexters.bandalart.core.domain.premium.showsPassiveAds
 import com.nexters.bandalart.core.ui.LocalPlatformFeatures
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
 import com.nexters.bandalart.core.ui.PlatformHapticProvider
@@ -62,6 +64,7 @@ fun BandalartApp(appGraph: AppGraph) {
     key(appGraph) {
         val themeMode by appGraph.settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
         val liquidGlassEnabled by appGraph.settingsRepository.liquidGlassEnabled.collectAsState(initial = true)
+        val premiumStatus by appGraph.premiumRepository.status.collectAsState(initial = PremiumStatus.UNKNOWN)
         val isDarkTheme = appGraph.platformFeatures.isThemeSelectable && themeMode.isDarkTheme(isSystemInDarkTheme())
 
         PlatformHapticProvider {
@@ -77,7 +80,9 @@ fun BandalartApp(appGraph: AppGraph) {
                 LaunchedEffect(Unit) {
                     preloadFluentEmojiCatalog()
                 }
-                appGraph.exitDialogHost.Content(enabled = currentScreen is HomeScreen)
+                appGraph.exitDialogHost.Content(
+                    enabled = currentScreen is HomeScreen && premiumStatus.showsPassiveAds,
+                )
                 LaunchedEffect(pendingWidgetLaunchId, currentScreen) {
                     widgetLaunchDestination(currentScreen, pendingWidgetLaunchId)?.let { destination ->
                         navigator.resetRoot(destination)

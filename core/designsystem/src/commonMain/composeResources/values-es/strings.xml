@@ -119,6 +119,8 @@
     <string name="backup_create_confirm_title">¿Hacer copia en la nube?</string>
     <string name="backup_create_confirm_body">Para usar la copia en la nube, mira el anuncio hasta el final.</string>
     <string name="backup_create_confirm">Ver anuncio y respaldar</string>
+    <string name="backup_create_confirm_body_premium">Se hará una copia en la nube de los datos de BandalArt de este dispositivo.</string>
+    <string name="backup_create_confirm_premium">Hacer copia</string>
     <string name="backup_restore">Restaurar desde copia</string>
     <string name="backup_start_fresh">Empezar de cero</string>
     <string name="backup_loading">Procesando…</string>
@@ -228,6 +230,17 @@
     <string name="rewarded_create_dialog_confirm">Ver anuncio y añadir</string>
     <string name="rewarded_ad_unavailable">No se pudo cargar el anuncio, así que continuaremos sin él.</string>
     <string name="rewarded_slot_error">No se pudieron actualizar tus espacios de Bandalart. Inténtalo de nuevo.</string>
+    <string name="settings_premium_title">Quitar anuncios para siempre</string>
+    <string name="settings_premium_body">Compra una vez y crea BandalArts sin anuncios. %1$s</string>
+    <string name="settings_premium_active">Tienes el pase de por vida. No se mostrarán anuncios.</string>
+    <string name="settings_premium_restore">Restaurar compra</string>
+    <string name="rewarded_create_dialog_premium">Sin anuncios para siempre por %1$s</string>
+    <string name="premium_purchased">Compra completada. Ya no se mostrarán anuncios.</string>
+    <string name="premium_purchase_pending">El pago está pendiente de aprobación. El pase se aplicará al aprobarse.</string>
+    <string name="premium_purchase_failed">No se pudo completar la compra. Inténtalo de nuevo más tarde.</string>
+    <string name="premium_restored">Se restauró tu pase de por vida.</string>
+    <string name="premium_restore_not_found">No se encontró ninguna compra del pase de por vida para restaurar.</string>
+    <string name="premium_restore_failed">No se pudo restaurar la compra. Inténtalo de nuevo más tarde.</string>
     <string name="save_bandalart_image">El Bandalart se guardó en la galería.</string>
     <string name="save_bandalart_image_failed">No se pudo guardar la imagen. Inténtalo de nuevo.</string>
     <string name="delete_bandalart">Bandalart eliminado.</string>
