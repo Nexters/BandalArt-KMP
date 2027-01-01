@@ -56,11 +56,15 @@ import com.nexters.bandalart.core.domain.notification.WeeklyReviewLaunchTarget
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewNotificationAuthorization
 import com.nexters.bandalart.core.domain.notification.WeeklyReviewReminderReconciler
 import com.nexters.bandalart.core.domain.policy.shouldRequestInAppReview
+import com.nexters.bandalart.core.domain.premium.PremiumPurchaseResult
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
 import com.nexters.bandalart.core.domain.repository.BandalartRepository
 import com.nexters.bandalart.core.domain.repository.BandalartSlotRepository
 import com.nexters.bandalart.core.domain.repository.InAppReviewRepository
 import com.nexters.bandalart.core.domain.repository.InAppUpdateRepository
 import com.nexters.bandalart.core.domain.repository.NoOpInAppReviewRepository
+import com.nexters.bandalart.core.domain.repository.NoOpPremiumRepository
+import com.nexters.bandalart.core.domain.repository.PremiumRepository
 import com.nexters.bandalart.core.domain.repository.SettingsRepository
 import com.nexters.bandalart.core.domain.template.BandalartTemplateId
 import com.nexters.bandalart.core.domain.widget.BandalartWidgetLaunchTarget
@@ -123,6 +127,7 @@ class HomePresenter internal constructor(
     private val userActionTracker: UserActionTracker = NoOpUserActionTracker,
     private val platformFeatures: PlatformFeatures = PlatformFeatures(),
     private val inAppReviewRepository: InAppReviewRepository = NoOpInAppReviewRepository,
+    private val premiumRepository: PremiumRepository = NoOpPremiumRepository,
     private val currentAppVersion: () -> String = { "" },
     private val nowEpochMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val saveInAppReviewDelayMillis: Long = HOME_SAVE_IN_APP_REVIEW_DELAY_MILLIS,
@@ -148,6 +153,7 @@ class HomePresenter internal constructor(
         userActionTracker: UserActionTracker,
         platformFeatures: PlatformFeatures,
         inAppReviewRepository: InAppReviewRepository,
+        premiumRepository: PremiumRepository,
         appVersionProvider: AppVersionProvider,
     ) : this(
         navigator = navigator,
@@ -168,6 +174,7 @@ class HomePresenter internal constructor(
         userActionTracker = userActionTracker,
         platformFeatures = platformFeatures,
         inAppReviewRepository = inAppReviewRepository,
+        premiumRepository = premiumRepository,
         currentAppVersion = appVersionProvider::getAppVersion,
     )
 
@@ -194,6 +201,8 @@ class HomePresenter internal constructor(
         var rewardedAdRequestId by rememberRetained { mutableStateOf<Long?>(null) }
         var rewardedRecoveryChecked by rememberRetained { mutableStateOf(false) }
         var pendingCreationTemplateId by rememberRetained { mutableStateOf<BandalartTemplateId?>(null) }
+        var premiumPrice by rememberRetained { mutableStateOf<String?>(null) }
+        var isPremiumRequestInProgress by remember { mutableStateOf(false) }
         var templateRevealBandalartId by remember { mutableStateOf<Long?>(null) }
         var effect by remember { mutableStateOf<HomeScreen.Effect?>(null) }
         var requestedCompletionId by remember { mutableStateOf<Long?>(null) }
@@ -207,6 +216,7 @@ class HomePresenter internal constructor(
         )
         val weeklyReviewReminderEnabled by settingsRepository.weeklyReviewReminderEnabled.collectAsState(initial = false)
         val liquidGlassEnabled by settingsRepository.liquidGlassEnabled.collectAsState(initial = true)
+        val premiumStatus by premiumRepository.status.collectAsState(initial = PremiumStatus.UNKNOWN)
         val taskCompletionTooltipDismissed by
             settingsRepository.taskCompletionTooltipDismissed.collectAsState(initial = true)
         val routineSettingsTooltipDismissed by
@@ -562,19 +572,26 @@ class HomePresenter internal constructor(
             if (!rewardedRecoveryChecked) return
             if (!rewardedCreateCoordinator.beginSlotCheck()) return
             pendingCreationTemplateId = templateId
-            val maxSlots =
-                runRewardedOperation {
-                    bandalartSlotRepository.getMaxBandalartSlots(bandalartList.size)
-                }.getOrElse { exception ->
-                    Napier.e("Failed to resolve bandalart slots", exception, tag = "RewardedAd")
-                    rewardedCreateCoordinator.slotCheckFailed()
-                    pendingCreationTemplateId = null
-                    emitEffect(HomeScreen.Effect.ShowSlotErrorSnackbar)
-                    return
+            // 평생권 사용자나 광고 없는 플랫폼은 슬롯 조회를 건너뛰어 maxBandalartSlots가 늘어나지 않게 한다.
+            val canCreate =
+                if (!platformFeatures.isAdRequiredForExtraSlot || premiumRepository.isPremium()) {
+                    true
+                } else {
+                    val maxSlots =
+                        runRewardedOperation {
+                            bandalartSlotRepository.getMaxBandalartSlots(bandalartList.size)
+                        }.getOrElse { exception ->
+                            Napier.e("Failed to resolve bandalart slots", exception, tag = "RewardedAd")
+                            rewardedCreateCoordinator.slotCheckFailed()
+                            pendingCreationTemplateId = null
+                            emitEffect(HomeScreen.Effect.ShowSlotErrorSnackbar)
+                            return
+                        }
+                    bandalartList.size < maxSlots
                 }
             if (
                 rewardedCreateCoordinator.slotsResolved(
-                    canCreate = !platformFeatures.isAdRequiredForExtraSlot || bandalartList.size < maxSlots,
+                    canCreate = canCreate,
                     currentCount = bandalartList.size,
                 )
             ) {
@@ -612,6 +629,69 @@ class HomePresenter internal constructor(
                         pendingCreationTemplateId = null
                         emitEffect(HomeScreen.Effect.ShowSlotErrorSnackbar)
                     }
+                }
+            }
+        }
+
+        fun purchasePremium() {
+            if (isPremiumRequestInProgress) return
+            isPremiumRequestInProgress = true
+            // 생성 다이얼로그에서 샀으면 구매가 끝난 뒤 같은 템플릿으로 생성을 이어 간다.
+            val isFromRewardedCreate = dialog == HomeScreen.DialogState.RewardedCreate
+            val templateId = pendingCreationTemplateId
+            if (isFromRewardedCreate) {
+                rewardedCreateCoordinator.dismissDialog()
+                pendingCreationTemplateId = null
+                dialog = null
+            }
+            scope.launch {
+                try {
+                    when (premiumRepository.purchase()) {
+                        PremiumPurchaseResult.PURCHASED -> {
+                            if (isFromRewardedCreate) {
+                                requestCreateBandalart(templateId)
+                            } else {
+                                bottomSheet = null
+                                emitEffect(HomeScreen.Effect.ShowPremiumPurchasedSnackbar)
+                            }
+                        }
+                        PremiumPurchaseResult.PENDING -> {
+                            bottomSheet = null
+                            emitEffect(HomeScreen.Effect.ShowPremiumPendingSnackbar)
+                        }
+                        PremiumPurchaseResult.CANCELLED -> Unit
+                        PremiumPurchaseResult.FAILED -> {
+                            bottomSheet = null
+                            emitEffect(HomeScreen.Effect.ShowPremiumFailedSnackbar)
+                        }
+                    }
+                } finally {
+                    isPremiumRequestInProgress = false
+                }
+            }
+        }
+
+        fun restorePremium() {
+            if (isPremiumRequestInProgress) return
+            isPremiumRequestInProgress = true
+            scope.launch {
+                try {
+                    when (premiumRepository.restore()) {
+                        PremiumStatus.PREMIUM -> {
+                            bottomSheet = null
+                            emitEffect(HomeScreen.Effect.ShowPremiumRestoredSnackbar)
+                        }
+                        PremiumStatus.FREE -> {
+                            bottomSheet = null
+                            emitEffect(HomeScreen.Effect.ShowPremiumNotFoundSnackbar)
+                        }
+                        PremiumStatus.UNKNOWN -> {
+                            bottomSheet = null
+                            emitEffect(HomeScreen.Effect.ShowPremiumRestoreFailedSnackbar)
+                        }
+                    }
+                } finally {
+                    isPremiumRequestInProgress = false
                 }
             }
         }
@@ -1051,6 +1131,10 @@ class HomePresenter internal constructor(
         }
 
         LaunchedEffect(Unit) {
+            premiumPrice = premiumRepository.productPrice()
+        }
+
+        LaunchedEffect(Unit) {
             bandalartRepository.getBandalartList().collect { entities ->
                 val currentList = entities.map { it.toUiModel() }
                 val previousList = bandalartRepository.getPrevBandalartList()
@@ -1295,6 +1379,8 @@ class HomePresenter internal constructor(
             deadlinePermissionRequestId = deadlinePermissionRequestId,
             weeklyReviewReminderEnabled = weeklyReviewReminderEnabled,
             liquidGlassEnabled = liquidGlassEnabled,
+            premiumStatus = premiumStatus,
+            premiumPrice = premiumPrice,
             weeklyReviewNotificationAuthorizationStatus = weeklyReviewNotificationAuthorizationStatus,
             showRoutineSettingsTooltip =
                 !routineSettingsTooltipDismissed &&
@@ -1356,6 +1442,8 @@ class HomePresenter internal constructor(
                     }
                 }
                 HomeScreen.Event.ConfirmRewardedCreate -> confirmRewardedCreate()
+                HomeScreen.Event.PurchasePremium -> purchasePremium()
+                HomeScreen.Event.RestorePremium -> restorePremium()
                 is HomeScreen.Event.RewardedAdFinished -> {
                     finishRewardedAd(event.requestId, event.result)
                 }
@@ -1365,6 +1453,9 @@ class HomePresenter internal constructor(
                     scope.launch {
                         refreshAuthorizationStatus(NotificationReminder.DEADLINE)
                         refreshAuthorizationStatus(NotificationReminder.WEEKLY_REVIEW)
+                        if (premiumPrice == null) {
+                            premiumPrice = premiumRepository.productPrice()
+                        }
                     }
                 }
                 HomeScreen.Event.OpenCloudBackup -> {

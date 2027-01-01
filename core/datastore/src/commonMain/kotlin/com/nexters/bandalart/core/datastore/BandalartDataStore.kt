@@ -58,6 +58,7 @@ class BandalartDataStore(
         private const val PENDING_REWARDED_TEMPLATE_ID = "pending_rewarded_template_id"
         private const val IN_APP_REVIEW_LAST_REQUESTED_AT_MS = "in_app_review_last_requested_at_ms"
         private const val IN_APP_REVIEW_LAST_REQUESTED_APP_VERSION = "in_app_review_last_requested_app_version"
+        private const val LAST_VERIFIED_PREMIUM = "last_verified_premium"
         private const val MAX_RECENT_EMOJIS = 12
     }
 
@@ -86,6 +87,22 @@ class BandalartDataStore(
     private val pendingRewardedTemplateIdKey = stringPreferencesKey(PENDING_REWARDED_TEMPLATE_ID)
     private val inAppReviewLastRequestedAtKey = longPreferencesKey(IN_APP_REVIEW_LAST_REQUESTED_AT_MS)
     private val inAppReviewLastRequestedAppVersionKey = stringPreferencesKey(IN_APP_REVIEW_LAST_REQUESTED_APP_VERSION)
+
+    private val lastVerifiedPremiumKey = booleanPreferencesKey(LAST_VERIFIED_PREMIUM)
+
+    /** 스토어에서 마지막으로 확인한 평생권 보유 여부. 확인한 적이 없으면 null이다. */
+    val lastVerifiedPremium =
+        dataStore.data
+            .catch { exception ->
+                if (exception is IOException) emit(emptyPreferences()) else throw exception
+            }.map { preferences -> preferences[lastVerifiedPremiumKey] }
+            .distinctUntilChanged()
+
+    suspend fun setLastVerifiedPremium(isPremium: Boolean) {
+        dataStore.edit { preferences ->
+            if (preferences[lastVerifiedPremiumKey] != isPremium) preferences[lastVerifiedPremiumKey] = isPremium
+        }
+    }
 
     suspend fun resolveMaxBandalartSlots(minimumSlots: Int): Int {
         var resolvedSlots = minimumSlots

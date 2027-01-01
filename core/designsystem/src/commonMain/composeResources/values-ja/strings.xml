@@ -119,6 +119,8 @@
     <string name="backup_create_confirm_title">クラウドにバックアップしますか？</string>
     <string name="backup_create_confirm_body">クラウドバックアップを利用するには、広告を最後まで視聴してください。</string>
     <string name="backup_create_confirm">広告を見てバックアップ</string>
+    <string name="backup_create_confirm_body_premium">この端末のBandalArtデータをクラウドにバックアップします。</string>
+    <string name="backup_create_confirm_premium">バックアップ</string>
     <string name="backup_restore">バックアップから復元</string>
     <string name="backup_start_fresh">新しく始める</string>
     <string name="backup_loading">処理中です…</string>
@@ -228,6 +230,17 @@
     <string name="rewarded_create_dialog_confirm">広告を見て追加</string>
     <string name="rewarded_ad_unavailable">広告を読み込めなかったため、広告なしで続けます。</string>
     <string name="rewarded_slot_error">バンダラートのスロットを更新できませんでした。もう一度お試しください。</string>
+    <string name="settings_premium_title">広告削除・買い切り</string>
+    <string name="settings_premium_body">一度購入すると広告なしでBandalArtを作り続けられます。%1$s</string>
+    <string name="settings_premium_active">買い切りプランを利用中です。広告は表示されません。</string>
+    <string name="settings_premium_restore">購入を復元</string>
+    <string name="rewarded_create_dialog_premium">%1$sでずっと広告なし</string>
+    <string name="premium_purchased">購入が完了しました。今後は広告が表示されません。</string>
+    <string name="premium_purchase_pending">決済の承認を待っています。承認されると買い切りプランが適用されます。</string>
+    <string name="premium_purchase_failed">購入できませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="premium_restored">買い切りプランを復元しました。</string>
+    <string name="premium_restore_not_found">復元できる買い切りプランの購入履歴がありません。</string>
+    <string name="premium_restore_failed">購入を復元できませんでした。しばらくしてからもう一度お試しください。</string>
     <string name="save_bandalart_image">バンダラートがギャラリーに保存されました。</string>
     <string name="save_bandalart_image_failed">画像を保存できませんでした。もう一度お試しください。</string>
     <string name="delete_bandalart">バンダラートが削除されました。</string>

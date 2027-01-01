@@ -25,6 +25,7 @@ import com.nexters.bandalart.core.domain.entity.WeeklyReviewSummary
 import com.nexters.bandalart.core.domain.notification.DeadlineNotificationAuthorizationStatus
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderSchedulingHealth
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderTime
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
 import kotlinx.datetime.LocalTime
 import com.nexters.bandalart.core.domain.template.BandalartTemplateId
 import com.nexters.bandalart.core.domain.widget.HomeWidgetPlatform
@@ -62,6 +63,9 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         val deadlinePermissionRequestId: Long? = null,
         val weeklyReviewReminderEnabled: Boolean = false,
         val liquidGlassEnabled: Boolean = true,
+        val premiumStatus: PremiumStatus = PremiumStatus.UNKNOWN,
+        /** 스토어가 평생권 가격을 알려 주지 않으면 null이고, 구매 버튼을 숨긴다. */
+        val premiumPrice: String? = null,
         val weeklyReviewNotificationAuthorizationStatus: DeadlineNotificationAuthorizationStatus =
             DeadlineNotificationAuthorizationStatus.UNSUPPORTED,
         val showRoutineSettingsTooltip: Boolean = false,
@@ -151,6 +155,18 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
 
         data object ShowSlotErrorSnackbar : Effect
 
+        data object ShowPremiumPurchasedSnackbar : Effect
+
+        data object ShowPremiumPendingSnackbar : Effect
+
+        data object ShowPremiumFailedSnackbar : Effect
+
+        data object ShowPremiumRestoredSnackbar : Effect
+
+        data object ShowPremiumNotFoundSnackbar : Effect
+
+        data object ShowPremiumRestoreFailedSnackbar : Effect
+
         data object ShowDeadlineReminderTestSentSnackbar : Effect
 
         data object ShowDeadlineReminderTestFailedSnackbar : Effect
@@ -204,6 +220,10 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
         ) : Event
 
         data object ConfirmRewardedCreate : Event
+
+        data object PurchasePremium : Event
+
+        data object RestorePremium : Event
 
         data object ConfirmAdTrackingGuide : Event
 

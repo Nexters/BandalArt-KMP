@@ -75,6 +75,12 @@ import bandalart.core.designsystem.generated.resources.create_bandalart
 import bandalart.core.designsystem.generated.resources.delete_bandalart
 import bandalart.core.designsystem.generated.resources.home_first_routine_completion_guide
 import bandalart.core.designsystem.generated.resources.home_first_streak_guide
+import bandalart.core.designsystem.generated.resources.premium_purchase_failed
+import bandalart.core.designsystem.generated.resources.premium_purchase_pending
+import bandalart.core.designsystem.generated.resources.premium_purchased
+import bandalart.core.designsystem.generated.resources.premium_restore_failed
+import bandalart.core.designsystem.generated.resources.premium_restore_not_found
+import bandalart.core.designsystem.generated.resources.premium_restored
 import bandalart.core.designsystem.generated.resources.rewarded_ad_unavailable
 import bandalart.core.designsystem.generated.resources.rewarded_slot_error
 import bandalart.core.designsystem.generated.resources.routine_settings_reset_complete
@@ -91,6 +97,7 @@ import com.nexters.bandalart.core.common.AdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.BannerAdHost
 import com.nexters.bandalart.core.common.ImageHandlerProvider
 import com.nexters.bandalart.core.common.InAppReviewGateway
+import com.nexters.bandalart.core.common.NoOpBannerAdHost
 import com.nexters.bandalart.core.common.RewardedAdGateway
 import com.nexters.bandalart.core.common.RewardedAdPurpose
 import com.nexters.bandalart.core.common.RewardedAdResult
@@ -102,6 +109,7 @@ import com.nexters.bandalart.core.common.openWithClipboardFallback
 import com.nexters.bandalart.core.designsystem.theme.BandalartTheme
 import com.nexters.bandalart.core.designsystem.theme.bandalartOverlayTextStyle
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
+import com.nexters.bandalart.core.domain.premium.showsPassiveAds
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
 import com.nexters.bandalart.core.ui.PlatformTaskCompletionHaptic
 import com.nexters.bandalart.core.ui.isReduceMotionEnabled
@@ -245,6 +253,8 @@ internal fun Home(
             deadlineReminderSchedulingHealth = state.deadlineReminderSchedulingHealth,
             weeklyReviewReminderEnabled = state.weeklyReviewReminderEnabled,
             liquidGlassEnabled = state.liquidGlassEnabled,
+            premiumStatus = state.premiumStatus,
+            premiumPrice = state.premiumPrice,
             weeklyReviewNotificationAuthorizationStatus = state.weeklyReviewNotificationAuthorizationStatus,
             eventSink = state.eventSink,
             appVersion = appVersion,
@@ -254,6 +264,7 @@ internal fun Home(
         HomeDialogs(
             dialog = state.dialog,
             bandalartData = state.bandalartData,
+            premiumPrice = state.premiumPrice,
             eventSink = state.eventSink,
         )
 
@@ -284,7 +295,8 @@ internal fun Home(
             eventSink = state.eventSink,
             completeGraphicsLayer = completeGraphicsLayer,
             updateSnackbarHostState = updateSnackbarHostState,
-            bannerAdHost = bannerAdHost,
+            // 평생권 사용자는 배너 자리도 비우고 광고를 불러오지 않는다.
+            bannerAdHost = if (state.premiumStatus.showsPassiveAds) bannerAdHost else NoOpBannerAdHost,
             homeHazeState = homeHazeState,
             modifier = modifier,
         )
@@ -332,6 +344,30 @@ private fun HandleHomeEffects(
 
             HomeScreen.Effect.ShowSlotErrorSnackbar -> {
                 showSnackbar(getString(Res.string.rewarded_slot_error))
+            }
+
+            HomeScreen.Effect.ShowPremiumPurchasedSnackbar -> {
+                showSnackbar(getString(Res.string.premium_purchased))
+            }
+
+            HomeScreen.Effect.ShowPremiumPendingSnackbar -> {
+                showSnackbar(getString(Res.string.premium_purchase_pending))
+            }
+
+            HomeScreen.Effect.ShowPremiumFailedSnackbar -> {
+                showSnackbar(getString(Res.string.premium_purchase_failed))
+            }
+
+            HomeScreen.Effect.ShowPremiumRestoredSnackbar -> {
+                showSnackbar(getString(Res.string.premium_restored))
+            }
+
+            HomeScreen.Effect.ShowPremiumNotFoundSnackbar -> {
+                showSnackbar(getString(Res.string.premium_restore_not_found))
+            }
+
+            HomeScreen.Effect.ShowPremiumRestoreFailedSnackbar -> {
+                showSnackbar(getString(Res.string.premium_restore_failed))
             }
 
             HomeScreen.Effect.ShowDeadlineReminderTestSentSnackbar -> {

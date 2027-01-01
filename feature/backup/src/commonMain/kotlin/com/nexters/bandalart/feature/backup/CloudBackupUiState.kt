@@ -30,6 +30,7 @@ data class CloudBackupUiState(
     val showCreateBackupConfirmation: Boolean,
     val showRestoreConfirmation: Boolean,
     val rewardedAdRequestId: Long?,
+    val isPremium: Boolean = false,
     val effect: Effect?,
     val result: Result?,
     val eventSink: (Event) -> Unit,

@@ -101,6 +101,10 @@
 - [AdMob UMP 동의 흐름](features/ads/ADMOB_UMP_CONSENT_STRATEGY.md)
 - [AdMob 개인정보 동의 개념 가이드](features/ads/ADMOB_PRIVACY_CONSENT_GUIDE.md)
 
+### Billing
+
+- [평생권 단건 결제 전략](features/billing/PREMIUM_LIFETIME_PURCHASE_STRATEGY.md)
+
 ### Emoji
 
 - [이모지 picker 하단 inset 수정](features/emoji/EMOJI_PICKER_BOTTOM_INSETS_FIX_STRATEGY.md)

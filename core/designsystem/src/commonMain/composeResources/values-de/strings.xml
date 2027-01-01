@@ -119,6 +119,8 @@
     <string name="backup_create_confirm_title">In der Cloud sichern?</string>
     <string name="backup_create_confirm_body">Sieh dir die Werbung bis zum Ende an, um das Cloud-Backup zu nutzen.</string>
     <string name="backup_create_confirm">Werbung ansehen &amp; sichern</string>
+    <string name="backup_create_confirm_body_premium">Die BandalArt-Daten dieses Geräts werden in der Cloud gesichert.</string>
+    <string name="backup_create_confirm_premium">Sichern</string>
     <string name="backup_restore">Aus Backup wiederherstellen</string>
     <string name="backup_start_fresh">Neu beginnen</string>
     <string name="backup_loading">Wird verarbeitet…</string>
@@ -228,6 +230,17 @@
     <string name="rewarded_create_dialog_confirm">Werbung ansehen &amp; hinzufügen</string>
     <string name="rewarded_ad_unavailable">Werbung konnte nicht geladen werden – es geht ohne weiter.</string>
     <string name="rewarded_slot_error">Bandalart-Plätze konnten nicht aktualisiert werden. Bitte versuche es erneut.</string>
+    <string name="settings_premium_title">Werbung dauerhaft entfernen</string>
+    <string name="settings_premium_body">Einmal kaufen und BandalArts ohne Werbung erstellen. %1$s</string>
+    <string name="settings_premium_active">Du hast den Lifetime-Pass. Es wird keine Werbung angezeigt.</string>
+    <string name="settings_premium_restore">Kauf wiederherstellen</string>
+    <string name="rewarded_create_dialog_premium">Für %1$s dauerhaft werbefrei</string>
+    <string name="premium_purchased">Kauf abgeschlossen. Es wird keine Werbung mehr angezeigt.</string>
+    <string name="premium_purchase_pending">Die Zahlung wartet auf Freigabe. Der Lifetime-Pass gilt nach der Freigabe.</string>
+    <string name="premium_purchase_failed">Der Kauf ist fehlgeschlagen. Bitte versuche es später erneut.</string>
+    <string name="premium_restored">Dein Lifetime-Pass wurde wiederhergestellt.</string>
+    <string name="premium_restore_not_found">Es wurde kein Kauf des Lifetime-Passes zum Wiederherstellen gefunden.</string>
+    <string name="premium_restore_failed">Der Kauf konnte nicht wiederhergestellt werden. Bitte versuche es später erneut.</string>
     <string name="save_bandalart_image">Bandalart wurde in der Galerie gespeichert.</string>
     <string name="save_bandalart_image_failed">Das Bild konnte nicht gespeichert werden. Bitte versuche es erneut.</string>
     <string name="delete_bandalart">Bandalart gelöscht.</string>
