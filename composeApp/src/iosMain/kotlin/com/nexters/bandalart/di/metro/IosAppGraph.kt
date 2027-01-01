@@ -18,12 +18,13 @@ package com.nexters.bandalart.di.metro
 
 import com.nexters.bandalart.ads.IosAdPrivacyOptionsHost
 import com.nexters.bandalart.ads.IosAdTrackingPermission
-import com.nexters.bandalart.core.domain.premium.NoOpPremiumPurchaseGateway
 import com.nexters.bandalart.ads.IosAdsBridge
 import com.nexters.bandalart.ads.IosBannerAdHost
 import com.nexters.bandalart.ads.IosRewardedAdGateway
 import com.nexters.bandalart.backup.BackupBuildConfig
 import com.nexters.bandalart.backup.IosDeviceBackupKeyBridge
+import com.nexters.bandalart.billing.IosPremiumPurchaseGateway
+import com.nexters.bandalart.billing.IosPurchaseBridge
 import com.nexters.bandalart.core.common.AppVersionProvider
 import com.nexters.bandalart.core.common.ImageHandlerProvider
 import com.nexters.bandalart.core.common.IosInAppReviewGateway
@@ -43,6 +44,7 @@ import com.nexters.bandalart.notification.IosWeeklyReviewReminderScheduler
 private class IosPlatformBindings(
     adsBridge: IosAdsBridge,
     deviceBackupKeyBridge: IosDeviceBackupKeyBridge,
+    purchaseBridge: IosPurchaseBridge,
 ) : PlatformBindings {
     override val platformFeatures = PlatformFeatures()
     override val databaseFactory = BandalartDatabaseFactory()
@@ -62,7 +64,7 @@ private class IosPlatformBindings(
     override val weeklyReviewReminderScheduler = IosWeeklyReviewReminderScheduler()
     override val homeWidgetSupport = IosHomeWidgetSupport()
     override val adTrackingPermission = IosAdTrackingPermission(adsBridge)
-    override val premiumPurchaseGateway = NoOpPremiumPurchaseGateway
+    override val premiumPurchaseGateway = IosPremiumPurchaseGateway(purchaseBridge)
     override val backupApiConfig =
         BackupApiConfig(
             url = BackupBuildConfig.SUPABASE_URL,
@@ -79,4 +81,5 @@ private class IosPlatformBindings(
 internal fun createIosAppGraph(
     adsBridge: IosAdsBridge,
     deviceBackupKeyBridge: IosDeviceBackupKeyBridge,
-): AppGraph = createAppGraph(IosPlatformBindings(adsBridge, deviceBackupKeyBridge))
+    purchaseBridge: IosPurchaseBridge,
+): AppGraph = createAppGraph(IosPlatformBindings(adsBridge, deviceBackupKeyBridge, purchaseBridge))

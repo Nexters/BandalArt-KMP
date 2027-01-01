@@ -19,6 +19,7 @@ package com.nexters.bandalart
 import androidx.compose.ui.window.ComposeUIViewController
 import com.nexters.bandalart.ads.IosAdsBridge
 import com.nexters.bandalart.backup.IosDeviceBackupKeyBridge
+import com.nexters.bandalart.billing.IosPurchaseBridge
 import com.nexters.bandalart.di.metro.createIosAppGraph
 import com.nexters.bandalart.notification.DeadlineNotificationLaunchBridge
 import com.nexters.bandalart.notification.DeadlineReminderLifecycleBridge
@@ -32,10 +33,11 @@ fun MainViewController(
     deadlineReminderLifecycleBridge: DeadlineReminderLifecycleBridge,
     adsBridge: IosAdsBridge,
     deviceBackupKeyBridge: IosDeviceBackupKeyBridge,
+    purchaseBridge: IosPurchaseBridge,
     widgetLaunchBridge: IosWidgetLaunchBridge,
     widgetRuntimeBridge: IosWidgetRuntimeBridge,
 ): UIViewController {
-    val appGraph = createIosAppGraph(adsBridge, deviceBackupKeyBridge)
+    val appGraph = createIosAppGraph(adsBridge, deviceBackupKeyBridge, purchaseBridge)
     notificationLaunchBridge.attach(appGraph.deadlineNotificationLaunchTarget)
     notificationLaunchBridge.attach(appGraph.weeklyReviewLaunchTarget)
     deadlineReminderLifecycleBridge.attach(appGraph.deadlineReminderReconciler, appGraph.weeklyReviewReminderReconciler)

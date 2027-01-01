@@ -15,6 +15,7 @@ struct ComposeView: UIViewControllerRepresentable {
     let deadlineReminderLifecycleBridge: DeadlineReminderLifecycleBridge
     let adsBridge: IosAdsBridge
     let deviceBackupKeyBridge: IosDeviceBackupKeyBridge
+    let purchaseBridge: IosPurchaseBridge
     let widgetLaunchBridge: IosWidgetLaunchBridge
     let widgetRuntimeBridge: IosWidgetRuntimeBridge
 
@@ -27,6 +28,7 @@ struct ComposeView: UIViewControllerRepresentable {
             deadlineReminderLifecycleBridge: deadlineReminderLifecycleBridge,
             adsBridge: adsBridge,
             deviceBackupKeyBridge: deviceBackupKeyBridge,
+            purchaseBridge: purchaseBridge,
             widgetLaunchBridge: widgetLaunchBridge,
             widgetRuntimeBridge: widgetRuntimeBridge
         )
@@ -43,6 +45,7 @@ struct ContentView: View {
     let deadlineReminderLifecycleBridge: DeadlineReminderLifecycleBridge
     let adsBridge: IosAdsBridge
     let deviceBackupKeyBridge: IosDeviceBackupKeyBridge
+    let purchaseBridge: IosPurchaseBridge
     let widgetLaunchBridge: IosWidgetLaunchBridge
     let widgetRuntimeBridge: IosWidgetRuntimeBridge
 
@@ -52,6 +55,7 @@ struct ContentView: View {
             deadlineReminderLifecycleBridge: deadlineReminderLifecycleBridge,
             adsBridge: adsBridge,
             deviceBackupKeyBridge: deviceBackupKeyBridge,
+            purchaseBridge: purchaseBridge,
             widgetLaunchBridge: widgetLaunchBridge,
             widgetRuntimeBridge: widgetRuntimeBridge
         )
