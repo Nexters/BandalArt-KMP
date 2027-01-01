@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+const val PREMIUM_PRODUCT_ID = "bandalart_premium"
+
 enum class PremiumStatus {
     /** 스토어 확인 전이고 마지막 확인 기록도 없다. */
     UNKNOWN,

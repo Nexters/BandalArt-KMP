@@ -133,6 +133,7 @@ dependencies {
     implementation(libs.androidx.splash)
     implementation(libs.androidx.profileinstaller)
     implementation(libs.app.update)
+    implementation(libs.play.billing.ktx)
     implementation(libs.play.review)
     implementation(libs.play.review.ktx)
 
