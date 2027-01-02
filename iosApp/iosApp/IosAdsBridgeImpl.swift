@@ -51,7 +51,8 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
 
     private var isInitialized = false
     private var isConsentRequested = false
-    private var isHomeReached = false
+    private var startupGate = IosAdStartupGate()
+    private var pendingTrackingCompletion: (() -> Void)?
     private var isMobileAdsStartRequested = false
     private var isAdsUnavailable = false
     private var privacyOptionsRequirementListener: ((KotlinBoolean) -> Void)?
@@ -72,59 +73,135 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
     private var didEarnReward = false
     private var isRewardedDismissed = false
 
-    func isTrackingAuthorizationNotDetermined() -> Bool {
-        ATTrackingManager.trackingAuthorizationStatus == .notDetermined
+    private var isAppActive: Bool {
+        UIApplication.shared.applicationState == .active
     }
 
-    /// 홈의 반다라트 설명 다이얼로그에서 확인을 누르면 호출된다. 사용자 탭 직후라 앱은 active 상태다.
+    private var trackingStatus: IosAdStartupGate.TrackingStatus {
+        switch ATTrackingManager.trackingAuthorizationStatus {
+        case .notDetermined: .notDetermined
+        case .authorized: .authorized
+        case .denied: .denied
+        case .restricted: .restricted
+        @unknown default: .unknown
+        }
+    }
+
+    private var canGatherConsent: Bool {
+        startupGate.canGatherConsent(active: isAppActive, trackingStatus: trackingStatus)
+    }
+
+    private var canRequestAds: Bool {
+        // UMP's cached permission is meaningful only after this session's refresh was requested.
+        guard isConsentRequested, canGatherConsent else { return false }
+        return startupGate.canRequestAds(
+            active: isAppActive,
+            trackingStatus: trackingStatus,
+            umpAllowsAds: ConsentInformation.shared.canRequestAds
+        )
+    }
+
+    func isTrackingAuthorizationNotDetermined() -> Bool {
+        trackingStatus == .notDetermined
+    }
+
+    /// Only the explicit home explanation confirmation can request ATT.
+    /// If the app just became inactive, defer that same request until active, not a new prompt.
     func requestTrackingAuthorization(completion: @escaping () -> Void) {
-        ATTrackingManager.requestTrackingAuthorization { _ in
-            // 결과 콜백은 background queue에서 올 수 있어 main actor로 옮긴 뒤 Kotlin에 알린다.
+        guard trackingStatus == .notDetermined,
+              !startupGate.trackingRequestPending else {
+            completion()
+            return
+        }
+        startupGate.trackingRequestPending = true
+        pendingTrackingCompletion = completion
+        requestTrackingWhenActive()
+    }
+
+    private func requestTrackingWhenActive() {
+        guard isAppActive, let completion = pendingTrackingCompletion else { return }
+        pendingTrackingCompletion = nil
+        guard trackingStatus == .notDetermined else {
+            startupGate.completeTrackingRequest(status: trackingStatus)
+            completion()
+            return
+        }
+        ATTrackingManager.requestTrackingAuthorization { [weak self] status in
+            // The actual callback may return notDetermined if the system dismissed the prompt.
             Task { @MainActor in
+                guard let self else {
+                    completion()
+                    return
+                }
+                let completedStatus: IosAdStartupGate.TrackingStatus
+                switch status {
+                case .notDetermined: completedStatus = .notDetermined
+                case .authorized: completedStatus = .authorized
+                case .denied: completedStatus = .denied
+                case .restricted: completedStatus = .restricted
+                @unknown default: completedStatus = .unknown
+                }
+                self.startupGate.completeTrackingRequest(status: completedStatus)
                 completion()
+                self.start()
             }
         }
     }
 
-    /// 홈에서 ATT 확인을 마친 뒤 호출한다. 온보딩과 시작 복원 화면 위에 동의 양식이 뜨지 않고,
-    /// ATT를 먼저 물어 UMP의 IDFA 설명 메시지 대신 반다라트 설명 다이얼로그가 보이도록 이 호출 이후에만 시작한다.
+    /// The home flow calls this only after the ATT callback, or when ATT was already answered.
     func requestConsentOnHome() {
-        isHomeReached = true
-        // active가 아닐 때 요청하면 ATT 팝업이 뜨지 않고 끝나므로, 그때는 다음 active 알림의 start()에 맡긴다.
-        if UIApplication.shared.applicationState == .active {
-            start()
-        }
+        startupGate.homeReached = true
+        start()
     }
 
-    /// 앱이 active가 될 때마다 호출한다. 진행 중이거나 이미 확인을 마쳤으면 무시한다.
-    /// 동의 양식은 표시할 view controller가 있어야 하므로 didFinishLaunching이 아니라 active 시점에 시작한다.
+    /// Called on each app activation. Refresh UMP every eligible app launch.
+    /// Cached UMP consent cannot bypass home/ATT ordering.
     func start() {
-        presentRewardedIfReady()
-        // 이전 실행에서 받은 동의가 있으면 홈 진입이나 갱신 응답을 기다리지 않고 광고를 준비한다.
-        if ConsentInformation.shared.canRequestAds {
-            startMobileAdsIfNeeded()
-        }
-        guard isHomeReached, !isConsentRequested else { return }
-        isConsentRequested = true
+        guard isAppActive else { return }
+        requestTrackingWhenActive()
+        guard canGatherConsent else { return }
 
-        ConsentInformation.shared.requestConsentInfoUpdate(with: consentRequestParameters()) { [weak self] error in
-            Task { @MainActor in
-                guard let self else { return }
-                if let error {
-                    NSLog("Consent info update failed: %@", error.localizedDescription)
-                    self.finishConsentGathering()
-                    return
-                }
-                ConsentForm.loadAndPresentIfRequired(from: Self.topViewController()) { [weak self] formError in
-                    Task { @MainActor in
-                        if let formError {
-                            NSLog("Consent form failed: %@", formError.localizedDescription)
+        if !isConsentRequested {
+            isConsentRequested = true
+            ConsentInformation.shared.requestConsentInfoUpdate(with: consentRequestParameters()) { [weak self] error in
+                Task { @MainActor in
+                    guard let self else { return }
+                    if let error {
+                        NSLog("Consent info update failed: %@", error.localizedDescription)
+                        self.startupGate.consentUpdateFailed()
+                        self.finishConsentGathering()
+                        return
+                    }
+                    self.startupGate.consentUpdateSucceeded(trackingStatus: self.trackingStatus)
+                    guard self.canGatherConsent else {
+                        // Never present a modal while inactive.
+                        self.isConsentRequested = false
+                        return
+                    }
+
+                    if self.trackingStatus == .notDetermined {
+                        // The actual ATT callback already completed without a decision.
+                        // Do not show another UMP IDFA prompt. A fresh successful UMP
+                        // response must allow ads; iOS has not authorized IDFA.
+                        self.finishConsentGathering()
+                        return
+                    }
+                    ConsentForm.loadAndPresentIfRequired(from: Self.topViewController()) { [weak self] formError in
+                        Task { @MainActor in
+                            if let formError {
+                                NSLog("Consent form failed: %@", formError.localizedDescription)
+                            }
+                            self?.finishConsentGathering()
                         }
-                        self?.finishConsentGathering()
                     }
                 }
             }
         }
+
+        // UMP can now report previously collected consent. The exceptional unresolved
+        // ATT path requires the fresh update callback instead of cached consent.
+        prepareAdsIfAllowed()
+        presentRewardedIfReady()
     }
 
     func observePrivacyOptionsRequired(onChange: @escaping (KotlinBoolean) -> Void) {
@@ -149,16 +226,21 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
 
     private func finishConsentGathering() {
         privacyOptionsRequirementListener?(KotlinBoolean(value: isPrivacyOptionsRequired))
-        if ConsentInformation.shared.canRequestAds {
-            startMobileAdsIfNeeded()
-        } else if !isMobileAdsStartRequested {
-            // 지금은 광고를 요청할 수 없다. 대기 중인 보상형은 실패로 끝내 생성 흐름을 막지 않고,
-            // 다음 active 시점에 동의 확인을 다시 시도한다.
+        if canRequestAds {
+            prepareAdsIfAllowed()
+        } else if !ConsentInformation.shared.canRequestAds ||
+                    (trackingStatus == .notDetermined && !startupGate.refreshedConsentAfterUnresolvedRequest) {
             isAdsUnavailable = true
             isConsentRequested = false
-            if pendingRequestID != nil, activeRewardedAd == nil {
-                finishRewarded(with: .failed)
-            }
+            discardPreparedAds()
+        }
+    }
+
+    private func discardPreparedAds() {
+        bannerViews.allObjects.forEach { $0.discardAd() }
+        rewardedAds.removeAll()
+        if pendingRequestID != nil, activeRewardedAd == nil {
+            finishRewarded(with: .failed)
         }
     }
 
@@ -187,10 +269,20 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
         return top
     }
 
-    private func startMobileAdsIfNeeded() {
-        guard !isMobileAdsStartRequested else { return }
-        isMobileAdsStartRequested = true
+    private func prepareAdsIfAllowed() {
+        guard canRequestAds else { return }
         isAdsUnavailable = false
+        if isInitialized {
+            bannerViews.allObjects.forEach { $0.loadAdIfNeeded() }
+            AdUnitID.rewardedUnitIDs.forEach { loadRewardedIfNeeded(adUnitID: $0) }
+        } else {
+            startMobileAdsIfNeeded()
+        }
+    }
+
+    private func startMobileAdsIfNeeded() {
+        guard canRequestAds, !isMobileAdsStartRequested else { return }
+        isMobileAdsStartRequested = true
 
         let requestConfiguration = MobileAds.shared.requestConfiguration
         requestConfiguration.setPublisherFirstPartyIDEnabled(false)
@@ -199,8 +291,7 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
             Task { @MainActor in
                 guard let self else { return }
                 self.isInitialized = true
-                self.bannerViews.allObjects.forEach { $0.loadAdIfNeeded() }
-                AdUnitID.rewardedUnitIDs.forEach { self.loadRewardedIfNeeded(adUnitID: $0) }
+                self.prepareAdsIfAllowed()
             }
         }
     }
@@ -208,7 +299,7 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
     func makeBannerView() -> UIView {
         let bannerView = IosBannerAdView(adUnitID: AdUnitID.banner)
         bannerViews.add(bannerView)
-        if isInitialized {
+        if isInitialized, canRequestAds {
             bannerView.loadAdIfNeeded()
         }
         return bannerView
@@ -272,7 +363,7 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
     }
 
     private func presentRewardedIfReady() {
-        guard isInitialized, activeRewardedAd == nil, let pendingRewardedAdUnitID else { return }
+        guard canRequestAds, isInitialized, activeRewardedAd == nil, let pendingRewardedAdUnitID else { return }
         discardExpiredRewardedAd(adUnitID: pendingRewardedAdUnitID)
         guard let cached = rewardedAds[pendingRewardedAdUnitID] else {
             loadRewardedIfNeeded(adUnitID: pendingRewardedAdUnitID)
@@ -309,7 +400,7 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
 
     private func loadRewardedIfNeeded(adUnitID: String) {
         discardExpiredRewardedAd(adUnitID: adUnitID)
-        guard isInitialized,
+        guard canRequestAds, isInitialized,
               rewardedAds[adUnitID] == nil,
               activeRewardedAdUnitID != adUnitID,
               !loadingRewardedAdUnitIDs.contains(adUnitID) else {
@@ -319,17 +410,23 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
         loadingRewardedAdUnitIDs.insert(adUnitID)
         Task { @MainActor [weak self] in
             guard let self else { return }
+            guard self.canRequestAds else {
+                self.loadingRewardedAdUnitIDs.remove(adUnitID)
+                return
+            }
             do {
                 let ad = try await RewardedAd.load(
                     with: adUnitID,
                     request: Request()
                 )
+                self.loadingRewardedAdUnitIDs.remove(adUnitID)
+                // An ad finishing after a background or consent change is not usable.
+                guard self.canRequestAds else { return }
                 ad.fullScreenContentDelegate = self
                 self.rewardedAds[adUnitID] = CachedRewardedAd(
                     ad: ad,
                     loadedAt: ProcessInfo.processInfo.systemUptime
                 )
-                self.loadingRewardedAdUnitIDs.remove(adUnitID)
                 if self.pendingRewardedAdUnitID == adUnitID {
                     self.presentRewardedIfReady()
                 }
@@ -362,24 +459,14 @@ final class IosAdsBridgeImpl: NSObject, @preconcurrency IosAdsBridge, FullScreen
 
 @MainActor
 private final class IosBannerAdView: UIView, BannerViewDelegate {
-    private let bannerView = BannerView(adSize: AdSizeBanner)
-    private var hasRequestedAd = false
+    private let adUnitID: String
+    private var bannerView: BannerView?
     private var successfulResponseCount = 0
 
     init(adUnitID: String) {
+        self.adUnitID = adUnitID
         super.init(frame: .zero)
-
         backgroundColor = .clear
-        bannerView.adUnitID = adUnitID
-        bannerView.delegate = self
-        bannerView.isHidden = true
-        bannerView.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(bannerView)
-
-        NSLayoutConstraint.activate([
-            bannerView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            bannerView.centerYAnchor.constraint(equalTo: centerYAnchor),
-        ])
     }
 
     @available(*, unavailable)
@@ -388,13 +475,32 @@ private final class IosBannerAdView: UIView, BannerViewDelegate {
     }
 
     func loadAdIfNeeded() {
-        guard !hasRequestedAd else { return }
-        hasRequestedAd = true
+        guard bannerView == nil else { return }
+        // Keep even SDK view construction behind the first-request gate.
+        let view = BannerView(adSize: AdSizeBanner)
+        bannerView = view
+        view.adUnitID = adUnitID
+        view.delegate = self
+        view.isHidden = true
+        view.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(view)
+        NSLayoutConstraint.activate([
+            view.centerXAnchor.constraint(equalTo: centerXAnchor),
+            view.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
         logBanner("request phase=initial")
-        bannerView.load(Request())
+        view.load(Request())
+    }
+
+    func discardAd() {
+        bannerView?.delegate = nil
+        bannerView?.removeFromSuperview()
+        bannerView = nil
+        successfulResponseCount = 0
     }
 
     func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+        guard self.bannerView === bannerView else { return }
         successfulResponseCount += 1
         bannerView.isHidden = false
         let phase = successfulResponseCount == 1 ? "initial" : "refresh"
@@ -403,6 +509,7 @@ private final class IosBannerAdView: UIView, BannerViewDelegate {
     }
 
     func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
+        guard self.bannerView === bannerView else { return }
         let phase = successfulResponseCount == 0 ? "initial_failed" : "refresh_failed"
         if successfulResponseCount == 0 {
             bannerView.isHidden = true
