@@ -112,6 +112,7 @@ interface AppGraph {
     val bandalartWidgetLaunchTarget: BandalartWidgetLaunchTarget
     val bandalartSlotRepository: BandalartSlotRepository
     val premiumRepository: PremiumRepository
+    val adTrackingPermission: AdTrackingPermission
     val inAppReviewRepository: InAppReviewRepository
     val inAppUpdateRepository: InAppUpdateRepository
     val onboardingRepository: OnboardingRepository

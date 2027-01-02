@@ -58,6 +58,7 @@ import com.nexters.bandalart.core.domain.notification.WeeklyReviewReminderReconc
 import com.nexters.bandalart.core.domain.policy.shouldRequestInAppReview
 import com.nexters.bandalart.core.domain.premium.PremiumPurchaseResult
 import com.nexters.bandalart.core.domain.premium.PremiumStatus
+import com.nexters.bandalart.core.domain.premium.showsPassiveAds
 import com.nexters.bandalart.core.domain.repository.BandalartRepository
 import com.nexters.bandalart.core.domain.repository.BandalartSlotRepository
 import com.nexters.bandalart.core.domain.repository.InAppReviewRepository
@@ -1316,6 +1317,7 @@ class HomePresenter internal constructor(
         // 이미 답했으면 바로 광고 동의 확인을 시작한다. 다른 시트나 다이얼로그가 떠 있으면 기다린다.
         val canStartAdConsent =
             !isAdConsentHandled &&
+                premiumStatus.showsPassiveAds &&
                 bottomSheet == null &&
                 dialog == null &&
                 imageRequest == null &&
@@ -1327,6 +1329,13 @@ class HomePresenter internal constructor(
                 dialog = HomeScreen.DialogState.AdTrackingGuide
             } else {
                 adTrackingPermission.startAdConsent()
+            }
+        }
+
+        LaunchedEffect(premiumStatus) {
+            if (!premiumStatus.showsPassiveAds && dialog == HomeScreen.DialogState.AdTrackingGuide) {
+                dialog = null
+                isAdConsentHandled = false
             }
         }
 
@@ -1520,9 +1529,13 @@ class HomePresenter internal constructor(
                 HomeScreen.Event.DismissBottomSheet -> bottomSheet = null
                 HomeScreen.Event.ConfirmAdTrackingGuide -> {
                     dialog = null
-                    scope.launch {
-                        adTrackingPermission.request()
-                        adTrackingPermission.startAdConsent()
+                    if (premiumStatus.showsPassiveAds) {
+                        scope.launch {
+                            adTrackingPermission.request()
+                            adTrackingPermission.startAdConsent()
+                        }
+                    } else {
+                        isAdConsentHandled = false
                     }
                 }
                 HomeScreen.Event.DismissDialog -> {

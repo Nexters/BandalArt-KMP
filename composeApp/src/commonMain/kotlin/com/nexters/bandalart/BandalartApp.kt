@@ -65,6 +65,9 @@ fun BandalartApp(appGraph: AppGraph) {
         val themeMode by appGraph.settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
         val liquidGlassEnabled by appGraph.settingsRepository.liquidGlassEnabled.collectAsState(initial = true)
         val premiumStatus by appGraph.premiumRepository.status.collectAsState(initial = PremiumStatus.UNKNOWN)
+        LaunchedEffect(premiumStatus) {
+            appGraph.adTrackingPermission.setAdsEnabled(premiumStatus.showsPassiveAds)
+        }
         val isDarkTheme = appGraph.platformFeatures.isThemeSelectable && themeMode.isDarkTheme(isSystemInDarkTheme())
 
         PlatformHapticProvider {

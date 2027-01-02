@@ -193,6 +193,12 @@ jobs:
                     printf 'KEY_ALIAS=%s\n' "$KEY_ALIAS" >> keystore.properties
                     printf 'KEY_PASSWORD=%s\n' "$KEY_PASSWORD" >> keystore.properties
 
+            -   name: Verify iOS ad startup gate
+                run: |
+                    swiftc iosApp/iosApp/IosAdStartupGate.swift iosApp/tests/IosAdStartupGateTests.swift \
+                        -o "$RUNNER_TEMP/ios-ad-startup-gate-tests"
+                    "$RUNNER_TEMP/ios-ad-startup-gate-tests"
+
             -   name: Run unit tests
                 run: ./gradlew allTests :androidApp:testDebugUnitTest --stacktrace
 
