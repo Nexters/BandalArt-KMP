@@ -1,11 +1,13 @@
 package com.nexters.bandalart.core.ui.component
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.nexters.bandalart.core.designsystem.theme.DarkOnSurface
 import com.nexters.bandalart.core.designsystem.theme.Gray900
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import kotlin.math.max
@@ -40,6 +42,30 @@ class GlassActionContrastTest {
             assertTrue(contrast(disabled, base) >= 4.5f)
             assertTrue(contrast(destructive, base) >= 4.5f)
         }
+    }
+
+    @Test
+    fun darkNeutralSelfContentUsesContrastBackplateOnActuallyRenderedGlass() {
+        val scrim = requireNotNull(glassNeutralLabelScrim(isDark = true, hasBackdrop = false, containerColor = null))
+        val enabled = DarkOnSurface
+        val disabled = glassControlContentColor(false, true, enabled)
+        val destructive = glassDestructiveContentColor(true)
+        // 1.12.1(1) physical iPhone samples and the extreme black/white
+        // backgrounds bound the possible composited SDR background.
+        for (renderedGlass in listOf(Color(0xFF5B5B5D), Color(0xFF5C5C5E), Color(0xFF58585A), Color.Black, Color.White)) {
+            val background = scrim.compositeOver(renderedGlass)
+            assertTrue(contrast(enabled, background) >= 4.5f)
+            assertTrue(contrast(destructive, background) >= 4.5f)
+            assertTrue(contrast(disabled, background) >= 4.5f)
+            assertNotEquals(enabled, disabled)
+        }
+    }
+
+    @Test
+    fun lightProminentAndBackdropSourcedControlsKeepExistingMaterial() {
+        assertNull(glassNeutralLabelScrim(isDark = false, hasBackdrop = false, containerColor = null))
+        assertNull(glassNeutralLabelScrim(isDark = true, hasBackdrop = true, containerColor = null))
+        assertNull(glassNeutralLabelScrim(isDark = true, hasBackdrop = false, containerColor = Color.White))
     }
 
     private fun contrast(
