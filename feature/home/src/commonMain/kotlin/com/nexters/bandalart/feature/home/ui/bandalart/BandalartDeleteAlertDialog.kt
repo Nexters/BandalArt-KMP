@@ -156,7 +156,6 @@ fun BandalartDeleteAlertDialog(
                                     text = stringResource(Res.string.action_cancel),
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.W600,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         },
