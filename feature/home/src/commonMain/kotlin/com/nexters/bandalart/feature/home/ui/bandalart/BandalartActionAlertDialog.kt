@@ -63,6 +63,7 @@ fun BandalartActionAlertDialog(
     onConfirmClick: () -> Unit,
     onCancelClick: () -> Unit,
     modifier: Modifier = Modifier,
+    confirmEnabled: Boolean = true,
     content: (@Composable () -> Unit)? = null,
 ) {
     val scrollState = rememberScrollState()
@@ -194,12 +195,13 @@ fun BandalartActionAlertDialog(
                                         .weight(1f)
                                         .height(56.dp),
                                 onClick = onConfirmClick,
+                                enabled = confirmEnabled,
                                 colors =
                                     ButtonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary,
-                                        disabledContainerColor = MaterialTheme.colorScheme.primary,
-                                        disabledContentColor = MaterialTheme.colorScheme.onPrimary,
+                                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                     ),
                             ) {
                                 Text(
@@ -214,6 +216,7 @@ fun BandalartActionAlertDialog(
                         cupertino = {
                             BandalartGlassButton(
                                 onClick = onConfirmClick,
+                                enabled = confirmEnabled,
                                 hazeState = null,
                                 modifier =
                                     Modifier

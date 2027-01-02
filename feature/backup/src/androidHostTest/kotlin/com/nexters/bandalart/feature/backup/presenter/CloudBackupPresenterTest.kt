@@ -23,6 +23,7 @@ import com.nexters.bandalart.core.domain.notification.DeadlineReminderReconciler
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderSchedulingHealth
 import com.nexters.bandalart.core.domain.premium.PremiumPurchaseResult
 import com.nexters.bandalart.core.domain.premium.PremiumStatus
+import com.nexters.bandalart.core.domain.repository.NoOpPremiumRepository
 import com.nexters.bandalart.core.domain.repository.PremiumRepository
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
 import com.nexters.bandalart.feature.backup.CloudBackupUiState
@@ -49,8 +50,9 @@ class CloudBackupPresenterTest {
             val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository)
 
             presenter.test {
-                awaitItem()
-                assertEquals(metadata, awaitItem().metadata)
+                var state = awaitItem()
+                while (state.isLoading || state.premiumStatus == PremiumStatus.UNKNOWN) state = awaitItem()
+                assertEquals(metadata, state.metadata)
             }
         }
 
@@ -61,8 +63,8 @@ class CloudBackupPresenterTest {
             val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository)
 
             presenter.test {
-                awaitItem()
-                val state = awaitItem()
+                var state = awaitItem()
+                while (state.isLoading || state.premiumStatus == PremiumStatus.UNKNOWN) state = awaitItem()
                 state.eventSink(CloudBackupUiState.Event.RestoreBackup)
                 val confirmation = awaitItem()
 
@@ -85,8 +87,8 @@ class CloudBackupPresenterTest {
             val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository)
 
             presenter.test {
-                awaitItem()
-                val state = awaitItem()
+                var state = awaitItem()
+                while (state.isLoading || state.premiumStatus == PremiumStatus.UNKNOWN) state = awaitItem()
                 state.eventSink(CloudBackupUiState.Event.CreateBackup)
                 val confirmation = awaitItem()
 
@@ -102,10 +104,11 @@ class CloudBackupPresenterTest {
             val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository)
 
             presenter.test {
-                awaitItem()
-                awaitItem().eventSink(CloudBackupUiState.Event.CreateBackup)
+                var state = awaitItem()
+                while (state.isLoading || state.premiumStatus == PremiumStatus.UNKNOWN) state = awaitItem()
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
                 val confirmation = awaitItem()
-                confirmation.eventSink(CloudBackupUiState.Event.ConfirmCreateBackup)
+                confirmation.eventSink(confirmCreate(confirmation))
                 var awaitingAd = awaitItem()
                 while (awaitingAd.rewardedAdRequestId == null) awaitingAd = awaitItem()
                 val requestId = requireNotNull(awaitingAd.rewardedAdRequestId)
@@ -142,7 +145,7 @@ class CloudBackupPresenterTest {
                 while (state.isLoading || !state.isPremium) state = awaitItem()
                 state.eventSink(CloudBackupUiState.Event.CreateBackup)
                 state = awaitItem()
-                state.eventSink(CloudBackupUiState.Event.ConfirmCreateBackup)
+                state.eventSink(confirmCreate(state))
                 while (state.result != CloudBackupUiState.Result.BACKUP_CREATED) {
                     state = awaitItem()
                     assertEquals(null, state.rewardedAdRequestId)
@@ -159,10 +162,11 @@ class CloudBackupPresenterTest {
             val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository)
 
             presenter.test {
-                awaitItem()
-                awaitItem().eventSink(CloudBackupUiState.Event.CreateBackup)
+                var state = awaitItem()
+                while (state.isLoading || state.premiumStatus == PremiumStatus.UNKNOWN) state = awaitItem()
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
                 val confirmation = awaitItem()
-                confirmation.eventSink(CloudBackupUiState.Event.ConfirmCreateBackup)
+                confirmation.eventSink(confirmCreate(confirmation))
                 var awaitingAd = awaitItem()
                 while (awaitingAd.rewardedAdRequestId == null) awaitingAd = awaitItem()
                 val requestId = requireNotNull(awaitingAd.rewardedAdRequestId)
@@ -184,10 +188,11 @@ class CloudBackupPresenterTest {
             val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository)
 
             presenter.test {
-                awaitItem()
-                awaitItem().eventSink(CloudBackupUiState.Event.CreateBackup)
+                var state = awaitItem()
+                while (state.isLoading || state.premiumStatus == PremiumStatus.UNKNOWN) state = awaitItem()
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
                 val confirmation = awaitItem()
-                confirmation.eventSink(CloudBackupUiState.Event.ConfirmCreateBackup)
+                confirmation.eventSink(confirmCreate(confirmation))
                 var awaitingAd = awaitItem()
                 while (awaitingAd.rewardedAdRequestId == null) awaitingAd = awaitItem()
 
@@ -207,10 +212,11 @@ class CloudBackupPresenterTest {
             val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository)
 
             presenter.test {
-                awaitItem()
-                awaitItem().eventSink(CloudBackupUiState.Event.CreateBackup)
+                var state = awaitItem()
+                while (state.isLoading || state.premiumStatus == PremiumStatus.UNKNOWN) state = awaitItem()
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
                 val confirmation = awaitItem()
-                confirmation.eventSink(CloudBackupUiState.Event.ConfirmCreateBackup)
+                confirmation.eventSink(confirmCreate(confirmation))
                 var awaitingAd = awaitItem()
                 while (awaitingAd.rewardedAdRequestId == null) awaitingAd = awaitItem()
                 val requestId = requireNotNull(awaitingAd.rewardedAdRequestId)
@@ -265,15 +271,219 @@ class CloudBackupPresenterTest {
                 awaitItem().eventSink(CloudBackupUiState.Event.StartFresh)
 
                 assertEquals(OnboardingScreen, navigator.awaitResetRoot().newRoot)
+                cancelAndIgnoreRemainingEvents()
             }
         }
+
+    @Test
+    fun unknownConfirmedBackupWaitsThenPremiumCreatesExactlyOnceWithoutAd() =
+        runTest {
+            val repository = FakeCloudBackupRepository()
+            val premiumRepository = ChangingPremiumRepository(PremiumStatus.UNKNOWN)
+            val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository, premiumRepository)
+
+            presenter.test {
+                var state = awaitItem()
+                while (state.isLoading) state = awaitItem()
+                assertEquals(PremiumStatus.UNKNOWN, state.premiumStatus)
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
+                val confirmation = awaitItem()
+                val confirm = confirmCreate(confirmation, adConsent = false)
+                confirmation.eventSink(confirm)
+                confirmation.eventSink(confirm)
+
+                state = awaitItem()
+                assertTrue(state.awaitingPremiumForCreateBackup)
+                assertEquals(null, state.rewardedAdRequestId)
+                assertEquals(0, repository.createCalls)
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
+                state.eventSink(confirm)
+
+                premiumRepository.currentStatus.value = PremiumStatus.PREMIUM
+                while (state.result != CloudBackupUiState.Result.BACKUP_CREATED) {
+                    state = awaitItem()
+                    assertEquals(null, state.rewardedAdRequestId)
+                }
+                assertFalse(state.showCreateBackupConfirmation)
+                assertFalse(state.awaitingPremiumForCreateBackup)
+                state.eventSink(confirm)
+                yield()
+                expectNoEvents()
+                assertEquals(1, repository.createCalls)
+            }
+        }
+
+    @Test
+    fun unknownToFreeRequiresFreshExplicitAdConsent() =
+        runTest {
+            val repository = FakeCloudBackupRepository()
+            val premiumRepository = ChangingPremiumRepository(PremiumStatus.UNKNOWN)
+            val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository, premiumRepository)
+
+            presenter.test {
+                var state = awaitItem()
+                while (state.isLoading) state = awaitItem()
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
+                val confirmation = awaitItem()
+                val neutralConfirm = confirmCreate(confirmation, adConsent = false)
+                confirmation.eventSink(neutralConfirm)
+
+                state = awaitItem()
+                assertTrue(state.awaitingPremiumForCreateBackup)
+                premiumRepository.currentStatus.value = PremiumStatus.FREE
+                while (state.premiumStatus != PremiumStatus.FREE || state.awaitingPremiumForCreateBackup) {
+                    state = awaitItem()
+                    assertEquals(null, state.rewardedAdRequestId)
+                }
+                assertTrue(state.showCreateBackupConfirmation)
+                assertEquals(0, repository.createCalls)
+
+                // A late/double tap from the neutral confirmation cannot consent to an ad.
+                state.eventSink(neutralConfirm)
+                yield()
+                expectNoEvents()
+                assertEquals(0, repository.createCalls)
+
+                val adConfirm = confirmCreate(state, adConsent = true)
+                state.eventSink(adConfirm)
+                state.eventSink(adConfirm)
+                while (state.rewardedAdRequestId == null) state = awaitItem()
+                val requestId = requireNotNull(state.rewardedAdRequestId)
+                assertFalse(state.showCreateBackupConfirmation)
+                assertEquals(0, repository.createCalls)
+
+                state.eventSink(CloudBackupUiState.Event.RewardedAdFinished(requestId, RewardedAdResult.REWARDED))
+                while (state.result != CloudBackupUiState.Result.BACKUP_CREATED) state = awaitItem()
+                assertEquals(1, repository.createCalls)
+                assertEquals(null, state.rewardedAdRequestId)
+            }
+        }
+
+    @Test
+    fun cancelWaitingForEntitlementPreventsLaterPremiumBackup() =
+        runTest {
+            val repository = FakeCloudBackupRepository()
+            val premiumRepository = ChangingPremiumRepository(PremiumStatus.UNKNOWN)
+            val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository, premiumRepository)
+
+            presenter.test {
+                var state = awaitItem()
+                while (state.isLoading) state = awaitItem()
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
+                val confirmation = awaitItem()
+                val confirm = confirmCreate(confirmation, adConsent = false)
+                confirmation.eventSink(confirm)
+                state = awaitItem()
+                assertTrue(state.awaitingPremiumForCreateBackup)
+                state.eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation(confirm.confirmationId))
+
+                state = awaitItem()
+                assertFalse(state.showCreateBackupConfirmation)
+                assertFalse(state.awaitingPremiumForCreateBackup)
+                premiumRepository.currentStatus.value = PremiumStatus.PREMIUM
+                while (state.premiumStatus != PremiumStatus.PREMIUM) state = awaitItem()
+                state.eventSink(confirm)
+                yield()
+                expectNoEvents()
+                assertEquals(0, repository.createCalls)
+                assertEquals(null, state.rewardedAdRequestId)
+            }
+        }
+
+    @Test
+    fun staleFreeConfirmationCannotApplyToNewDialog() =
+        runTest {
+            val repository = FakeCloudBackupRepository()
+            val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository)
+
+            presenter.test {
+                var state = awaitItem()
+                while (state.isLoading || state.premiumStatus == PremiumStatus.UNKNOWN) state = awaitItem()
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
+                val first = awaitItem()
+                val stale = confirmCreate(first)
+                first.eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation(stale.confirmationId))
+                state = awaitItem()
+                assertFalse(state.showCreateBackupConfirmation)
+
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
+                val second = awaitItem()
+                assertTrue(second.showCreateBackupConfirmation)
+                assertFalse(second.createBackupConfirmationId == first.createBackupConfirmationId)
+                second.eventSink(stale)
+                second.eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation(stale.confirmationId))
+                yield()
+                expectNoEvents()
+                assertEquals(0, repository.createCalls)
+                assertEquals(null, second.rewardedAdRequestId)
+
+                second.eventSink(confirmCreate(second))
+                state = awaitItem()
+                assertTrue(state.rewardedAdRequestId != null)
+            }
+        }
+
+    @Test
+    fun settingsRestoreNeedsNoAdOrPremiumEntitlement() =
+        runTest {
+            for (status in listOf(PremiumStatus.UNKNOWN, PremiumStatus.PREMIUM)) {
+                val repository = FakeCloudBackupRepository(existing = BackupMetadata(1, "now"))
+                val premiumRepository = ChangingPremiumRepository(status)
+                val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository, premiumRepository)
+
+                presenter.test {
+                    var state = awaitItem()
+                    while (state.isLoading || state.premiumStatus != status) state = awaitItem()
+                    state.eventSink(CloudBackupUiState.Event.RestoreBackup)
+                    val confirmation = awaitItem()
+                    assertTrue(confirmation.showRestoreConfirmation)
+                    confirmation.eventSink(CloudBackupUiState.Event.ConfirmRestore)
+                    confirmation.eventSink(CloudBackupUiState.Event.ConfirmRestore)
+                    while (state.result != CloudBackupUiState.Result.RESTORED) {
+                        state = awaitItem()
+                        assertEquals(null, state.rewardedAdRequestId)
+                    }
+                    assertEquals(1, repository.restoreCalls)
+                }
+            }
+        }
+
+    @Test
+    fun startupRestoreIsAdFreeBeforeEntitlementResolves() =
+        runTest {
+            val repository = FakeCloudBackupRepository(existing = BackupMetadata(1, "now"))
+            val screen = CloudBackupScreen(entryPoint = CloudBackupScreen.EntryPoint.STARTUP, backupCount = 1)
+            val navigator = FakeNavigator(screen)
+            val presenter = CloudBackupPresenter(
+                screen,
+                navigator,
+                repository,
+                premiumRepository = ChangingPremiumRepository(PremiumStatus.UNKNOWN),
+            )
+
+            presenter.test {
+                val state = awaitItem()
+                assertEquals(PremiumStatus.UNKNOWN, state.premiumStatus)
+                assertEquals(null, state.rewardedAdRequestId)
+                state.eventSink(CloudBackupUiState.Event.RestoreBackup)
+                assertEquals(HomeScreen, navigator.awaitResetRoot().newRoot)
+                assertEquals(1, repository.restoreCalls)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    private fun confirmCreate(
+        state: CloudBackupUiState,
+        adConsent: Boolean = state.premiumStatus == PremiumStatus.FREE,
+    ) = CloudBackupUiState.Event.ConfirmCreateBackup(requireNotNull(state.createBackupConfirmationId), adConsent)
 
     private fun presenter(
         entryPoint: CloudBackupScreen.EntryPoint,
         repository: CloudBackupRepository,
+        premiumRepository: PremiumRepository = NoOpPremiumRepository,
     ): CloudBackupPresenter {
         val screen = CloudBackupScreen(entryPoint = entryPoint)
-        return CloudBackupPresenter(screen, FakeNavigator(screen), repository)
+        return CloudBackupPresenter(screen, FakeNavigator(screen), repository, premiumRepository = premiumRepository)
     }
 }
 
@@ -297,6 +507,19 @@ private object PremiumUserRepository : PremiumRepository {
     override suspend fun purchase(): PremiumPurchaseResult = PremiumPurchaseResult.PURCHASED
 
     override suspend fun restore(): PremiumStatus = PremiumStatus.PREMIUM
+}
+
+private class ChangingPremiumRepository(initialStatus: PremiumStatus) : PremiumRepository {
+    val currentStatus = MutableStateFlow(initialStatus)
+    override val status: Flow<PremiumStatus> = currentStatus
+
+    override suspend fun isPremium(): Boolean = currentStatus.value == PremiumStatus.PREMIUM
+
+    override suspend fun productPrice(): String? = null
+
+    override suspend fun purchase(): PremiumPurchaseResult = PremiumPurchaseResult.FAILED
+
+    override suspend fun restore(): PremiumStatus = currentStatus.value
 }
 
 private class FakeCloudBackupRepository(
