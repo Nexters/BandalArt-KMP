@@ -22,6 +22,7 @@ import com.eygraber.uri.Uri
 enum class ImageSaveResult {
     SAVED,
     FAILED,
+
     /** Handoff started, but platform gives no definitive completion signal. */
     UNCONFIRMED,
 }

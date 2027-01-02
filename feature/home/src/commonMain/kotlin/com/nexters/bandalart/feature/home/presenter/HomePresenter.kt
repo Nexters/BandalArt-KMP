@@ -304,9 +304,14 @@ class HomePresenter internal constructor(
                 scope.launch {
                     if (delayMillis > 0L) delay(delayMillis)
                     if (
-                        bottomSheet != null || dialog != null || imageRequest != null || rewardedAdRequestId != null ||
-                        deadlinePermissionRequestId != null || isPremiumRequestInProgress
-                    ) return@launch
+                        bottomSheet != null ||
+                        dialog != null ||
+                        imageRequest != null ||
+                        rewardedAdRequestId != null ||
+                        deadlinePermissionRequestId != null ||
+                        isPremiumRequestInProgress
+                    )
+                        return@launch
                     if (bandalartData?.hasTitleText != true) return@launch
                     val appVersion = currentAppVersion()
                     val history = inAppReviewRepository.getInAppReviewHistory()

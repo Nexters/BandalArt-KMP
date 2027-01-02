@@ -124,16 +124,18 @@ actual class ImageHandlerProvider(
         var uri: AndroidUri? = null
         var saved = false
         try {
-            val values = ContentValues().apply {
-                put(MediaStore.Images.Media.DISPLAY_NAME, "bandalart_${Clock.System.now().toEpochMilliseconds()}.png")
-                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
+            val values =
+                ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, "bandalart_${Clock.System.now().toEpochMilliseconds()}.png")
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES)
+                        put(MediaStore.Images.Media.IS_PENDING, 1)
+                    }
                 }
-            }
-            val destination = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                ?: return ImageSaveResult.FAILED
+            val destination =
+                contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: return ImageSaveResult.FAILED
             uri = destination
             val wrote = contentResolver.openOutputStream(destination)?.use(write) ?: false
             if (!wrote) return ImageSaveResult.FAILED

@@ -126,15 +126,16 @@ actual class ImageHandlerProvider {
         image ?: return ImageSaveResult.FAILED
         // Preserve the existing add-only Photos permission boundary.
         val status = PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelAddOnly)
-        val authorized = if (status == PHAuthorizationStatusNotDetermined) {
-            suspendCancellableCoroutine { continuation ->
-                PHPhotoLibrary.requestAuthorizationForAccessLevel(PHAccessLevelAddOnly) { granted ->
-                    if (continuation.isActive) continuation.resume(granted == PHAuthorizationStatusAuthorized)
+        val authorized =
+            if (status == PHAuthorizationStatusNotDetermined) {
+                suspendCancellableCoroutine { continuation ->
+                    PHPhotoLibrary.requestAuthorizationForAccessLevel(PHAccessLevelAddOnly) { granted ->
+                        if (continuation.isActive) continuation.resume(granted == PHAuthorizationStatusAuthorized)
+                    }
                 }
+            } else {
+                status == PHAuthorizationStatusAuthorized
             }
-        } else {
-            status == PHAuthorizationStatusAuthorized
-        }
         if (!authorized) return ImageSaveResult.FAILED
         return suspendCancellableCoroutine { continuation ->
             PHPhotoLibrary.sharedPhotoLibrary().performChanges(

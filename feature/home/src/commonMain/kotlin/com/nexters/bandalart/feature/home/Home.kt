@@ -421,9 +421,13 @@ private fun HandleHomeEffects(
             }
 
             HomeScreen.Effect.RequestInAppReview -> {
-                val canPresent = isAppForeground && state.bottomSheet == null && state.dialog == null &&
-                    state.imageRequest == null && state.rewardedAdRequestId == null &&
-                    state.deadlinePermissionRequestId == null
+                val canPresent =
+                    isAppForeground &&
+                        state.bottomSheet == null &&
+                        state.dialog == null &&
+                        state.imageRequest == null &&
+                        state.rewardedAdRequestId == null &&
+                        state.deadlinePermissionRequestId == null
                 val launched = canPresent && inAppReviewGateway.requestReview()
                 state.eventSink(HomeScreen.Event.InAppReviewAttempted(launched))
             }
