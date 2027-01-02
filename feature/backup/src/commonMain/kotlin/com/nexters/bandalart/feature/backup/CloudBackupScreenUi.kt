@@ -77,6 +77,7 @@ import com.nexters.bandalart.core.common.RewardedAdGateway
 import com.nexters.bandalart.core.common.RewardedAdPurpose
 import com.nexters.bandalart.core.common.RewardedAdResult
 import com.nexters.bandalart.core.designsystem.theme.pretendardFontFamily
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
 import com.nexters.bandalart.core.ui.component.BandalartGlassButton
@@ -133,8 +134,13 @@ internal fun CloudBackup(
         }
     }
 
-    if (state.showCreateBackupConfirmation) {
-        CreateBackupConfirmationDialog(isPremium = state.isPremium, eventSink = state.eventSink)
+    state.createBackupConfirmationId?.let { confirmationId ->
+        CreateBackupConfirmationDialog(
+            confirmationId = confirmationId,
+            premiumStatus = state.premiumStatus,
+            awaitingPremium = state.awaitingPremiumForCreateBackup,
+            eventSink = state.eventSink,
+        )
     }
     if (state.showRestoreConfirmation) {
         RestoreConfirmationDialog(state.eventSink)
@@ -362,22 +368,30 @@ private fun RestoreConfirmationDialog(eventSink: (CloudBackupUiState.Event) -> U
 
 @Composable
 private fun CreateBackupConfirmationDialog(
-    isPremium: Boolean,
+    confirmationId: Long,
+    premiumStatus: PremiumStatus,
+    awaitingPremium: Boolean,
     eventSink: (CloudBackupUiState.Event) -> Unit,
 ) {
+    val adConsent = premiumStatus == PremiumStatus.FREE
     BandalartActionAlertDialog(
         icon = Res.drawable.ic_cloud_download,
         iconContentDescription = stringResource(Res.string.backup_now),
         title = stringResource(Res.string.backup_create_confirm_title),
         message =
             stringResource(
-                if (isPremium) Res.string.backup_create_confirm_body_premium else Res.string.backup_create_confirm_body,
+                when {
+                    awaitingPremium -> Res.string.backup_loading
+                    adConsent -> Res.string.backup_create_confirm_body
+                    else -> Res.string.backup_create_confirm_body_premium
+                },
             ),
         confirmLabel =
-            stringResource(if (isPremium) Res.string.backup_create_confirm_premium else Res.string.backup_create_confirm),
+            stringResource(if (adConsent && !awaitingPremium) Res.string.backup_create_confirm else Res.string.backup_create_confirm_premium),
         cancelLabel = stringResource(Res.string.action_cancel),
-        onConfirmClick = { eventSink(CloudBackupUiState.Event.ConfirmCreateBackup) },
-        onCancelClick = { eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation) },
+        onConfirmClick = { eventSink(CloudBackupUiState.Event.ConfirmCreateBackup(confirmationId, adConsent)) },
+        onCancelClick = { eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation(confirmationId)) },
+        confirmEnabled = !awaitingPremium,
     )
 }
 

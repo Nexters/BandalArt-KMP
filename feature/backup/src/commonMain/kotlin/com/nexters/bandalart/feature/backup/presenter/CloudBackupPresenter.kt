@@ -44,7 +44,6 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -59,10 +58,8 @@ class CloudBackupPresenter(
     @Composable
     override fun present(): CloudBackupUiState {
         val scope = rememberCoroutineScope()
-        // 확인 전 상태와 무료를 구분하지 않아도 되므로 Boolean으로 줄여 불필요한 재구성을 막는다.
-        val isPremium by remember(premiumRepository) {
-            premiumRepository.status.map { it == PremiumStatus.PREMIUM }
-        }.collectAsState(initial = false)
+        // UNKNOWN is not FREE: a cold-start premium user must never request an ad.
+        val premiumStatus by premiumRepository.status.collectAsState(initial = PremiumStatus.UNKNOWN)
         var metadata by remember {
             mutableStateOf(
                 screen.backupCount?.let { count ->
@@ -71,7 +68,9 @@ class CloudBackupPresenter(
             )
         }
         var isLoading by remember { mutableStateOf(screen.entryPoint == CloudBackupScreen.EntryPoint.SETTINGS) }
-        var showCreateBackupConfirmation by remember { mutableStateOf(false) }
+        var nextCreateBackupConfirmationId by remember { mutableStateOf(0L) }
+        var createBackupConfirmationId by remember { mutableStateOf<Long?>(null) }
+        var awaitingPremiumForCreateBackup by remember { mutableStateOf(false) }
         var showRestoreConfirmation by remember { mutableStateOf(false) }
         // Backup rewards are screen-scoped; recreation cancels the request and requires a retry.
         var rewardedAdRequestId by remember { mutableStateOf<Long?>(null) }
@@ -148,15 +147,37 @@ class CloudBackupPresenter(
             }
         }
 
+        fun clearCreateBackupConfirmation() {
+            createBackupConfirmationId = null
+            awaitingPremiumForCreateBackup = false
+        }
+
+        LaunchedEffect(premiumStatus, awaitingPremiumForCreateBackup, createBackupConfirmationId) {
+            if (!awaitingPremiumForCreateBackup || createBackupConfirmationId == null) return@LaunchedEffect
+            when (premiumStatus) {
+                PremiumStatus.PREMIUM -> {
+                    clearCreateBackupConfirmation()
+                    createBackup()
+                }
+                PremiumStatus.FREE -> {
+                    // A neutral backup confirmation is not consent to watch an ad.
+                    // Keep the dialog open and ask for the existing free-user confirmation.
+                    awaitingPremiumForCreateBackup = false
+                }
+                PremiumStatus.UNKNOWN -> Unit
+            }
+        }
+
         return CloudBackupUiState(
             entryPoint = screen.entryPoint,
             isSupported = repository.isSupported,
             isLoading = isLoading,
             metadata = metadata,
-            showCreateBackupConfirmation = showCreateBackupConfirmation,
+            createBackupConfirmationId = createBackupConfirmationId,
+            awaitingPremiumForCreateBackup = awaitingPremiumForCreateBackup,
             showRestoreConfirmation = showRestoreConfirmation,
             rewardedAdRequestId = rewardedAdRequestId,
-            isPremium = isPremium,
+            premiumStatus = premiumStatus,
             effect = effect,
             result = result,
         ) { event ->
@@ -165,15 +186,35 @@ class CloudBackupPresenter(
                     if (screen.entryPoint == CloudBackupScreen.EntryPoint.SETTINGS) navigator.pop() else navigateToFallback()
                 }
                 CloudBackupUiState.Event.CreateBackup -> {
-                    if (!isLoading && rewardedAdRequestId == null) showCreateBackupConfirmation = true
-                }
-                CloudBackupUiState.Event.ConfirmCreateBackup -> {
-                    if (showCreateBackupConfirmation && rewardedAdRequestId == null) {
-                        showCreateBackupConfirmation = false
-                        if (isPremium) createBackup() else rewardedAdRequestId = Random.nextLong()
+                    if (!isLoading && rewardedAdRequestId == null && createBackupConfirmationId == null && !showRestoreConfirmation) {
+                        createBackupConfirmationId = ++nextCreateBackupConfirmationId
                     }
                 }
-                CloudBackupUiState.Event.DismissCreateBackupConfirmation -> showCreateBackupConfirmation = false
+                is CloudBackupUiState.Event.ConfirmCreateBackup -> {
+                    if (
+                        event.confirmationId == createBackupConfirmationId &&
+                        !awaitingPremiumForCreateBackup &&
+                        !isLoading &&
+                        rewardedAdRequestId == null
+                    ) {
+                        when (premiumStatus) {
+                            PremiumStatus.PREMIUM -> {
+                                clearCreateBackupConfirmation()
+                                createBackup()
+                            }
+                            PremiumStatus.FREE -> {
+                                if (event.adConsent) {
+                                    clearCreateBackupConfirmation()
+                                    rewardedAdRequestId = Random.nextLong()
+                                }
+                            }
+                            PremiumStatus.UNKNOWN -> awaitingPremiumForCreateBackup = true
+                        }
+                    }
+                }
+                is CloudBackupUiState.Event.DismissCreateBackupConfirmation -> {
+                    if (event.confirmationId == createBackupConfirmationId) clearCreateBackupConfirmation()
+                }
                 is CloudBackupUiState.Event.RewardedAdFinished -> {
                     if (event.requestId == rewardedAdRequestId) {
                         rewardedAdRequestId = null
@@ -188,7 +229,7 @@ class CloudBackupPresenter(
                     }
                 }
                 CloudBackupUiState.Event.RestoreBackup -> {
-                    if (rewardedAdRequestId == null) {
+                    if (!isLoading && rewardedAdRequestId == null && createBackupConfirmationId == null) {
                         if (screen.entryPoint == CloudBackupScreen.EntryPoint.SETTINGS) {
                             showRestoreConfirmation = true
                         } else {
@@ -197,7 +238,7 @@ class CloudBackupPresenter(
                     }
                 }
                 CloudBackupUiState.Event.ConfirmRestore -> {
-                    if (rewardedAdRequestId == null) restore()
+                    if (showRestoreConfirmation && !isLoading && rewardedAdRequestId == null && createBackupConfirmationId == null) restore()
                 }
                 CloudBackupUiState.Event.DismissRestoreConfirmation -> showRestoreConfirmation = false
                 CloudBackupUiState.Event.StartFresh -> navigateToFallback()

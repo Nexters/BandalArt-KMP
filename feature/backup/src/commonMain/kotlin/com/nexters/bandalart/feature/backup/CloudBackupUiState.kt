@@ -17,6 +17,7 @@
 package com.nexters.bandalart.feature.backup
 
 import com.nexters.bandalart.core.domain.backup.BackupMetadata
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
 import com.nexters.bandalart.core.common.RewardedAdResult
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
 import com.slack.circuit.runtime.CircuitUiEvent
@@ -27,14 +28,21 @@ data class CloudBackupUiState(
     val isSupported: Boolean,
     val isLoading: Boolean,
     val metadata: BackupMetadata?,
-    val showCreateBackupConfirmation: Boolean,
+    val createBackupConfirmationId: Long?,
+    val awaitingPremiumForCreateBackup: Boolean,
     val showRestoreConfirmation: Boolean,
     val rewardedAdRequestId: Long?,
-    val isPremium: Boolean = false,
+    val premiumStatus: PremiumStatus = PremiumStatus.UNKNOWN,
     val effect: Effect?,
     val result: Result?,
     val eventSink: (Event) -> Unit,
 ) : CircuitUiState {
+    val showCreateBackupConfirmation: Boolean
+        get() = createBackupConfirmationId != null
+
+    val isPremium: Boolean
+        get() = premiumStatus == PremiumStatus.PREMIUM
+
     enum class Result {
         BACKUP_CREATED,
         RESTORED,
@@ -51,9 +59,15 @@ data class CloudBackupUiState(
 
         data object CreateBackup : Event
 
-        data object ConfirmCreateBackup : Event
+        /** The consent shown by this exact dialog, not a later entitlement state. */
+        data class ConfirmCreateBackup(
+            val confirmationId: Long,
+            val adConsent: Boolean,
+        ) : Event
 
-        data object DismissCreateBackupConfirmation : Event
+        data class DismissCreateBackupConfirmation(
+            val confirmationId: Long
+        ) : Event
 
         data class RewardedAdFinished(
             val requestId: Long,
