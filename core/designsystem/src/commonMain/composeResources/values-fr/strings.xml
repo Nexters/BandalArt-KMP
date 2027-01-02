@@ -231,7 +231,7 @@
     <string name="rewarded_ad_unavailable">Publicité indisponible ; nous continuons sans elle.</string>
     <string name="rewarded_slot_error">Impossible de mettre à jour vos emplacements. Veuillez réessayer.</string>
     <string name="settings_premium_title">Supprimer les pubs à vie</string>
-    <string name="settings_premium_body">Achetez une fois et créez des BandalArts sans pub. %1$s</string>
+    <string name="settings_premium_body">Achetez une fois, créez des BandalArts en illimité et sauvegardez-les dans le cloud sans pub. %1$s</string>
     <string name="settings_premium_active">Vous avez le pass à vie. Aucune pub ne s'affichera.</string>
     <string name="settings_premium_restore">Restaurer l'achat</string>
     <string name="rewarded_create_dialog_premium">Sans pub à vie pour %1$s</string>

@@ -231,7 +231,7 @@
     <string name="rewarded_ad_unavailable">無法載入廣告，將直接為您繼續。</string>
     <string name="rewarded_slot_error">無法確認 Bandalart 名額，請再試一次。</string>
     <string name="settings_premium_title">永久移除廣告</string>
-    <string name="settings_premium_body">一次購買，即可無廣告地持續建立 BandalArt。%1$s</string>
+    <string name="settings_premium_body">一次購買，即可無廣告、無限制地建立 BandalArt 並備份到雲端。%1$s</string>
     <string name="settings_premium_active">你已擁有終身版，不會再顯示廣告。</string>
     <string name="settings_premium_restore">恢復購買</string>
     <string name="rewarded_create_dialog_premium">%1$s 永久移除廣告</string>

@@ -231,7 +231,7 @@
     <string name="rewarded_ad_unavailable">広告を読み込めなかったため、広告なしで続けます。</string>
     <string name="rewarded_slot_error">バンダラートのスロットを更新できませんでした。もう一度お試しください。</string>
     <string name="settings_premium_title">広告削除・買い切り</string>
-    <string name="settings_premium_body">一度購入すると広告なしでBandalArtを作り続けられます。%1$s</string>
+    <string name="settings_premium_body">一度購入すると、広告なしでBandalArtを無制限に作成し、クラウドにバックアップできます。%1$s</string>
     <string name="settings_premium_active">買い切りプランを利用中です。広告は表示されません。</string>
     <string name="settings_premium_restore">購入を復元</string>
     <string name="rewarded_create_dialog_premium">%1$sでずっと広告なし</string>

@@ -231,7 +231,7 @@
     <string name="rewarded_ad_unavailable">广告加载失败，将直接为您继续。</string>
     <string name="rewarded_slot_error">无法确认 Bandalart 栏位，请重试。</string>
     <string name="settings_premium_title">永久去除广告</string>
-    <string name="settings_premium_body">一次购买，即可无广告地持续创建 BandalArt。%1$s</string>
+    <string name="settings_premium_body">一次购买，即可无广告、无限制地创建 BandalArt 并备份到云端。%1$s</string>
     <string name="settings_premium_active">你已拥有终身版，不会再显示广告。</string>
     <string name="settings_premium_restore">恢复购买</string>
     <string name="rewarded_create_dialog_premium">%1$s 永久去除广告</string>

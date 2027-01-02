@@ -228,7 +228,7 @@
     <string name="rewarded_ad_unavailable">The ad could not be loaded, so we’ll continue without it.</string>
     <string name="rewarded_slot_error">Couldn’t update your Bandalart slots. Please try again.</string>
     <string name="settings_premium_title">Remove ads forever</string>
-    <string name="settings_premium_body">Buy once to keep making BandalArts without ads. %1$s</string>
+    <string name="settings_premium_body">Buy once to create unlimited BandalArts and back them up to the cloud without ads. %1$s</string>
     <string name="settings_premium_active">You have the lifetime pass. No ads will be shown.</string>
     <string name="settings_premium_restore">Restore purchase</string>
     <string name="rewarded_create_dialog_premium">Go ad-free forever for %1$s</string>

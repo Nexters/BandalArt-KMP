@@ -231,7 +231,7 @@
     <string name="rewarded_ad_unavailable">Werbung konnte nicht geladen werden – es geht ohne weiter.</string>
     <string name="rewarded_slot_error">Bandalart-Plätze konnten nicht aktualisiert werden. Bitte versuche es erneut.</string>
     <string name="settings_premium_title">Werbung dauerhaft entfernen</string>
-    <string name="settings_premium_body">Einmal kaufen und BandalArts ohne Werbung erstellen. %1$s</string>
+    <string name="settings_premium_body">Einmal kaufen, ohne Werbung unbegrenzt BandalArts erstellen und in der Cloud sichern. %1$s</string>
     <string name="settings_premium_active">Du hast den Lifetime-Pass. Es wird keine Werbung angezeigt.</string>
     <string name="settings_premium_restore">Kauf wiederherstellen</string>
     <string name="rewarded_create_dialog_premium">Für %1$s dauerhaft werbefrei</string>
