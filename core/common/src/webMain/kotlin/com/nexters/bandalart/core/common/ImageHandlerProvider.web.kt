@@ -34,15 +34,24 @@ actual class ImageHandlerProvider(
     actual fun externalShareForBitmap(
         bitmap: ImageBitmap,
         onShareCompleted: (Boolean) -> Unit,
-    ) = Napier.w("이미지 공유는 웹에서 지원하지 않는다.")
+    ) {
+        Napier.w("이미지 공유는 웹에서 지원하지 않는다.")
+        onShareCompleted(false)
+    }
 
     actual fun shareImage(imageUri: Uri) = Napier.w("이미지 공유는 웹에서 지원하지 않는다.")
 
     actual fun bitmapToFileUri(bitmap: ImageBitmap): Uri? = Uri.parse(saveBitmapToDisk(bitmap))
 
-    actual fun saveImageToGallery(bitmap: ImageBitmap) = savePng(bitmap.toPngBase64(), newFileName())
+    actual suspend fun saveImageToGallery(bitmap: ImageBitmap): ImageSaveResult {
+        savePng(bitmap.toPngBase64(), newFileName())
+        return ImageSaveResult.UNCONFIRMED
+    }
 
-    actual fun saveUriToGallery(imageUri: Uri) = savePng(imageUri.toString().removePrefix(PNG_DATA_URI_PREFIX), newFileName())
+    actual suspend fun saveUriToGallery(imageUri: Uri): ImageSaveResult {
+        savePng(imageUri.toString().removePrefix(PNG_DATA_URI_PREFIX), newFileName())
+        return ImageSaveResult.UNCONFIRMED
+    }
 
     actual fun saveBitmapToDisk(bitmap: ImageBitmap): String = PNG_DATA_URI_PREFIX + bitmap.toPngBase64()
 

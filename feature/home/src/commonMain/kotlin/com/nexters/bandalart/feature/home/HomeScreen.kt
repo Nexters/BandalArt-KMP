@@ -387,6 +387,8 @@ data object HomeScreen : ParcelableScreen, StaticScreen {
 
         data object ImageRequestHandled : Event
 
+        data class ImageSaveCompleted(val saved: Boolean) : Event
+
         data class ShareSheetCompleted(
             val completed: Boolean,
         ) : Event

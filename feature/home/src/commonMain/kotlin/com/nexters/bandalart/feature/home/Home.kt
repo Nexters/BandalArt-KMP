@@ -87,6 +87,7 @@ import bandalart.core.designsystem.generated.resources.routine_settings_reset_co
 import bandalart.core.designsystem.generated.resources.routine_settings_reset_no_changes
 import bandalart.core.designsystem.generated.resources.please_input_main_goal
 import bandalart.core.designsystem.generated.resources.save_bandalart_image
+import bandalart.core.designsystem.generated.resources.save_bandalart_image_failed
 import bandalart.core.designsystem.generated.resources.settings_contact_body
 import bandalart.core.designsystem.generated.resources.settings_contact_fallback
 import bandalart.core.designsystem.generated.resources.settings_contact_subject
@@ -96,6 +97,7 @@ import com.nexters.bandalart.core.common.AppVersionProvider
 import com.nexters.bandalart.core.common.AdPrivacyOptionsHost
 import com.nexters.bandalart.core.common.BannerAdHost
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.ImageSaveResult
 import com.nexters.bandalart.core.common.InAppReviewGateway
 import com.nexters.bandalart.core.common.NoOpBannerAdHost
 import com.nexters.bandalart.core.common.RewardedAdGateway
@@ -236,6 +238,7 @@ internal fun Home(
         appVersion = appVersion,
         supportMailLauncher = supportMailLauncher,
         inAppReviewGateway = inAppReviewGateway,
+        isAppForeground = isAppForeground,
     )
 
     CompositionLocalProvider(LocalHomeHazeState provides homeHazeState) {
@@ -312,6 +315,7 @@ private fun HandleHomeEffects(
     appVersion: String,
     supportMailLauncher: SupportMailLauncher,
     inAppReviewGateway: InAppReviewGateway,
+    isAppForeground: Boolean,
 ) {
     val showSnackbar = LocalShowSnackbar.current
     val currentEventSink by rememberUpdatedState(state.eventSink)
@@ -417,7 +421,10 @@ private fun HandleHomeEffects(
             }
 
             HomeScreen.Effect.RequestInAppReview -> {
-                val launched = inAppReviewGateway.requestReview()
+                val canPresent = isAppForeground && state.bottomSheet == null && state.dialog == null &&
+                    state.imageRequest == null && state.rewardedAdRequestId == null &&
+                    state.deadlinePermissionRequestId == null
+                val launched = canPresent && inAppReviewGateway.requestReview()
                 state.eventSink(HomeScreen.Event.InAppReviewAttempted(launched))
             }
 
@@ -446,14 +453,20 @@ private fun HandleHomeEffects(
                             currentEventSink(HomeScreen.Event.ShareSheetCompleted(completed))
                         },
                     )
+                } else {
+                    currentEventSink(HomeScreen.Event.ShareSheetCompleted(completed = false))
                 }
                 state.eventSink(HomeScreen.Event.ImageRequestHandled)
             }
 
             HomeScreen.ImageRequest.Save -> {
-                imageHandlerProvider.saveImageToGallery(completeGraphicsLayer.toImageBitmap())
-                showSnackbar(getString(Res.string.save_bandalart_image))
-                state.eventSink(HomeScreen.Event.ImageRequestHandled)
+                val result = imageHandlerProvider.saveImageToGallery(completeGraphicsLayer.toImageBitmap())
+                when (result) {
+                    ImageSaveResult.SAVED -> showSnackbar(getString(Res.string.save_bandalart_image))
+                    ImageSaveResult.FAILED -> showSnackbar(getString(Res.string.save_bandalart_image_failed))
+                    ImageSaveResult.UNCONFIRMED -> Unit
+                }
+                currentEventSink(HomeScreen.Event.ImageSaveCompleted(result == ImageSaveResult.SAVED))
             }
 
             is HomeScreen.ImageRequest.Complete -> {

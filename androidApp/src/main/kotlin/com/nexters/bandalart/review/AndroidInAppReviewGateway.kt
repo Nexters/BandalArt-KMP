@@ -58,7 +58,8 @@ class AndroidInAppReviewGateway(
             }
         }
 
-    private fun currentResumedActivity(): Activity? = resumedActivity.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+    private fun currentResumedActivity(): Activity? =
+        resumedActivity.get()?.takeUnless { it.isFinishing || it.isDestroyed || !it.hasWindowFocus() }
 
     private suspend fun requestReviewInfo(reviewManager: ReviewManager): ReviewInfo? =
         suspendCancellableCoroutine { continuation ->

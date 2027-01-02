@@ -22,6 +22,8 @@ import io.github.aakira.napier.Napier
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.refTo
 import kotlinx.cinterop.useContents
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.CoreGraphics.CGBitmapContextCreate
 import platform.CoreGraphics.CGBitmapContextCreateImage
 import platform.CoreGraphics.CGColorSpaceCreateWithName
@@ -36,12 +38,17 @@ import platform.Foundation.NSURL
 import platform.Foundation.stringByAppendingPathComponent
 import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.writeToFile
+import platform.Photos.PHAccessLevelAddOnly
+import platform.Photos.PHAssetChangeRequest
+import platform.Photos.PHAuthorizationStatusAuthorized
+import platform.Photos.PHAuthorizationStatusNotDetermined
+import platform.Photos.PHPhotoLibrary
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIImage
 import platform.UIKit.UIImagePNGRepresentation
-import platform.UIKit.UIImageWriteToSavedPhotosAlbum
 import platform.UIKit.popoverPresentationController
+import kotlin.coroutines.resume
 
 actual class ImageHandlerProvider {
     @Suppress("TooGenericExceptionCaught")
@@ -54,6 +61,7 @@ actual class ImageHandlerProvider {
             shareBitmap(image, onShareCompleted)
         } catch (e: Exception) {
             Napier.e("[externalShareFoBitmap] message: ${e.message}")
+            onShareCompleted(false)
         }
     }
 
@@ -92,28 +100,51 @@ actual class ImageHandlerProvider {
 
     @OptIn(ExperimentalForeignApi::class)
     @Suppress("TooGenericExceptionCaught")
-    actual fun saveImageToGallery(bitmap: ImageBitmap) {
+    actual suspend fun saveImageToGallery(bitmap: ImageBitmap): ImageSaveResult =
         try {
-            val image = bitmap.toUiImage()
-            if (image != null) {
-                UIImageWriteToSavedPhotosAlbum(image, null, null, null)
-            }
-        } catch (e: Exception) {
-            Napier.e("Failed to save image to gallery: ${e.message}")
+            saveImage(bitmap.toUiImage())
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (_: Exception) {
+            ImageSaveResult.FAILED
         }
-    }
 
     @OptIn(ExperimentalForeignApi::class)
     @Suppress("TooGenericExceptionCaught")
-    actual fun saveUriToGallery(imageUri: Uri) {
+    actual suspend fun saveUriToGallery(imageUri: Uri): ImageSaveResult =
         try {
-            val nsUrl = NSURL.URLWithString(imageUri.toString()) ?: return
-            val image = UIImage.imageWithContentsOfFile(nsUrl.path!!)
-            if (image != null) {
-                UIImageWriteToSavedPhotosAlbum(image, null, null, null)
+            val path = NSURL.URLWithString(imageUri.toString())?.path
+            saveImage(path?.let { UIImage.imageWithContentsOfFile(it) })
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (_: Exception) {
+            ImageSaveResult.FAILED
+        }
+
+    @OptIn(ExperimentalForeignApi::class)
+    private suspend fun saveImage(image: UIImage?): ImageSaveResult {
+        image ?: return ImageSaveResult.FAILED
+        // Preserve the existing add-only Photos permission boundary.
+        val status = PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelAddOnly)
+        val authorized = if (status == PHAuthorizationStatusNotDetermined) {
+            suspendCancellableCoroutine { continuation ->
+                PHPhotoLibrary.requestAuthorizationForAccessLevel(PHAccessLevelAddOnly) { granted ->
+                    if (continuation.isActive) continuation.resume(granted == PHAuthorizationStatusAuthorized)
+                }
             }
-        } catch (e: Exception) {
-            Napier.e("Failed to save image to gallery: ${e.message}")
+        } else {
+            status == PHAuthorizationStatusAuthorized
+        }
+        if (!authorized) return ImageSaveResult.FAILED
+        return suspendCancellableCoroutine { continuation ->
+            PHPhotoLibrary.sharedPhotoLibrary().performChanges(
+                changeBlock = { PHAssetChangeRequest.creationRequestForAssetFromImage(image) },
+                completionHandler = { success, error ->
+                    if (continuation.isActive) {
+                        continuation.resume(if (success && error == null) ImageSaveResult.SAVED else ImageSaveResult.FAILED)
+                    }
+                },
+            )
         }
     }
 
@@ -144,16 +175,19 @@ actual class ImageHandlerProvider {
         bitmap: UIImage?,
         onShareCompleted: (Boolean) -> Unit,
     ) {
-        bitmap ?: return
+        if (bitmap == null) {
+            onShareCompleted(false)
+            return
+        }
         val activityViewController =
             UIActivityViewController(
                 activityItems = listOf(bitmap),
                 applicationActivities = null,
             )
-        activityViewController.completionWithItemsHandler = { _, completed, _, _ ->
-            onShareCompleted(completed)
+        activityViewController.completionWithItemsHandler = { _, completed, _, error ->
+            onShareCompleted(completed && error == null)
         }
-        presentShareSheet(activityViewController)
+        if (!presentShareSheet(activityViewController)) onShareCompleted(false)
     }
 
     private fun shareUrl(nsUrl: NSURL) {
@@ -168,8 +202,9 @@ actual class ImageHandlerProvider {
     // iPad는 공유 시트를 popover로 띄우므로 기준 위치가 없으면 NSException으로 앱이 종료된다.
     // 공유 버튼 위치를 알 수 없어 화면 가운데에 화살표 없이 띄운다. iPhone에서는 popover 설정이 무시된다.
     @OptIn(ExperimentalForeignApi::class)
-    private fun presentShareSheet(activityViewController: UIActivityViewController) {
-        val rootViewController = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
+    private fun presentShareSheet(activityViewController: UIActivityViewController): Boolean {
+        val rootViewController = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return false
+        if (rootViewController.presentedViewController != null) return false
         activityViewController.popoverPresentationController?.let { popover ->
             val rootView = rootViewController.view
             popover.sourceView = rootView
@@ -182,5 +217,6 @@ actual class ImageHandlerProvider {
             animated = true,
             completion = null,
         )
+        return true
     }
 }
