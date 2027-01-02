@@ -378,15 +378,31 @@ class CloudBackupPresenterTest {
                 state.eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation(confirm.confirmationId))
 
                 state = awaitItem()
-                assertFalse(state.showCreateBackupConfirmation)
-                assertFalse(state.awaitingPremiumForCreateBackup)
-                premiumRepository.currentStatus.value = PremiumStatus.PREMIUM
-                while (state.premiumStatus != PremiumStatus.PREMIUM) state = awaitItem()
-                state.eventSink(confirm)
-                yield()
-                expectNoEvents()
-                assertEquals(0, repository.createCalls)
+                while (state.showCreateBackupConfirmation || state.awaitingPremiumForCreateBackup) {
+                    assertEquals(null, state.rewardedAdRequestId)
+                    assertEquals(0, repository.createCalls)
+                    state = awaitItem()
+                }
                 assertEquals(null, state.rewardedAdRequestId)
+                assertEquals(0, repository.createCalls)
+                premiumRepository.currentStatus.value = PremiumStatus.PREMIUM
+                while (state.premiumStatus != PremiumStatus.PREMIUM) {
+                    state = awaitItem()
+                    assertFalse(state.showCreateBackupConfirmation)
+                    assertFalse(state.awaitingPremiumForCreateBackup)
+                    assertEquals(null, state.rewardedAdRequestId)
+                    assertEquals(0, repository.createCalls)
+                }
+                state.eventSink(confirm)
+                // A new dialog is the observable barrier after the stale event.
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
+                do {
+                    state = awaitItem()
+                    assertEquals(null, state.rewardedAdRequestId)
+                    assertEquals(0, repository.createCalls)
+                    assertFalse(state.awaitingPremiumForCreateBackup)
+                } while (!state.showCreateBackupConfirmation)
+                assertTrue(state.createBackupConfirmationId != confirm.confirmationId)
             }
         }
 
@@ -394,32 +410,56 @@ class CloudBackupPresenterTest {
     fun staleFreeConfirmationCannotApplyToNewDialog() =
         runTest {
             val repository = FakeCloudBackupRepository()
-            val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository)
+            val premiumRepository = ChangingPremiumRepository(PremiumStatus.FREE)
+            val presenter = presenter(CloudBackupScreen.EntryPoint.SETTINGS, repository, premiumRepository)
 
             presenter.test {
                 var state = awaitItem()
-                while (state.isLoading || state.premiumStatus == PremiumStatus.UNKNOWN) state = awaitItem()
+                while (state.isLoading || state.premiumStatus != PremiumStatus.FREE) state = awaitItem()
                 state.eventSink(CloudBackupUiState.Event.CreateBackup)
                 val first = awaitItem()
                 val stale = confirmCreate(first)
                 first.eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation(stale.confirmationId))
                 state = awaitItem()
-                assertFalse(state.showCreateBackupConfirmation)
+                while (state.showCreateBackupConfirmation) {
+                    assertEquals(null, state.rewardedAdRequestId)
+                    assertEquals(0, repository.createCalls)
+                    state = awaitItem()
+                }
+                assertEquals(null, state.rewardedAdRequestId)
+                assertEquals(0, repository.createCalls)
 
                 state.eventSink(CloudBackupUiState.Event.CreateBackup)
-                val second = awaitItem()
-                assertTrue(second.showCreateBackupConfirmation)
-                assertFalse(second.createBackupConfirmationId == first.createBackupConfirmationId)
-                second.eventSink(stale)
-                second.eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation(stale.confirmationId))
-                yield()
-                expectNoEvents()
-                assertEquals(0, repository.createCalls)
-                assertEquals(null, second.rewardedAdRequestId)
+                do {
+                    state = awaitItem()
+                    assertEquals(null, state.rewardedAdRequestId)
+                    assertEquals(0, repository.createCalls)
+                } while (!state.showCreateBackupConfirmation)
+                val secondId = requireNotNull(state.createBackupConfirmationId)
+                assertTrue(secondId != stale.confirmationId)
+                state.eventSink(stale)
+                state.eventSink(CloudBackupUiState.Event.DismissCreateBackupConfirmation(stale.confirmationId))
+                // Observe every state until a deliberate entitlement change, not an emission count.
+                premiumRepository.currentStatus.value = PremiumStatus.UNKNOWN
+                do {
+                    state = awaitItem()
+                    assertEquals(secondId, state.createBackupConfirmationId)
+                    assertEquals(null, state.rewardedAdRequestId)
+                    assertEquals(0, repository.createCalls)
+                } while (state.premiumStatus != PremiumStatus.UNKNOWN)
 
-                second.eventSink(confirmCreate(second))
-                state = awaitItem()
-                assertTrue(state.rewardedAdRequestId != null)
+                premiumRepository.currentStatus.value = PremiumStatus.FREE
+                do {
+                    state = awaitItem()
+                    assertEquals(secondId, state.createBackupConfirmationId)
+                    assertEquals(null, state.rewardedAdRequestId)
+                    assertEquals(0, repository.createCalls)
+                } while (state.premiumStatus != PremiumStatus.FREE)
+
+                state.eventSink(confirmCreate(state))
+                while (state.rewardedAdRequestId == null) state = awaitItem()
+                assertFalse(state.showCreateBackupConfirmation)
+                assertEquals(0, repository.createCalls)
             }
         }
 
