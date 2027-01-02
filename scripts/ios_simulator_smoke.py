@@ -81,10 +81,23 @@ def smoke(udid: str, app: Path) -> None:
 
 def cleanup(udid: str) -> None:
     udid = validated_uuid(udid)
-    try:
-        command("shutdown fresh simulator", ["xcrun", "simctl", "shutdown", udid], 45)
-    finally:
-        command("delete fresh simulator", ["xcrun", "simctl", "delete", udid], 45)
+    errors: list[str] = []
+    for stage, action in (("shutdown fresh simulator", "shutdown"), ("delete fresh simulator", "delete")):
+        try:
+            command(stage, ["xcrun", "simctl", action, udid], 90)
+        except RuntimeError as exc:
+            errors.append(str(exc))
+            print(f"WARNING {exc}", flush=True)
+    devices = json.loads(command(
+        "verify simulator deletion", ["xcrun", "simctl", "list", "devices", "-j"], 60,
+    ))
+    inventory = devices.get("devices")
+    if not isinstance(inventory, dict) or any(not isinstance(entries, list) for entries in inventory.values()):
+        raise RuntimeError("Unexpected simulator inventory while verifying deletion")
+    if any(device.get("udid", "").upper() == udid
+           for entries in inventory.values() for device in entries):
+        raise RuntimeError(f"Fresh simulator still present after teardown: {udid}; {errors}")
+    print("PASS fresh simulator absent", flush=True)
 
 
 def main() -> None:

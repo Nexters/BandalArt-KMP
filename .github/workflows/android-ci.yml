@@ -429,12 +429,19 @@ jobs:
                     python3 -u scripts/ios_simulator_smoke.py smoke --udid "$SIMULATOR_UDID" --app "$APP_BUNDLE"
 
             -   name: Shutdown iOS simulator
+                id: ios-simulator-cleanup
                 if: ${{ always() && env.SIMULATOR_UDID != '' }}
-                timeout-minutes: 2
+                timeout-minutes: 6
+                # Cleanup is independent of product smoke only on GitHub's disposable VM.
+                continue-on-error: ${{ runner.environment == 'github-hosted' }}
                 run: python3 -u scripts/ios_simulator_smoke.py cleanup --udid "$SIMULATOR_UDID"
 
+            -   name: Report iOS simulator cleanup warning
+                if: ${{ always() && steps.ios-simulator-cleanup.outcome == 'failure' }}
+                run: echo "::warning::Simulator teardown did not verify deletion. iOS cache saves suppressed; app smoke result remains independent."
+
             -   name: Save iOS dependency cache
-                if: ${{ success() && steps.ios-dependency-cache.outputs.cache-hit != 'true' }}
+                if: ${{ success() && steps.ios-simulator-cleanup.outcome == 'success' && steps.ios-dependency-cache.outputs.cache-hit != 'true' }}
                 uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
                 with:
                     path: |
@@ -443,7 +450,7 @@ jobs:
                     key: ${{ steps.ios-dependency-cache.outputs.cache-primary-key }}
 
             -   name: Save iOS build cache
-                if: ${{ success() && steps.ios-build-cache.outputs.cache-hit != 'true' }}
+                if: ${{ success() && steps.ios-simulator-cleanup.outcome == 'success' && steps.ios-build-cache.outputs.cache-hit != 'true' }}
                 uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
                 with:
                     path: |
@@ -453,7 +460,7 @@ jobs:
                     key: ${{ steps.ios-build-cache.outputs.cache-primary-key }}
 
             -   name: Save KMP framework cache
-                if: ${{ success() && steps.kmp-framework-cache.outputs.cache-hit != 'true' }}
+                if: ${{ success() && steps.ios-simulator-cleanup.outcome == 'success' && steps.kmp-framework-cache.outputs.cache-hit != 'true' }}
                 uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
                 with:
                     path: |

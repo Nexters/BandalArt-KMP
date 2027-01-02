@@ -66,10 +66,34 @@ class IosSimulatorSmokeTest(unittest.TestCase):
                     smoke.smoke(UDID, app)
 
     def test_cleanup_attempts_deletion_after_shutdown_timeout(self):
-        with patch.object(smoke, "command", side_effect=[RuntimeError("shutdown timeout"), ""]) as cmd:
-            with self.assertRaisesRegex(RuntimeError, "shutdown timeout"):
+        with patch.object(smoke, "command", side_effect=[RuntimeError("shutdown timeout"), "", '{"devices":{}}']) as cmd:
+            smoke.cleanup(UDID)
+            self.assertEqual(cmd.call_args_list[1].args[1], ["xcrun", "simctl", "delete", UDID])
+            self.assertEqual(cmd.call_args_list[-1].args[0], "verify simulator deletion")
+
+    def test_cleanup_is_idempotent_only_when_absence_verified(self):
+        with patch.object(smoke, "command", side_effect=[
+            RuntimeError("already shutdown"), RuntimeError("already deleted"), '{"devices":{}}'
+        ]):
+            smoke.cleanup(UDID)
+        inventory = '{"devices":{"runtime":[{"udid":"' + UDID + '"}]}}'
+        with patch.object(smoke, "command", side_effect=["", RuntimeError("delete timeout"), inventory]):
+            with self.assertRaisesRegex(RuntimeError, "Fresh simulator still present"):
                 smoke.cleanup(UDID)
-            self.assertEqual(cmd.call_args_list[-1].args[1], ["xcrun", "simctl", "delete", UDID])
+        with patch.object(smoke, "command", side_effect=["", "", RuntimeError("list timeout")]):
+            with self.assertRaisesRegex(RuntimeError, "list timeout"):
+                smoke.cleanup(UDID)
+        with patch.object(smoke, "command", side_effect=["", "", "{}"]):
+            with self.assertRaisesRegex(RuntimeError, "Unexpected simulator inventory"):
+                smoke.cleanup(UDID)
+
+    def test_workflow_cleanup_warning_does_not_mask_app_smoke_or_save_caches(self):
+        workflow = (Path(__file__).parents[2] / ".github/workflows/android-ci.yml").read_text()
+        self.assertIn("continue-on-error: ${{ runner.environment == 'github-hosted' }}", workflow)
+        self.assertIn("::warning::Simulator teardown did not verify deletion", workflow)
+        self.assertEqual(workflow.count("steps.ios-simulator-cleanup.outcome == 'success'"), 3)
+        launch = workflow.split("-   name: Launch iOS app", 1)[1].split("-   name: Shutdown iOS simulator", 1)[0]
+        self.assertNotIn("continue-on-error", launch)
 
 
 if __name__ == "__main__":
