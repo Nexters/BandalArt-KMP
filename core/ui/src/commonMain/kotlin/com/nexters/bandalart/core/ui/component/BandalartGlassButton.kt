@@ -110,6 +110,21 @@ fun BandalartGlassButton(
                     .then(surfaceModifier)
                     .then(if (hazeState == null) Modifier.background(fallbackColor, shape) else Modifier),
         )
+        // Haze can brighten even a dark self-content surface: the physical
+        // device rendered a neutral button around RGB(91, 91, 93), rather than
+        // OpaqueControlDark. Composite a contrast backplate AFTER Haze, keeping
+        // its outer rim and the independent foreground layer.
+        if (progress > 0f) {
+            glassNeutralLabelScrim(isDark, hazeState != null, effectiveContainerColor)?.let { scrim ->
+                Box(
+                    modifier =
+                        Modifier
+                            .matchParentSize()
+                            .padding(1.dp)
+                            .background(scrim, shape),
+                )
+            }
+        }
         Row(
             modifier = Modifier.padding(contentPadding),
             horizontalArrangement = Arrangement.Center,
@@ -218,6 +233,21 @@ internal fun glassControlContentColor(
         DisabledContentDark
     else
         DisabledContentLight
+
+/**
+ * Only dark neutral self-content text controls need this contrast backplate.
+ * 85% dark fill over even a white rendered glass yields a sufficiently dark
+ * center while leaving the Haze rim and a small amount of its variation.
+ */
+internal fun glassNeutralLabelScrim(
+    isDark: Boolean,
+    hasBackdrop: Boolean,
+    containerColor: Color?,
+): Color? =
+    if (isDark && !hasBackdrop && containerColor == null)
+        Color(0xFF1C1C1E).copy(alpha = 0.85f)
+    else
+        null
 
 private val DisabledContentDark = Color(0xFFB8BEC9)
 private val DisabledContentLight = Color(0xFF4B5563)

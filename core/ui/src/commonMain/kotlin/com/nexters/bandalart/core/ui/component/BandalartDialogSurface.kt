@@ -44,7 +44,7 @@ fun bandalartDialogDestructiveTextColor(default: Color): Color =
     else
         default
 
-internal fun glassDestructiveContentColor(isDark: Boolean): Color = if (isDark) Color(0xFFFF6961) else Color(0xFFB42318)
+internal fun glassDestructiveContentColor(isDark: Boolean): Color = if (isDark) Color(0xFFFF8A84) else Color(0xFFB42318)
 
 /**
  * 알림 다이얼로그의 바탕 면.
