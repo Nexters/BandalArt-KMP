@@ -46,7 +46,7 @@ class HomePresenterInAppReviewTest {
                 val initial = awaitLoadedState(this@runTest)
                 initial.eventSink(HomeScreen.Event.RequestSave)
                 val saving = awaitState { it.imageRequest == HomeScreen.ImageRequest.Save }
-                saving.eventSink(HomeScreen.Event.ImageRequestHandled)
+                saving.eventSink(HomeScreen.Event.ImageSaveCompleted(saved = true))
                 awaitState { it.imageRequest == null }
 
                 advanceTimeBy(HOME_SAVE_IN_APP_REVIEW_DELAY_MILLIS - 1L)
@@ -115,7 +115,7 @@ class HomePresenterInAppReviewTest {
         }
 
     @Test
-    fun shareReturnToForegroundOnAndroidTriggersInAppReviewOnce() =
+    fun unconfirmedAndroidShareReturnToForegroundNeverRequestsReview() =
         runTest {
             val reviewRepository = FakeInAppReviewRepository()
             val presenter = createPresenter(reviewRepository = reviewRepository)
@@ -128,16 +128,49 @@ class HomePresenterInAppReviewTest {
                 val afterShare = awaitState { it.imageRequest == null }
 
                 afterShare.eventSink(HomeScreen.Event.DeadlineReminderForegrounded)
-                advanceTimeBy(HOME_SHARE_IN_APP_REVIEW_DELAY_MILLIS)
+                advanceUntilIdle()
 
-                val reviewState = awaitState { it.effect == HomeScreen.Effect.RequestInAppReview }
-                reviewState.eventSink(HomeScreen.Event.ConsumeEffect)
-                awaitState { it.effect == null }
+                expectNoEvents()
+                assertNull(reviewRepository.history.lastRequestedAtEpochMillis)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
 
-                // Subsequent foreground without another share should not re-trigger
-                reviewState.eventSink(HomeScreen.Event.DeadlineReminderForegrounded)
+    @Test
+    fun failedOrUnconfirmedGallerySaveDoesNotRequestReview() =
+        runTest {
+            val reviewRepository = FakeInAppReviewRepository()
+            val presenter = createPresenter(reviewRepository = reviewRepository)
+
+            presenter.test {
+                val initial = awaitLoadedState(this@runTest)
+                initial.eventSink(HomeScreen.Event.RequestSave)
+                val saving = awaitState { it.imageRequest == HomeScreen.ImageRequest.Save }
+                saving.eventSink(HomeScreen.Event.ImageSaveCompleted(saved = false))
+                awaitState { it.imageRequest == null }
                 advanceUntilIdle()
                 expectNoEvents()
+                assertNull(reviewRepository.history.lastRequestedAtEpochMillis)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun genericImageRequestHandledIsNotSaveSuccess() =
+        runTest {
+            val reviewRepository = FakeInAppReviewRepository()
+            val presenter = createPresenter(reviewRepository = reviewRepository)
+
+            presenter.test {
+                val initial = awaitLoadedState(this@runTest)
+                initial.eventSink(HomeScreen.Event.RequestSave)
+                val saving = awaitState { it.imageRequest == HomeScreen.ImageRequest.Save }
+                saving.eventSink(HomeScreen.Event.ImageRequestHandled)
+                awaitState { it.imageRequest == null }
+
+                advanceUntilIdle()
+                expectNoEvents()
+                assertNull(reviewRepository.history.lastRequestedAtEpochMillis)
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -159,7 +192,7 @@ class HomePresenterInAppReviewTest {
                 val initial = awaitLoadedState(this@runTest)
                 initial.eventSink(HomeScreen.Event.RequestSave)
                 val saving = awaitState { it.imageRequest == HomeScreen.ImageRequest.Save }
-                saving.eventSink(HomeScreen.Event.ImageRequestHandled)
+                saving.eventSink(HomeScreen.Event.ImageSaveCompleted(saved = true))
                 awaitState { it.imageRequest == null }
 
                 advanceUntilIdle()
@@ -182,7 +215,7 @@ class HomePresenterInAppReviewTest {
                 val initial = awaitLoadedState(this@runTest)
                 initial.eventSink(HomeScreen.Event.RequestSave)
                 val saving = awaitState { it.imageRequest == HomeScreen.ImageRequest.Save }
-                saving.eventSink(HomeScreen.Event.ImageRequestHandled)
+                saving.eventSink(HomeScreen.Event.ImageSaveCompleted(saved = true))
 
                 val reviewState = awaitState { it.effect == HomeScreen.Effect.RequestInAppReview }
                 reviewState.eventSink(HomeScreen.Event.InAppReviewAttempted(launched = false))

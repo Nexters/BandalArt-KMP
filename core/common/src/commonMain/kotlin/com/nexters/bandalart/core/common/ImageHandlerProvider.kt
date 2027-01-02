@@ -19,6 +19,14 @@ package com.nexters.bandalart.core.common
 import androidx.compose.ui.graphics.ImageBitmap
 import com.eygraber.uri.Uri
 
+enum class ImageSaveResult {
+    SAVED,
+    FAILED,
+
+    /** Handoff started, but platform gives no definitive completion signal. */
+    UNCONFIRMED,
+}
+
 expect class ImageHandlerProvider {
     fun externalShareForBitmap(
         bitmap: ImageBitmap,
@@ -29,9 +37,9 @@ expect class ImageHandlerProvider {
 
     fun shareImage(imageUri: Uri)
 
-    fun saveImageToGallery(bitmap: ImageBitmap)
+    suspend fun saveImageToGallery(bitmap: ImageBitmap): ImageSaveResult
 
-    fun saveUriToGallery(imageUri: Uri)
+    suspend fun saveUriToGallery(imageUri: Uri): ImageSaveResult
 
     fun saveBitmapToDisk(bitmap: ImageBitmap): String
 }

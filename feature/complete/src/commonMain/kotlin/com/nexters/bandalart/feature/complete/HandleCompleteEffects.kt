@@ -20,7 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import bandalart.core.designsystem.generated.resources.Res
 import bandalart.core.designsystem.generated.resources.save_bandalart_image
+import bandalart.core.designsystem.generated.resources.save_bandalart_image_failed
 import com.nexters.bandalart.core.common.ImageHandlerProvider
+import com.nexters.bandalart.core.common.ImageSaveResult
 import com.nexters.bandalart.core.common.InAppReviewGateway
 import com.nexters.bandalart.core.ui.LocalShowSnackbar
 import org.jetbrains.compose.resources.getString
@@ -35,8 +37,11 @@ internal fun HandleCompleteEffects(
     LaunchedEffect(state.sideEffect) {
         when (val sideEffect = state.sideEffect) {
             is CompleteScreen.SideEffect.SaveImage -> {
-                imageHandlerProvider.saveUriToGallery(sideEffect.imageUri)
-                showSnackbar(getString(Res.string.save_bandalart_image))
+                when (imageHandlerProvider.saveUriToGallery(sideEffect.imageUri)) {
+                    ImageSaveResult.SAVED -> showSnackbar(getString(Res.string.save_bandalart_image))
+                    ImageSaveResult.FAILED -> showSnackbar(getString(Res.string.save_bandalart_image_failed))
+                    ImageSaveResult.UNCONFIRMED -> Unit
+                }
             }
 
             is CompleteScreen.SideEffect.ShareImage -> {

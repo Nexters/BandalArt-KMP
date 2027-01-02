@@ -228,7 +228,7 @@ class HomePresenter internal constructor(
             settingsRepository.firstRoutineCompletionGuideShown.collectAsState(initial = true)
         // 완료 축하 화면에 다녀와도 첫 완료 기록이 남도록 retained로 둔다.
         var isWidgetGuidePending by rememberRetained { mutableStateOf(false) }
-        // 공유 시트/외부 앱에서 복귀한 직후 인앱 리뷰를 요청하기 위한 플래그.
+        // 공유 요청의 명시적인 성공 callback만 받을 때 사용. foreground 복귀는 성공 증거가 아니다.
         var pendingInAppReviewAfterShare by rememberRetained { mutableStateOf(false) }
         var pendingInAppReviewJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
         // 홈에 처음 들어왔을 때 한 번만 광고 추적 권한과 광고 동의 확인을 시작한다.
@@ -303,7 +303,16 @@ class HomePresenter internal constructor(
             pendingInAppReviewJob =
                 scope.launch {
                     if (delayMillis > 0L) delay(delayMillis)
-                    if (bottomSheet != null || dialog != null || imageRequest != null) return@launch
+                    if (
+                        bottomSheet != null ||
+                        dialog != null ||
+                        imageRequest != null ||
+                        rewardedAdRequestId != null ||
+                        deadlinePermissionRequestId != null ||
+                        isPremiumRequestInProgress
+                    )
+                        return@launch
+                    if (bandalartData?.hasTitleText != true) return@launch
                     val appVersion = currentAppVersion()
                     val history = inAppReviewRepository.getInAppReviewHistory()
                     if (shouldRequestInAppReview(history, appVersion, nowEpochMillis())) {
@@ -1675,10 +1684,6 @@ class HomePresenter internal constructor(
                 }
 
                 HomeScreen.Event.DeadlineReminderForegrounded -> {
-                    if (pendingInAppReviewAfterShare) {
-                        pendingInAppReviewAfterShare = false
-                        scheduleInAppReview(shareInAppReviewDelayMillis)
-                    }
                     scope.launch {
                         val isDeadlineGranted = refreshAuthorizationStatus(NotificationReminder.DEADLINE).isGranted()
                         val isWeeklyReviewGranted =
@@ -1737,31 +1742,34 @@ class HomePresenter internal constructor(
                     bottomSheet = HomeScreen.BottomSheetState.Share
                 }
                 is HomeScreen.Event.RequestShare -> {
+                    pendingInAppReviewAfterShare = true
                     // iOS는 루트 화면 위에 시스템 공유 시트를 띄우므로 비율 선택 시트를 먼저 닫는다.
                     bottomSheet = null
                     userActionTracker.track(UserAction.ShareImage(UserAction.ImageSource.HOME, event.ratio.toUserActionImageRatio()))
                     imageRequest = HomeScreen.ImageRequest.Share(event.ratio)
                 }
                 HomeScreen.Event.RequestSave -> {
+                    pendingInAppReviewAfterShare = false
                     userActionTracker.track(UserAction.SaveImage(UserAction.ImageSource.HOME))
                     isDropDownMenuOpened = false
                     imageRequest = HomeScreen.ImageRequest.Save
                 }
 
                 HomeScreen.Event.ImageRequestHandled -> {
-                    val handledRequest = imageRequest
                     imageRequest = null
-                    when (handledRequest) {
-                        HomeScreen.ImageRequest.Save -> scheduleInAppReview(saveInAppReviewDelayMillis)
-                        is HomeScreen.ImageRequest.Share -> pendingInAppReviewAfterShare = true
-                        is HomeScreen.ImageRequest.Complete, null -> Unit
+                }
+
+                is HomeScreen.Event.ImageSaveCompleted -> {
+                    if (imageRequest == HomeScreen.ImageRequest.Save) {
+                        imageRequest = null
+                        if (event.saved) scheduleInAppReview(saveInAppReviewDelayMillis)
                     }
                 }
 
                 is HomeScreen.Event.ShareSheetCompleted -> {
-                    pendingInAppReviewAfterShare = false
-                    if (event.completed) {
-                        scheduleInAppReview(shareInAppReviewDelayMillis)
+                    if (pendingInAppReviewAfterShare) {
+                        pendingInAppReviewAfterShare = false
+                        if (event.completed) scheduleInAppReview(shareInAppReviewDelayMillis)
                     }
                 }
 
