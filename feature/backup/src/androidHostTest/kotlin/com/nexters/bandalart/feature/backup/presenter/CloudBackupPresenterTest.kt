@@ -21,6 +21,9 @@ import com.nexters.bandalart.core.domain.backup.BackupMetadata
 import com.nexters.bandalart.core.domain.backup.CloudBackupRepository
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderReconciler
 import com.nexters.bandalart.core.domain.notification.DeadlineReminderSchedulingHealth
+import com.nexters.bandalart.core.domain.premium.PremiumPurchaseResult
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
+import com.nexters.bandalart.core.domain.repository.PremiumRepository
 import com.nexters.bandalart.core.navigation.CloudBackupScreen
 import com.nexters.bandalart.feature.backup.CloudBackupUiState
 import com.nexters.bandalart.feature.home.HomeScreen
@@ -29,6 +32,7 @@ import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -116,6 +120,34 @@ class CloudBackupPresenterTest {
                     CloudBackupUiState.Event.RewardedAdFinished(requestId, RewardedAdResult.REWARDED),
                 )
                 yield()
+                assertEquals(1, repository.createCalls)
+            }
+        }
+
+    @Test
+    fun premiumCreatesBackupWithoutRewardedAd() =
+        runTest {
+            val repository = FakeCloudBackupRepository()
+            val screen = CloudBackupScreen(entryPoint = CloudBackupScreen.EntryPoint.SETTINGS)
+            val presenter =
+                CloudBackupPresenter(
+                    screen,
+                    FakeNavigator(screen),
+                    repository,
+                    premiumRepository = PremiumUserRepository,
+                )
+
+            presenter.test {
+                var state = awaitItem()
+                while (state.isLoading || !state.isPremium) state = awaitItem()
+                state.eventSink(CloudBackupUiState.Event.CreateBackup)
+                state = awaitItem()
+                state.eventSink(CloudBackupUiState.Event.ConfirmCreateBackup)
+                while (state.result != CloudBackupUiState.Result.BACKUP_CREATED) {
+                    state = awaitItem()
+                    assertEquals(null, state.rewardedAdRequestId)
+                }
+
                 assertEquals(1, repository.createCalls)
             }
         }
@@ -253,6 +285,18 @@ private class RecordingReconciler : DeadlineReminderReconciler {
     override suspend fun reconcileAll() {
         reconcileCalls += 1
     }
+}
+
+private object PremiumUserRepository : PremiumRepository {
+    override val status: Flow<PremiumStatus> = MutableStateFlow(PremiumStatus.PREMIUM)
+
+    override suspend fun isPremium(): Boolean = true
+
+    override suspend fun productPrice(): String? = null
+
+    override suspend fun purchase(): PremiumPurchaseResult = PremiumPurchaseResult.PURCHASED
+
+    override suspend fun restore(): PremiumStatus = PremiumStatus.PREMIUM
 }
 
 private class FakeCloudBackupRepository(

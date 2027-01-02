@@ -231,7 +231,7 @@
     <string name="rewarded_ad_unavailable">광고를 불러오지 못해 광고 없이 계속할게요.</string>
     <string name="rewarded_slot_error">반다라트 슬롯을 확인하지 못했어요. 다시 시도해 주세요.</string>
     <string name="settings_premium_title">광고 제거 평생권</string>
-    <string name="settings_premium_body">한 번 구매하면 광고 없이 반다라트를 계속 만들 수 있어요. %1$s</string>
+    <string name="settings_premium_body">한 번 구매하면 광고 없이 반다라트를 무제한으로 만들고 클라우드에 백업할 수 있어요. %1$s</string>
     <string name="settings_premium_active">평생권을 이용하고 있어요. 광고가 나오지 않아요.</string>
     <string name="settings_premium_restore">구매 복원</string>
     <string name="rewarded_create_dialog_premium">%1$s에 광고 없이 평생 쓰기</string>

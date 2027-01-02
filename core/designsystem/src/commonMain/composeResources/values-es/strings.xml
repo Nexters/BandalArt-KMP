@@ -231,7 +231,7 @@
     <string name="rewarded_ad_unavailable">No se pudo cargar el anuncio, así que continuaremos sin él.</string>
     <string name="rewarded_slot_error">No se pudieron actualizar tus espacios de Bandalart. Inténtalo de nuevo.</string>
     <string name="settings_premium_title">Quitar anuncios para siempre</string>
-    <string name="settings_premium_body">Compra una vez y crea BandalArts sin anuncios. %1$s</string>
+    <string name="settings_premium_body">Compra una vez, crea BandalArts ilimitados y guárdalos en la nube sin anuncios. %1$s</string>
     <string name="settings_premium_active">Tienes el pase de por vida. No se mostrarán anuncios.</string>
     <string name="settings_premium_restore">Restaurar compra</string>
     <string name="rewarded_create_dialog_premium">Sin anuncios para siempre por %1$s</string>
