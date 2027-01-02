@@ -1,7 +1,6 @@
-require "minitest/autorun"
 require_relative "../lib/release_source"
 
-class ReleaseSourceTest < Minitest::Test
+class ReleaseSourceTest
   SOURCE = Bandalart::ReleaseSource
   MAIN = "a" * 40
   HOTFIX = "b" * 40
@@ -12,6 +11,18 @@ class ReleaseSourceTest < Minitest::Test
     "GITHUB_ACTOR" => "easyhooon", "IOS_HOTFIX_TRIGGERING_ACTOR" => "easyhooon",
     "IOS_HOTFIX_BRANCH" => SOURCE::HOTFIX_BRANCH, "IOS_HOTFIX_SHA" => HOTFIX, "IOS_ADS_MODE" => "production",
   ).freeze
+
+  def assert_raises(error_class, message = nil)
+    yield
+    raise "Expected #{error_class}: #{message}"
+  rescue error_class
+    @assertions = (@assertions || 0) + 1
+  end
+
+  def run
+    methods.grep(/^test_/).sort.each { |test| public_send(test) }
+    puts "Release source: all checks passed (#{@assertions} explicit rejection cases)"
+  end
 
   def assert_hotfix(env: SPECIAL, platform: :ios, actual: HOTFIX, remote_hotfix: HOTFIX, remote_main: MAIN, version: "1.12.1")
     SOURCE.verify!(env: env, platform: platform, actual_sha: actual, remote_main_sha: remote_main,
@@ -49,3 +60,5 @@ class ReleaseSourceTest < Minitest::Test
     assert_raises(ArgumentError) { assert_hotfix(version: "1.12.2") }
   end
 end
+
+ReleaseSourceTest.new.run
