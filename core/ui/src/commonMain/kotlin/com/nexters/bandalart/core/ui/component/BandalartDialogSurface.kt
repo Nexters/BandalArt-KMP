@@ -14,8 +14,7 @@ import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import zone.ien.hig.adaptive.ExperimentalAdaptiveApi
 import zone.ien.hig.adaptive.Theme
 import zone.ien.hig.adaptive.currentTheme
-import zone.ien.hig.theme.CupertinoColors
-import zone.ien.hig.theme.systemRed
+import zone.ien.hig.theme.CupertinoTheme
 
 private val DialogShape = RoundedCornerShape(16.dp)
 
@@ -34,11 +33,18 @@ fun bandalartDialogTextAlign(): TextAlign = if (currentTheme == Theme.Cupertino)
 
 /**
  * 삭제·초기화처럼 되돌릴 수 없는 확인 버튼의 글자색.
- * iOS는 네이티브 alert의 destructive 버튼처럼 시스템 빨강, 그 외는 [default]를 그대로 쓴다.
+ * iOS는 destructive 빨강을 유리 바탕에 충분히 대비되게 유지하고, 그 외는 [default]를 그대로 쓴다.
  */
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
-fun bandalartDialogDestructiveTextColor(default: Color): Color = if (currentTheme == Theme.Cupertino) CupertinoColors.systemRed else default
+fun bandalartDialogDestructiveTextColor(default: Color): Color =
+    if (currentTheme ==
+        Theme.Cupertino)
+        glassDestructiveContentColor(CupertinoTheme.colorScheme.isDark)
+    else
+        default
+
+internal fun glassDestructiveContentColor(isDark: Boolean): Color = if (isDark) Color(0xFFFF6961) else Color(0xFFB42318)
 
 /**
  * 알림 다이얼로그의 바탕 면.
