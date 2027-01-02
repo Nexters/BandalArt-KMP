@@ -22,6 +22,9 @@ import platform.UIKit.UIView
 
 /** Implemented by the Swift app target, where Google Mobile Ads is linked through SPM. */
 interface IosAdsBridge {
+    /** 프리미엄 확인 전이나 프리미엄 상태에서는 광고 초기화 및 새 요청을 하지 않는다. */
+    fun setAdsEnabled(enabled: Boolean)
+
     fun makeBannerView(): UIView
 
     fun showRewarded(

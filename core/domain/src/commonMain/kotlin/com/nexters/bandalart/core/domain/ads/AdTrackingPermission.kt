@@ -23,6 +23,9 @@ package com.nexters.bandalart.core.domain.ads
  * 그다음 [startAdConsent]로 광고 동의 확인을 시작한다.
  */
 interface AdTrackingPermission {
+    /** 광고 허용 상태(확인된 무료 사용자)를 전달한다. ATT가 없는 플랫폼은 기존 동작을 유지한다. */
+    fun setAdsEnabled(enabled: Boolean) = Unit
+
     /** ATT 권한을 아직 묻지 않아 설명 다이얼로그를 먼저 보여야 하면 true. */
     fun isRequestNeeded(): Boolean
 

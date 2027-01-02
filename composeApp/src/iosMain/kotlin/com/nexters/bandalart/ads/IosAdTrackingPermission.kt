@@ -23,6 +23,8 @@ import kotlin.coroutines.resume
 class IosAdTrackingPermission(
     private val adsBridge: IosAdsBridge,
 ) : AdTrackingPermission {
+    override fun setAdsEnabled(enabled: Boolean) = adsBridge.setAdsEnabled(enabled)
+
     override fun isRequestNeeded(): Boolean = adsBridge.isTrackingAuthorizationNotDetermined()
 
     override suspend fun request() =

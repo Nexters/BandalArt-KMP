@@ -21,10 +21,14 @@ import app.cash.turbine.ReceiveTurbine
 import com.nexters.bandalart.core.domain.ads.AdTrackingPermission
 import com.nexters.bandalart.core.domain.entity.BandalartCellEntity
 import com.nexters.bandalart.core.domain.entity.BandalartEntity
+import com.nexters.bandalart.core.domain.premium.PremiumStatus
+import com.nexters.bandalart.core.domain.repository.NoOpPremiumRepository
+import com.nexters.bandalart.core.domain.repository.PremiumRepository
 import com.nexters.bandalart.feature.home.HomeScreen
 import com.slack.circuit.test.FakeNavigator
 import com.slack.circuit.test.test
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -75,15 +79,71 @@ class HomePresenterAdTrackingTest {
             }
         }
 
-    private fun presenter(permission: AdTrackingPermission) =
-        HomePresenter(
-            navigator = FakeNavigator(HomeScreen),
-            bandalartRepository = repository(),
-            bandalartSlotRepository = FakeBandalartSlotRepository(),
-            inAppUpdateRepository = FakeInAppUpdateRepository(),
-            settingsRepository = FakeSettingsRepository(initialTaskCompletionTooltipDismissed = true),
-            adTrackingPermission = permission,
-        )
+    @Test
+    fun premiumAndUnknownDoNotAskForTrackingBeforeFreeEntitlement() =
+        runTest {
+            val permission = FakeAdTrackingPermission(isRequestNeeded = true)
+            val premium = MutablePremiumRepository(PremiumStatus.UNKNOWN)
+
+            presenter(permission, premium).test {
+                var state = awaitLoadedBandalart()
+                assertNull(state.dialog)
+                assertEquals(emptyList<String>(), permission.calls)
+
+                premium.status.value = PremiumStatus.PREMIUM
+                do {
+                    state = awaitItem()
+                } while (state.premiumStatus != PremiumStatus.PREMIUM)
+                assertNull(state.dialog)
+                assertEquals(emptyList<String>(), permission.calls)
+
+                premium.status.value = PremiumStatus.FREE
+                do {
+                    state = awaitItem()
+                } while (state.dialog != HomeScreen.DialogState.AdTrackingGuide)
+                assertEquals(PremiumStatus.FREE, state.premiumStatus)
+                assertEquals(emptyList<String>(), permission.calls)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun premiumActivationDismissesPendingGuideWithoutRequestingTracking() =
+        runTest {
+            val permission = FakeAdTrackingPermission(isRequestNeeded = true)
+            val premium = MutablePremiumRepository(PremiumStatus.FREE)
+
+            presenter(permission, premium).test {
+                var state = awaitItem()
+                while (state.dialog != HomeScreen.DialogState.AdTrackingGuide) state = awaitItem()
+
+                premium.status.value = PremiumStatus.PREMIUM
+                do {
+                    state = awaitItem()
+                } while (state.premiumStatus != PremiumStatus.PREMIUM || state.dialog != null)
+                assertEquals(emptyList<String>(), permission.calls)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    private class MutablePremiumRepository(
+        initialStatus: PremiumStatus
+    ) : PremiumRepository by NoOpPremiumRepository {
+        override val status = MutableStateFlow(initialStatus)
+    }
+
+    private fun presenter(
+        permission: AdTrackingPermission,
+        premiumRepository: PremiumRepository = NoOpPremiumRepository,
+    ) = HomePresenter(
+        navigator = FakeNavigator(HomeScreen),
+        bandalartRepository = repository(),
+        bandalartSlotRepository = FakeBandalartSlotRepository(),
+        inAppUpdateRepository = FakeInAppUpdateRepository(),
+        settingsRepository = FakeSettingsRepository(initialTaskCompletionTooltipDismissed = true),
+        adTrackingPermission = permission,
+        premiumRepository = premiumRepository,
+    )
 
     private fun repository(): FakeBandalartRepository {
         val bandalart =
