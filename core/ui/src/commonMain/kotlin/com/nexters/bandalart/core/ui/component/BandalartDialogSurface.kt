@@ -37,10 +37,14 @@ fun bandalartDialogTextAlign(): TextAlign = if (currentTheme == Theme.Cupertino)
  */
 @OptIn(ExperimentalAdaptiveApi::class)
 @Composable
-fun bandalartDialogDestructiveTextColor(default: Color): Color = if (currentTheme == Theme.Cupertino) glassDestructiveContentColor(CupertinoTheme.colorScheme.isDark) else default
+fun bandalartDialogDestructiveTextColor(default: Color): Color =
+    if (currentTheme ==
+        Theme.Cupertino)
+        glassDestructiveContentColor(CupertinoTheme.colorScheme.isDark)
+    else
+        default
 
-internal fun glassDestructiveContentColor(isDark: Boolean): Color =
-    if (isDark) Color(0xFFFF6961) else Color(0xFFB42318)
+internal fun glassDestructiveContentColor(isDark: Boolean): Color = if (isDark) Color(0xFFFF6961) else Color(0xFFB42318)
 
 /**
  * 알림 다이얼로그의 바탕 면.
