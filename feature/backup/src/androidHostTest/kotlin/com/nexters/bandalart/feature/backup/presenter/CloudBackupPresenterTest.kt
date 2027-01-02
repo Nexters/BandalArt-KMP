@@ -454,12 +454,13 @@ class CloudBackupPresenterTest {
             val repository = FakeCloudBackupRepository(existing = BackupMetadata(1, "now"))
             val screen = CloudBackupScreen(entryPoint = CloudBackupScreen.EntryPoint.STARTUP, backupCount = 1)
             val navigator = FakeNavigator(screen)
-            val presenter = CloudBackupPresenter(
-                screen,
-                navigator,
-                repository,
-                premiumRepository = ChangingPremiumRepository(PremiumStatus.UNKNOWN),
-            )
+            val presenter =
+                CloudBackupPresenter(
+                    screen,
+                    navigator,
+                    repository,
+                    premiumRepository = ChangingPremiumRepository(PremiumStatus.UNKNOWN),
+                )
 
             presenter.test {
                 val state = awaitItem()
@@ -509,7 +510,9 @@ private object PremiumUserRepository : PremiumRepository {
     override suspend fun restore(): PremiumStatus = PremiumStatus.PREMIUM
 }
 
-private class ChangingPremiumRepository(initialStatus: PremiumStatus) : PremiumRepository {
+private class ChangingPremiumRepository(
+    initialStatus: PremiumStatus
+) : PremiumRepository {
     val currentStatus = MutableStateFlow(initialStatus)
     override val status: Flow<PremiumStatus> = currentStatus
 

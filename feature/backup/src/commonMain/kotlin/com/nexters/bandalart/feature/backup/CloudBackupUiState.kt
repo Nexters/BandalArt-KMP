@@ -65,7 +65,9 @@ data class CloudBackupUiState(
             val adConsent: Boolean,
         ) : Event
 
-        data class DismissCreateBackupConfirmation(val confirmationId: Long) : Event
+        data class DismissCreateBackupConfirmation(
+            val confirmationId: Long
+        ) : Event
 
         data class RewardedAdFinished(
             val requestId: Long,
