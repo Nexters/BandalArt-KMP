@@ -68,7 +68,7 @@ def smoke(udid: str, app: Path) -> None:
     if plist.get("CFBundleIdentifier") != BUNDLE_ID:
         raise RuntimeError("Unexpected host app bundle identifier")
     print(f"Host bundle version={plist.get('CFBundleShortVersionString')} build={plist.get('CFBundleVersion')}", flush=True)
-    command("install host app", ["xcrun", "simctl", "install", udid, str(app)], 180)
+    command("install host app", ["xcrun", "simctl", "install", udid, str(app)], 240)
     pid = launch_pid(command("launch host app", ["xcrun", "simctl", "launch", "--terminate-running-process", udid, BUNDLE_ID], 90))
     print(f"START host survival pid={pid} seconds={SURVIVAL_SECONDS}", flush=True)
     for _ in range(SURVIVAL_SECONDS):

@@ -23,9 +23,9 @@ class IosSimulatorSmokeTest(unittest.TestCase):
             smoke.simulator_type({"devices": {}})
 
     def test_command_timeout_is_not_success(self):
-        with patch.object(smoke.subprocess, "run", side_effect=subprocess.TimeoutExpired(["simctl"], 180)):
-            with self.assertRaisesRegex(RuntimeError, "install host app timed out after 180s"):
-                smoke.command("install host app", ["simctl"], 180)
+        with patch.object(smoke.subprocess, "run", side_effect=subprocess.TimeoutExpired(["simctl"], 240)):
+            with self.assertRaisesRegex(RuntimeError, "install host app timed out after 240s"):
+                smoke.command("install host app", ["simctl"], 240)
 
     def test_launch_pid_must_match_app_and_real_pid(self):
         self.assertEqual(smoke.launch_pid(f"{smoke.BUNDLE_ID}: 12345"), 12345)

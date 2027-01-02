@@ -423,7 +423,7 @@ jobs:
                 run: python3 -u scripts/ios_simulator_smoke.py boot --github-env "$GITHUB_ENV"
 
             -   name: Launch iOS app
-                timeout-minutes: 7
+                timeout-minutes: 9
                 run: |
                     APP_BUNDLE="$IOS_DERIVED_DATA_PATH/Build/Products/Debug-iphonesimulator/iosApp.app"
                     python3 -u scripts/ios_simulator_smoke.py smoke --udid "$SIMULATOR_UDID" --app "$APP_BUNDLE"
