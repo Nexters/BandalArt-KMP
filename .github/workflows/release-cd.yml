@@ -12,8 +12,16 @@ on:
                     - both
                     - android
                     - ios
+            release_source:
+                description: Release source (main by default; one reviewed iOS 1.12.1 hotfix only)
+                required: true
+                default: main
+                type: choice
+                options:
+                    - main
+                    - ios-1.12.1-hotfix
             confirm_release:
-                description: I confirm main deployment to Play Internal/TestFlight (Android uses production ads; iOS uses the selected ad mode)
+                description: I confirm the selected reviewed source deployment to Play Internal/TestFlight
                 required: true
                 default: false
                 type: boolean
@@ -55,14 +63,21 @@ jobs:
         name: Validate release source
         runs-on: ubuntu-latest
         timeout-minutes: 5
+        outputs:
+            checkout_sha: ${{ steps.source.outputs.checkout_sha }}
         steps:
             -   name: Require main
+                id: source
                 env:
                     RELEASE_REF: ${{ github.ref }}
                     RELEASE_CONFIRMED: ${{ inputs.confirm_release }}
                     ANDROID_UPDATE_PRIORITY: ${{ inputs.android_update_priority }}
                     IOS_ADS_MODE: ${{ inputs.ios_ads_mode }}
+                    RELEASE_SOURCE: ${{ inputs.release_source }}
+                    RELEASE_TARGET: ${{ inputs.target }}
+                    RELEASE_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
                 run: |
+                    set -euo pipefail
                     test "$RELEASE_REF" = "refs/heads/main"
                     test "$RELEASE_CONFIRMED" = "true"
                     case "$ANDROID_UPDATE_PRIORITY" in
@@ -71,6 +86,22 @@ jobs:
                     esac
                     case "$IOS_ADS_MODE" in
                         test|production) ;;
+                        *) exit 1 ;;
+                    esac
+                    case "$RELEASE_SOURCE" in
+                        main)
+                            printf 'checkout_sha=%s\n' "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+                            ;;
+                        ios-1.12.1-hotfix)
+                            test "$RELEASE_TARGET" = "ios"
+                            test "$IOS_ADS_MODE" = "production"
+                            test "$GITHUB_ACTOR" = "easyhooon"
+                            test "$RELEASE_TRIGGERING_ACTOR" = "easyhooon"
+                            test "$GITHUB_EVENT_NAME" = "workflow_dispatch"
+                            test "$GITHUB_WORKFLOW_REF" = "Nexters/BandalArt-KMP/.github/workflows/release-cd.yml@refs/heads/main"
+                            # One immutable reviewed source; no arbitrary ref/SHA input.
+                            printf 'checkout_sha=%s\n' '7b7991d2ea826a1037d3e3881d6cad074765cb64' >> "$GITHUB_OUTPUT"
+                            ;;
                         *) exit 1 ;;
                     esac
 
@@ -184,15 +215,40 @@ jobs:
         env:
             DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
             IOS_DERIVED_DATA_PATH: ${{ github.workspace }}/build/ios-derived-data
+            IOS_RELEASE_SOURCE: ${{ inputs.release_source }}
+            IOS_HOTFIX_TARGET: ${{ inputs.target }}
+            IOS_HOTFIX_CONFIRMED: ${{ inputs.confirm_release }}
+            IOS_HOTFIX_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+            IOS_HOTFIX_BRANCH: release/ios-1.12.1-att-glass-dot
+            IOS_HOTFIX_SHA: ${{ needs.guard.outputs.checkout_sha }}
         steps:
             -   uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
                 with:
                     fetch-depth: 0
+                    ref: ${{ needs.guard.outputs.checkout_sha }}
 
-            -   name: Require latest main
+            -   name: Require latest main or exact iOS hotfix
                 run: |
+                    set -euo pipefail
                     git fetch --quiet --no-tags origin main
-                    test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+                    test "$GITHUB_SHA" = "$(git rev-parse origin/main)"
+                    case "$IOS_RELEASE_SOURCE" in
+                        main)
+                            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+                            ;;
+                        ios-1.12.1-hotfix)
+                            test "$IOS_HOTFIX_TARGET" = "ios"
+                            test "$IOS_HOTFIX_CONFIRMED" = "true"
+                            test "$GITHUB_ACTOR" = "easyhooon"
+                            test "$IOS_HOTFIX_TRIGGERING_ACTOR" = "easyhooon"
+                            test "$IOS_HOTFIX_BRANCH" = "release/ios-1.12.1-att-glass-dot"
+                            git fetch --quiet --no-tags origin "+refs/heads/$IOS_HOTFIX_BRANCH:refs/remotes/origin/$IOS_HOTFIX_BRANCH"
+                            test "$(git rev-parse HEAD)" = "$IOS_HOTFIX_SHA"
+                            test "$(git rev-parse origin/$IOS_HOTFIX_BRANCH)" = "$IOS_HOTFIX_SHA"
+                            test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' iosApp/iosApp/Info.plist)" = "1.12.1"
+                            ;;
+                        *) exit 1 ;;
+                    esac
 
             -   name: Setup JDK 21
                 uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
