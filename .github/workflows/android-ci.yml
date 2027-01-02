@@ -164,6 +164,7 @@ jobs:
                     bundle exec ruby fastlane/test/android_version_test.rb
                     python3 -m unittest scripts.tests.test_play_release_scripts
                     python3 -m unittest scripts.tests.test_play_screenshot_upload
+                    python3 -m unittest scripts.tests.test_ios_simulator_smoke
                     bundle exec fastlane lanes
                     xmllint --noout iosApp/iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme
 
@@ -418,35 +419,29 @@ jobs:
                     done
 
             -   name: Boot iOS simulator
-                run: |
-                    SIMULATOR_UDID="$(
-                        xcrun simctl list devices available -j |
-                            jq -r '[.devices[][] | select(.isAvailable == true and (.name | startswith("iPhone")))] | first | .udid'
-                    )"
-                    test -n "$SIMULATOR_UDID"
-                    test "$SIMULATOR_UDID" != "null"
-                    printf 'SIMULATOR_UDID=%s\n' "$SIMULATOR_UDID" >> "$GITHUB_ENV"
-                    xcrun simctl boot "$SIMULATOR_UDID" 2>/dev/null || true
-                    xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+                timeout-minutes: 7
+                run: python3 -u scripts/ios_simulator_smoke.py boot --github-env "$GITHUB_ENV"
 
             -   name: Launch iOS app
+                timeout-minutes: 9
                 run: |
                     APP_BUNDLE="$IOS_DERIVED_DATA_PATH/Build/Products/Debug-iphonesimulator/iosApp.app"
-                    xcrun simctl install "$SIMULATOR_UDID" "$APP_BUNDLE"
-                    LAUNCH_OUTPUT="$(xcrun simctl launch --terminate-running-process "$SIMULATOR_UDID" com.nexters.bandalart.iosApp)"
-                    APP_PID="${LAUNCH_OUTPUT##*: }"
-                    for _ in {1..45}; do
-                        kill -0 "$APP_PID"
-                        sleep 1
-                    done
-                    xcrun simctl terminate "$SIMULATOR_UDID" com.nexters.bandalart.iosApp
+                    python3 -u scripts/ios_simulator_smoke.py smoke --udid "$SIMULATOR_UDID" --app "$APP_BUNDLE"
 
             -   name: Shutdown iOS simulator
+                id: ios-simulator-cleanup
                 if: ${{ always() && env.SIMULATOR_UDID != '' }}
-                run: xcrun simctl shutdown "$SIMULATOR_UDID" 2>/dev/null || true
+                timeout-minutes: 6
+                # Cleanup is independent of product smoke only on GitHub's disposable VM.
+                continue-on-error: ${{ runner.environment == 'github-hosted' }}
+                run: python3 -u scripts/ios_simulator_smoke.py cleanup --udid "$SIMULATOR_UDID"
+
+            -   name: Report iOS simulator cleanup warning
+                if: ${{ always() && steps.ios-simulator-cleanup.outcome == 'failure' }}
+                run: echo "::warning::Simulator teardown did not verify deletion. iOS cache saves suppressed; app smoke result remains independent."
 
             -   name: Save iOS dependency cache
-                if: ${{ success() && steps.ios-dependency-cache.outputs.cache-hit != 'true' }}
+                if: ${{ success() && steps.ios-simulator-cleanup.outcome == 'success' && steps.ios-dependency-cache.outputs.cache-hit != 'true' }}
                 uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
                 with:
                     path: |
@@ -455,7 +450,7 @@ jobs:
                     key: ${{ steps.ios-dependency-cache.outputs.cache-primary-key }}
 
             -   name: Save iOS build cache
-                if: ${{ success() && steps.ios-build-cache.outputs.cache-hit != 'true' }}
+                if: ${{ success() && steps.ios-simulator-cleanup.outcome == 'success' && steps.ios-build-cache.outputs.cache-hit != 'true' }}
                 uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
                 with:
                     path: |
@@ -465,7 +460,7 @@ jobs:
                     key: ${{ steps.ios-build-cache.outputs.cache-primary-key }}
 
             -   name: Save KMP framework cache
-                if: ${{ success() && steps.kmp-framework-cache.outputs.cache-hit != 'true' }}
+                if: ${{ success() && steps.ios-simulator-cleanup.outcome == 'success' && steps.kmp-framework-cache.outputs.cache-hit != 'true' }}
                 uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
                 with:
                     path: |
