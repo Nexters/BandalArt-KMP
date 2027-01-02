@@ -37,7 +37,7 @@ class IosInAppReviewGateway : InAppReviewGateway {
                 val rootController =
                     activeWindowScene.windows
                         .mapNotNull { it as? platform.UIKit.UIWindow }
-                        .firstOrNull { it.isKeyWindow }
+                        .firstOrNull { it.isKeyWindow() }
                         ?.rootViewController
                         ?: return@withContext false
                 // Don't overlap a system share sheet, permission UI, or another presented controller.
