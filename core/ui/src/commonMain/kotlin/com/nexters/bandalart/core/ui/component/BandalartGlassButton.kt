@@ -33,7 +33,7 @@ import zone.ien.hig.theme.CupertinoTheme
 /**
  * iOS용 Haze 2 Liquid Glass 버튼.
  * [isBandalartGlassEnabled] 전환 시 불투명 바탕과 유리 질감 사이를 점진적으로 보간한다.
- * [hazeState]가 주어지면 해당 소스를 굴절 샘플링하고, 없으면 자체 콘텐츠 입력으로 유리 질감을 그린다.
+ * [hazeState]가 없을 때도 유리 효과는 배경에만 적용한다. 글자·아이콘은 굴절과 틴트 밖에 둔다.
  */
 @Composable
 fun BandalartGlassButton(
@@ -54,14 +54,7 @@ fun BandalartGlassButton(
     val glassProgress = rememberGlassTransitionProgress(enabled = isBandalartGlassEnabled())
     val progress = glassProgress.value
     val effectiveContainerColor = if (enabled) containerColor else null
-    val effectiveContentColor =
-        if (enabled) {
-            contentColor
-        } else if (isDark) {
-            DisabledContentDark
-        } else {
-            DisabledContentLight
-        }
+    val effectiveContentColor = glassControlContentColor(enabled, isDark, contentColor)
     val style =
         rememberBandalartControlGlassStyle(
             shape = shape,
@@ -95,23 +88,36 @@ fun BandalartGlassButton(
             Modifier.background(fallbackColor, shape)
         }
 
-    Row(
+    Box(
         modifier =
             modifier
                 .defaultMinSize(minHeight = GLASS_CONTROL_MIN_SIZE)
-                .then(surfaceModifier)
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
                     enabled = enabled,
                     role = Role.Button,
                     onClick = onClick,
-                ).padding(contentPadding),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+                ),
+        contentAlignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalContentColor provides effectiveContentColor) {
-            content()
+        // Content input must never include the foreground label. A themed, stable
+        // base also keeps the tint legible when no backdrop capture is available.
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .then(surfaceModifier)
+                    .then(if (hazeState == null) Modifier.background(fallbackColor, shape) else Modifier),
+        )
+        Row(
+            modifier = Modifier.padding(contentPadding),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides effectiveContentColor) {
+                content()
+            }
         }
     }
 }
@@ -137,14 +143,7 @@ fun BandalartGlassIconButton(
     val glassProgress = rememberGlassTransitionProgress(enabled = isBandalartGlassEnabled())
     val progress = glassProgress.value
     val effectiveContainerColor = if (enabled) containerColor else null
-    val effectiveContentColor =
-        if (enabled) {
-            contentColor
-        } else if (isDark) {
-            DisabledContentDark
-        } else {
-            DisabledContentLight
-        }
+    val effectiveContentColor = glassControlContentColor(enabled, isDark, contentColor)
     val style =
         rememberBandalartControlGlassStyle(
             shape = CircleShape,
@@ -182,7 +181,6 @@ fun BandalartGlassIconButton(
         modifier =
             modifier
                 .size(size)
-                .then(surfaceModifier)
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -192,6 +190,13 @@ fun BandalartGlassIconButton(
                 ),
         contentAlignment = Alignment.Center,
     ) {
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .then(surfaceModifier)
+                    .then(if (hazeState == null) Modifier.background(fallbackColor, CircleShape) else Modifier),
+        )
         CompositionLocalProvider(LocalContentColor provides effectiveContentColor) {
             content()
         }
@@ -201,7 +206,10 @@ fun BandalartGlassIconButton(
 private val GLASS_CONTROL_MIN_SIZE = 48.dp
 private const val BUTTON_PRESSED_SCALE = 1.04f
 private const val ICON_BUTTON_PRESSED_SCALE = 1.06f
-private val DisabledContentDark = Color.White.copy(alpha = 0.55f)
-private val DisabledContentLight = Color.Black.copy(alpha = 0.45f)
-private val OpaqueControlDark = Color(0xFF2C2C2E)
-private val OpaqueControlLight = Color(0xFFE5E5EA)
+internal fun glassControlContentColor(enabled: Boolean, isDark: Boolean, contentColor: Color): Color =
+    if (enabled) contentColor else if (isDark) DisabledContentDark else DisabledContentLight
+
+private val DisabledContentDark = Color(0xFFB8BEC9)
+private val DisabledContentLight = Color(0xFF4B5563)
+internal val OpaqueControlDark = Color(0xFF2C2C2E)
+internal val OpaqueControlLight = Color(0xFFE5E5EA)
