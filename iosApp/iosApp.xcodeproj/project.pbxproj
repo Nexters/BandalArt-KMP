@@ -50,6 +50,7 @@
 		847E3CF62D6DAE3000588455 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		847E3CF72D6DAE3000588455 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		F30000012F30000000000001 /* BandalartWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BandalartWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F40000012F40000000000001 /* Bandalart.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Bandalart.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -114,6 +115,7 @@
 		226F384D2D5A407D00A1512E = {
 			isa = PBXGroup;
 			children = (
+				F40000012F40000000000001 /* Bandalart.storekit */,
 				847E3CEE2D6DAD8300588455 /* InfoPlist.strings */,
 				226F38582D5A407D00A1512E /* iosApp */,
 				F30000022F30000000000002 /* BandalartWidget */,
