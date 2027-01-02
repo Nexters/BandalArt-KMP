@@ -206,8 +206,18 @@ fun BandalartGlassIconButton(
 private val GLASS_CONTROL_MIN_SIZE = 48.dp
 private const val BUTTON_PRESSED_SCALE = 1.04f
 private const val ICON_BUTTON_PRESSED_SCALE = 1.06f
-internal fun glassControlContentColor(enabled: Boolean, isDark: Boolean, contentColor: Color): Color =
-    if (enabled) contentColor else if (isDark) DisabledContentDark else DisabledContentLight
+
+internal fun glassControlContentColor(
+    enabled: Boolean,
+    isDark: Boolean,
+    contentColor: Color
+): Color =
+    if (enabled)
+        contentColor
+    else if (isDark)
+        DisabledContentDark
+    else
+        DisabledContentLight
 
 private val DisabledContentDark = Color(0xFFB8BEC9)
 private val DisabledContentLight = Color(0xFF4B5563)
